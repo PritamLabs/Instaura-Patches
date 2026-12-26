@@ -63,6 +63,9 @@ public final class DiagnosticRedactor {
                     + "|guided|guides|guiding|guidance|guide|misguided|fluidity|fluid|liquid|squid|druid|authors"
                     + "|authored|authoring|author|authorize|authorized|authorizes|authorizing|unauthorized"
                     + "|authorities|authority)";
+    // Explicit DM payload fields only. Generic message and text labels also carry diagnostics.
+    private static final String MESSAGE_FIELDS = "(?:(?:direct[_-]?)?message|dm)[_-]?(?:text|body)";
+
     /**
      * Credential and device names. sessionid, ds_user_id and ig_did make up an Instagram session,
      * and X-IG-WWW-Claim, X-MID and the IG-U- headers go with its requests. c_user, xs and datr are
@@ -84,7 +87,8 @@ public final class DiagnosticRedactor {
                     + "|machine[_-]?id|advertiser[_-]?id|advertising[_-]?id"
                     + "|adid)[a-z0-9_-]*"
                     + "|(?!" + ORDINARY_WORDS + "(?![a-z0-9_]|-(?!>)))[a-z0-9_-]*(?:sid|uid|iid|auth)[a-z0-9_-]*"
-                    + "|xs|fr|sb|pwd";
+                    + "|xs|fr|sb|pwd|mid|rur|shbid|shbts|x-csrf|ig_direct_region_hint|x-ig-set-www-claim"
+                    + "|" + MESSAGE_FIELDS;
     /** Names whose unquoted value can hold spaces and semicolons, so it runs to the end of its line. */
     private static final String PASSWORD_NAMES = "[a-z0-9_-]*(?:password|passwd|passphrase|passcode)[a-z0-9_-]*|pwd";
     /**
@@ -272,6 +276,9 @@ public final class DiagnosticRedactor {
     private static final Pattern NAME_VALUE_PAIR_RULE = Pattern.compile(NAME_VALUE_PAIR);
     private static final Pattern HEADER_RULE = Pattern.compile(HEADER);
     private static final Pattern BARE_SCHEME_RULE = Pattern.compile(BARE_SCHEME);
+    // Drop the entire unquoted payload, including spaces, but keep the next stack frame.
+    private static final Pattern MESSAGE_RULE = Pattern.compile(
+            "(?i)" + EDGE + "(" + MESSAGE_FIELDS + ")" + SEPARATOR + "(?:" + QUOTED + "|[^\\r\\n]*)");
     private static final Pattern PASSWORD_RULE = Pattern.compile(
             "(?i)" + EDGE + "(" + PASSWORD_NAMES + ")" + SEPARATOR + "(?:" + QUOTED + "|[^\\r\\n]*)");
     private static final Pattern CREDENTIAL_RULE = Pattern.compile("(?i)" + EDGE + "(" + CREDENTIAL_NAMES + ")" + SEPARATOR
@@ -307,6 +314,7 @@ public final class DiagnosticRedactor {
         passed = BARE_SCHEME_RULE.matcher(passed).replaceAll("$1 [omitted]");
         passed = PASSWORD_RULE.matcher(passed).replaceAll("$1=[omitted]");
         passed = withoutCredentialBlocks(passed);
+        passed = MESSAGE_RULE.matcher(passed).replaceAll("$1=[omitted]");
         passed = CREDENTIAL_RULE.matcher(passed).replaceAll("$1=[omitted]");
         passed = USER_ID_RULE.matcher(passed).replaceAll("$1=[omitted]");
         passed = CONTENT_ID_RULE.matcher(passed).replaceAll("$1=[omitted]");
