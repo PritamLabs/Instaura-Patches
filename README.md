@@ -1,5 +1,11 @@
-# Instaura remote distribution
+# Instaura · Morphe pre-release feed
 
-This branch hosts the [1.0.1 release candidate](https://github.com/PritamLabs/Instaura-Patches/releases/tag/v1.0.1-rc.1) for Morphe Manager. The MPP is byte-identical to the release asset. [Matching source and licensing](https://github.com/PritamLabs/Instaura-Patches/releases/download/v1.0.1-rc.1/Instaura-Patches-V1.0.1-source.zip).
+[1.0.2 release, source and checksums](https://github.com/PritamLabs/Instaura-Patches/releases/tag/v1.0.2-rc.1) · [Rollback to 1.0.1](https://github.com/PritamLabs/Instaura-Patches/releases/tag/v1.0.1-rc.1)
 
-Use only one Instaura source. The main project is on [main](https://github.com/PritamLabs/Instaura-Patches/tree/main).
+Add this URL under Sources → Remote in Morphe Manager. Keep only one Instaura source enabled.
+
+```
+https://raw.githubusercontent.com/PritamLabs/Instaura-Patches/morphe-feed/patches-bundle.json
+```
+
+This feed distributes test builds. See LICENSE and NOTICE in the corresponding release source archive.

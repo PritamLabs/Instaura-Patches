@@ -1,1 +1,2 @@
 53ea75ffd6da038268e9e954d3a8d2853096650f814473bf773ec682984d5926  Instaura-Patches-V1.0.1.mpp
+b650e60a735416eab54e0e6e7578aaab7fa71d3afa3ff7c4c6790b8e95363adc  Instaura-Patches-V1.0.2.mpp
