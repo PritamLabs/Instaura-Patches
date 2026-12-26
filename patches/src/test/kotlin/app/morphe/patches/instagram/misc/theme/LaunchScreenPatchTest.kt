@@ -47,7 +47,7 @@ class LaunchScreenPatchTest {
         val added = themes.single { it.getAttribute("name") == LAUNCH_THEME }
         assertEquals("@style/$INSTAGRAM_LAUNCH_THEME", added.getAttribute("parent"))
         assertEquals(
-            listOf(SPLASH_ICON to "@drawable/$LAUNCH_MARK", SPLASH_BRANDING to "@null"),
+            listOf(SPLASH_ICON to "@drawable/$LAUNCH_MARK", SPLASH_BRANDING to "@null", SPLASH_BACKGROUND to "#FF100D19"),
             added.elements("item").map { it.getAttribute("name") to it.textContent },
         )
         assertEquals(
@@ -114,20 +114,20 @@ class LaunchScreenPatchTest {
         """)))
     }
 
-    /** The mark is a tile and the H drawn from vectors, each 64dp and centered, as Instagram's glyph is. */
+    /** The lavender camera uses one centered vector. */
     @Test
-    fun theMarkIsATileAndAVectorCentered() {
+    fun theMarkIsASingleCenteredVector() {
         val mark = parse(LAUNCH_MARK_XML)
         assertEquals("layer-list", mark.documentElement.tagName)
         val items = mark.documentElement.elements("item")
-        assertEquals(2, items.size)
+        assertEquals(1, items.size)
         items.forEach { item ->
             assertEquals("center", item.getAttribute("android:gravity"))
-            assertEquals("64dp", item.getAttribute("android:width"))
-            assertEquals("64dp", item.getAttribute("android:height"))
+            assertEquals("68dp", item.getAttribute("android:width"))
+            assertEquals("68dp", item.getAttribute("android:height"))
         }
-        assertEquals(1, items[0].elements("gradient").size)
-        val vector = items[1].elements("vector").single()
+        assertEquals(0, items[0].elements("gradient").size)
+        val vector = items[0].elements("vector").single()
         assertEquals("100", vector.getAttribute("android:viewportWidth"))
         assertEquals(3, vector.elements("path").size)
     }
@@ -184,7 +184,7 @@ class LaunchScreenPatchTest {
                     assertEquals("$code: parent", "@style/$INSTAGRAM_LAUNCH_THEME", theme.getAttribute("parent"))
                     assertEquals(
                         "$code: items",
-                        listOf(SPLASH_ICON to "@drawable/$LAUNCH_MARK", SPLASH_BRANDING to "@null"),
+                        listOf(SPLASH_ICON to "@drawable/$LAUNCH_MARK", SPLASH_BRANDING to "@null", SPLASH_BACKGROUND to "#FF100D19"),
                         theme.elements("item").map { it.getAttribute("name") to it.textContent.trim() },
                     )
                     for ((hue, fill) in LAUNCH_FILLS) {

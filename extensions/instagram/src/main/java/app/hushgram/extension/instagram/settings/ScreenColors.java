@@ -235,7 +235,7 @@ public final class ScreenColors {
             hint = 0xFF6B6B6B;
             // Instagram's indigo, darkened to 7:1 on white for the section titles and icons.
             heading = 0xFF3346D3;
-            accent = 0xFF4A5DF9;
+            accent = 0xFF79409C;
             // 4.0:1 on the white rows and 3.6:1 on the page, with the white knob at 4.0:1 on it.
             switchOff = 0xFF7A7F85;
             card = 0xFFF2F3F5;
@@ -246,7 +246,7 @@ public final class ScreenColors {
             error = 0xFFBA1A1A;
             return;
         }
-        background = Color.BLACK;
+        background = pureBlack ? Color.BLACK : 0xFF100D19;
         // The raised grey of the redesign's cards on the black page (#970): every text colour below
         // reads on it at 4.8:1 or more.
         rows = 0xFF1C1C1E;
@@ -257,8 +257,8 @@ public final class ScreenColors {
         hint = 0xFF8C8792;
         // Instagram's own blues (AccentColor.role): its link on a dark screen, 7:1 on the charcoal,
         // and its Prism indigo button fill, which white text reads on at 5:1.
-        heading = 0xFF85A1FF;
-        accent = 0xFF4A5DF9;
+        heading = 0xFFE5B5FF;
+        accent = 0xFF79409C;
         // 3.6:1 on the cards, 4.5:1 on the black page and 3.8:1 on a dialog, with the grey knob at
         // 3.4:1 on it.
         switchOff = 0xFF737379;

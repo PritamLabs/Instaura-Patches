@@ -1,0 +1,984 @@
+{
+  "modified": [
+    {
+      "path": "CHANGELOG.md",
+      "before": "9d7dd62f4413ccc13070c206b3a99be56b34afd462f7813bff52a745556aaa48",
+      "after": "60079fb07661b3664a4e87ad0a09ec3b40f756e42d3ecfdc34fdaa93564fa46b"
+    },
+    {
+      "path": "NOTICE",
+      "before": "1cf603d4428ae6befe0b3e6534e249df0f3618d86cfed726af2fe13e4d293095",
+      "after": "12bebe0b1b658d9436cd04aa394c5b5dba27d37d7f004e190fc909a29b355f41"
+    },
+    {
+      "path": "README.md",
+      "before": "518302e515b4b1a8ddae980d94ab3610346a73c72427ac0bde4b4df5e3162a9a",
+      "after": "f13f0791b819c1cf0ebd96bcee40accbc69b12439d04489a6089842cddfbec51"
+    },
+    {
+      "path": "extensions/instagram/src/main/java/app/hushgram/extension/instagram/feed/FeedSeekBar.java",
+      "before": "6dfecb28ed3a99523ccd2165fcd419464fb1162378ab616ef752644d4f9aeee1",
+      "after": "ca4210bddc548c8d8f7a68d1853a64bfed3f6515c7b8512bcd9f0b0119694b9d"
+    },
+    {
+      "path": "extensions/instagram/src/main/java/app/hushgram/extension/instagram/feed/GlassSeekBar.java",
+      "before": "860bf64959c5e09b88905ac13bbfc168a3cef58a068acc267d194cc126f4b759",
+      "after": "9b0af3dcf220b60f828b821d78ecb92f93fd53740ffef7b382825d69e2bf42ab"
+    },
+    {
+      "path": "extensions/instagram/src/main/java/app/hushgram/extension/instagram/feed/LikeHeartGrowth.java",
+      "before": "c3804634ffe9187ab8aacf94b9cbdca7abf890e983fe30eea0c30823e3593ec0",
+      "after": "faa9e64b8c01c15e5aaa28f00871ef1b80ad981dea7eb1fee9ce20582e3af0a9"
+    },
+    {
+      "path": "extensions/instagram/src/main/java/app/hushgram/extension/instagram/feed/SeekShapeDrawable.java",
+      "before": "6657dd8c0a890837b5fc7d5c3ede982794eda3c630f3bf15fca49693aa457148",
+      "after": "9fdf6732ca3ab94e2d1400fd5dfadae4d736b8bdcc35344af384a443ddab6b56"
+    },
+    {
+      "path": "extensions/instagram/src/main/java/app/hushgram/extension/instagram/feed/SeekShapes.java",
+      "before": "a4ba1bde61cd507ee2aef052558f3655a7423d0a17ae793bc904582b15b9211c",
+      "after": "f774b34875812d3917e626eeaa49b0bb3cba7daec7acdc6d19ec1c0c149ed32f"
+    },
+    {
+      "path": "extensions/instagram/src/main/java/app/hushgram/extension/instagram/reels/ReelSeekBar.java",
+      "before": "ea9b95e5d9e0b660928ac75116b505b818ffa6908705778d8f0ff0664ed6d27d",
+      "after": "e5be9881f556ab8c30f75c6f9694722e08514a45d9f522c44816fb6c383af935"
+    },
+    {
+      "path": "extensions/instagram/src/main/java/app/hushgram/extension/instagram/reels/ReelTimeLabel.java",
+      "before": "25bf5c7ccf780cf4bf9d989a007055b71f5ebb57ba4eacc17a932196514eef0e",
+      "after": "8a1f969018683403ec9469332b9f2c6fac178ee88385070363eb4836d05eb3f3"
+    },
+    {
+      "path": "extensions/instagram/src/main/java/app/hushgram/extension/instagram/settings/FeedCategory.java",
+      "before": "4f826148a335df32547e7b5df9752b02726478e4bc488e6753d9af49394a6bb0",
+      "after": "05fec0815c4cc4708f6bea04f9c85f5a6853bbb0a6d1fe7c421ba489b350b52c"
+    },
+    {
+      "path": "extensions/instagram/src/main/java/app/hushgram/extension/instagram/settings/HushgramPreferenceFragment.java",
+      "before": "01677e7e5dce3a57af412f0428b82a9029ef761aa5bbbe9d81f85d5634a2c3e5",
+      "after": "86c9922f69ceb000741357650230b5bb8d56ac8bc7a5f9ff847f342da01bf0b9"
+    },
+    {
+      "path": "extensions/instagram/src/main/java/app/hushgram/extension/instagram/settings/Settings.java",
+      "before": "128bebfd2d7e2a967ea24d917e8b4af3ebff7a899b93fc94742d7c72e73c8fb0",
+      "after": "ef6d196ca910ca82057903594bd8f5aba2e695c1697011202fbd261b5984fbb3"
+    }
+  ],
+  "added": [
+    {
+      "path": ".github/workflows/cosmetics-build.yml",
+      "sha256": "ac268deac358643cfb67fdaa2755b1b8512e49ef78e8e997c6f41cf3c8bf1b9a"
+    },
+    {
+      "path": "cosmetics-upstream/LICENSE",
+      "sha256": "3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986"
+    },
+    {
+      "path": "cosmetics-upstream/NOTICE",
+      "sha256": "4336f0533e9255845504548faf41c881d05ac77b43ecc9453b7983ad45705b3a"
+    },
+    {
+      "path": "cosmetics-upstream/PORT-STATUS.md",
+      "sha256": "584ec84050ceced9310f7a32716cdd0c0a3b790ef4b66e2535abe47ef91b697d"
+    },
+    {
+      "path": "cosmetics-upstream/README.md",
+      "sha256": "0f606a4e2d1d257fc6e95d4e947aca54cb617e5bbb65a1380573744ae6ee3530"
+    },
+    {
+      "path": "cosmetics-upstream/SCHEMA.md",
+      "sha256": "dc61ed83f28c5234681e0befdb90cddf87ec6b24b152c50dc32f26f6420b9959"
+    },
+    {
+      "path": "cosmetics-upstream/characters/EFFECTS.md",
+      "sha256": "7d0a921336725a34ebb1a137fd3ff1a3a560a5db33d8654819af896f418473d0"
+    },
+    {
+      "path": "cosmetics-upstream/characters/README.md",
+      "sha256": "6ace181606ecdfa2ca1ab1e55742b7332484735f3a5b52ebb64dd47c56cd6227"
+    },
+    {
+      "path": "cosmetics-upstream/characters/STATUS.md",
+      "sha256": "aa6fa15893d338b8e5bc74b60c2d2c2f2dabdaed1b34a37c2b7a4b347e7bda90"
+    },
+    {
+      "path": "cosmetics-upstream/characters/anime.md",
+      "sha256": "70fc76bb9929092939d490e2a9a0c614fad7955537bd932a883906bbe65d5293"
+    },
+    {
+      "path": "cosmetics-upstream/characters/arcade.md",
+      "sha256": "ec70074bd4436f87739a8b7d67da5cd8976e0b4463c31279912380549cb9cc22"
+    },
+    {
+      "path": "cosmetics-upstream/characters/aurora.md",
+      "sha256": "615087d60b44ddf10d2699221c77846d830714d104ba754e9d62b3090472665e"
+    },
+    {
+      "path": "cosmetics-upstream/characters/black-rose.md",
+      "sha256": "f273fe45e7c82487eff2d1716921b042fa17578e3a0b4ab44bd46b2ce73e5e34"
+    },
+    {
+      "path": "cosmetics-upstream/characters/cairo-rock.md",
+      "sha256": "ff905f27dac541bdd7151bda15941600cf7517fbfa1619b1d3cc2708968796b3"
+    },
+    {
+      "path": "cosmetics-upstream/characters/cat.md",
+      "sha256": "3956031b5bedabe106c6d8c03e15177f7fa25b27ccd1ab136d7e89dbef85a6da"
+    },
+    {
+      "path": "cosmetics-upstream/characters/charge.md",
+      "sha256": "8f09de6e7b444b3536aeea445a7accc063d60cc847043026e7715661a3368ffa"
+    },
+    {
+      "path": "cosmetics-upstream/characters/chase.md",
+      "sha256": "f4dcfe2182a002accdaeafb7e215e3e9730e2c1c320cfa9534605aaae97f77b2"
+    },
+    {
+      "path": "cosmetics-upstream/characters/comet.md",
+      "sha256": "dc2388ff627c551a68aa91f390f66580b0b4ab55fe9b9f69e6e78ddd1e4e66de"
+    },
+    {
+      "path": "cosmetics-upstream/characters/cute.md",
+      "sha256": "29aca4b06f887d4ed0d1f3dd16cb56f0cb30908fd8ae9ab26d2115f0073913f7"
+    },
+    {
+      "path": "cosmetics-upstream/characters/duck.md",
+      "sha256": "046191ae5d0312fcb9f258e1f45973bc684532bb90bbcfb307b4720cd0284ee4"
+    },
+    {
+      "path": "cosmetics-upstream/characters/england.md",
+      "sha256": "5f3beb3cb0b219478ef47f68dfba2daee81a94afab3169a919c4abeaae9a00d6"
+    },
+    {
+      "path": "cosmetics-upstream/characters/france.md",
+      "sha256": "2ca08b69e934b13b187c4ad6e2b264433ebab686ab7ea70153005d30fc1f68ec"
+    },
+    {
+      "path": "cosmetics-upstream/characters/glass.md",
+      "sha256": "7465705b96bbfdef5a6e50a7f629a30e22d14e41134beabdc93f2309813bb0f8"
+    },
+    {
+      "path": "cosmetics-upstream/characters/heartbeat.md",
+      "sha256": "8c411360fd30523b86343a685471f5e0f01422438d03d0fd9f40dd53952c0612"
+    },
+    {
+      "path": "cosmetics-upstream/characters/india.md",
+      "sha256": "e470d0e2415f76dc8ba87df87bc9c0b6eae9547d2cd4fcc43eb1984431f4704a"
+    },
+    {
+      "path": "cosmetics-upstream/characters/jordan.md",
+      "sha256": "971476d10a232b83925e04dfaa19ac8d0768202a91fb484d4023fb972f987cb1"
+    },
+    {
+      "path": "cosmetics-upstream/characters/katana.md",
+      "sha256": "0f1be555c709bf4f9a75e0e4cd36dab53fba193133cc1ede0a9cd76c5384fbb7"
+    },
+    {
+      "path": "cosmetics-upstream/characters/koi.md",
+      "sha256": "5d6db9115df82a0a4c96156cc9ff5a76643b92d50a347f1ac47e6268c841de3a"
+    },
+    {
+      "path": "cosmetics-upstream/characters/lowrider.md",
+      "sha256": "203b7f8a494362fd076ea87439f31aef98cf8619e6d2e5f7eaf84ceb1db213a2"
+    },
+    {
+      "path": "cosmetics-upstream/characters/mic-drop.md",
+      "sha256": "685ac73c5c18cf92c2dabdd7530940de06ac838b9df82b75eacaf74346e12e1d"
+    },
+    {
+      "path": "cosmetics-upstream/characters/ninja.md",
+      "sha256": "3c2e595dea1332b9c8b61a7cd89fd4cd2ad5e3dce1a1498956e07bfbc714d407"
+    },
+    {
+      "path": "cosmetics-upstream/characters/ooze.md",
+      "sha256": "f5a19d7df5baa8b578cbaea2c5774ea0e9ece0e1bf220c8458cbefdec1780f69"
+    },
+    {
+      "path": "cosmetics-upstream/characters/orbit.md",
+      "sha256": "e7c56a632a8e691078a8d6f00aa41da2d0ff2b2e5cf6a6268e1d6046010c2a74"
+    },
+    {
+      "path": "cosmetics-upstream/characters/palestine.md",
+      "sha256": "cd5b3733d1ddad34b3f616ed26b3751ffcd18a6d137b41acae4d742f368d4bfe"
+    },
+    {
+      "path": "cosmetics-upstream/characters/paper-plane.md",
+      "sha256": "a09c131a5dfa6ed1450a2f35d0fe6edd1ac658ca6644c8259253c34faf4c9b62"
+    },
+    {
+      "path": "cosmetics-upstream/characters/phoenix.md",
+      "sha256": "5776f15cc3ca928888ef86ee03b2f65d3b7704617714a0a891538dbe36841526"
+    },
+    {
+      "path": "cosmetics-upstream/characters/rocket.md",
+      "sha256": "a6ee2b30aa3ed9900769f27b0d52dcaf211a862114b14b725dde75ece8c35a70"
+    },
+    {
+      "path": "cosmetics-upstream/characters/russia.md",
+      "sha256": "4052c04d15a7ae588398d5602a95b54e4295bc309f01fdfeac103faf474e4432"
+    },
+    {
+      "path": "cosmetics-upstream/characters/sea.md",
+      "sha256": "6a1b938491d11cb58ff492924fc4eb9649d914e94fb70ca3d20a53592af3e51a"
+    },
+    {
+      "path": "cosmetics-upstream/characters/snail.md",
+      "sha256": "ab4d69a3e63d44e13132857b2f7fed100a03a3c7d39ff4e065f4a6120dce528d"
+    },
+    {
+      "path": "cosmetics-upstream/characters/storm-keys.md",
+      "sha256": "9254997ec999705843c8df017aef5970ce759626c218010b87c7611ed46b15a9"
+    },
+    {
+      "path": "cosmetics-upstream/characters/stretch.md",
+      "sha256": "97c79c257e6a5953d10469f522ce2e46eb300767aeb74b3418c5da4b4fb40d6c"
+    },
+    {
+      "path": "cosmetics-upstream/characters/thread.md",
+      "sha256": "6afaa2273da80de34818b6dea8fbac287908947569e38e734ff94352f1652236"
+    },
+    {
+      "path": "cosmetics-upstream/characters/uk.md",
+      "sha256": "1c0ed5fb3b07fc886dc08bb77fa72684e15344eea457480dec6aa7396b428c67"
+    },
+    {
+      "path": "cosmetics-upstream/characters/web.md",
+      "sha256": "51d00d52ad620f1cc07bb40d18c01986ef9934c859be424a689a347de5a5dd9c"
+    },
+    {
+      "path": "cosmetics-upstream/item.schema.json",
+      "sha256": "7f7caac0b729ccb471409a39ba47bcab40c591cef4787ca7c69dac006e170476"
+    },
+    {
+      "path": "cosmetics-upstream/items/Bokeh/item.json",
+      "sha256": "80c843b7b1c69f52b8d319d854514a49214b2444142bfac3018805db4d8c9d78"
+    },
+    {
+      "path": "cosmetics-upstream/items/Bokeh/main.agsl",
+      "sha256": "4ffc10a9f55ce81a9b9481c67bcb2c62a4d7eb4e50f148dd3762864392330b41"
+    },
+    {
+      "path": "cosmetics-upstream/items/Bokeh/preview.webp",
+      "sha256": "ad32388afc73d51b58f59e08748e200705e195eb5e298012a4f18d3d98408b54"
+    },
+    {
+      "path": "cosmetics-upstream/items/Bubbles/item.json",
+      "sha256": "7adad6872e9d95d207a5207cc2fc706c85cb9b652b7e9eebcb99c7caca8177a8"
+    },
+    {
+      "path": "cosmetics-upstream/items/Bubbles/main.agsl",
+      "sha256": "541a9f7cc99b5a573a4fcb669236a7aeba445f6594c23bba8e2c202a26589ab5"
+    },
+    {
+      "path": "cosmetics-upstream/items/Bubbles/preview.webp",
+      "sha256": "26c0ce1da3442a162e55fe7e7d8b108d5b271137bf8815f755556a72a11e5635"
+    },
+    {
+      "path": "cosmetics-upstream/items/Caustics/item.json",
+      "sha256": "8fdd989147e5bb41d5d60b77de3f61dfdfcc1daf05dcbbfe922508f634660d27"
+    },
+    {
+      "path": "cosmetics-upstream/items/Caustics/main.agsl",
+      "sha256": "14fcb31c6daf5504d6c0ff3c0cdf77fe2dfe34cfb19c585326aa339703f1a272"
+    },
+    {
+      "path": "cosmetics-upstream/items/Caustics/preview.webp",
+      "sha256": "72ee4040fdd51b96c38e8d39867937fc5fb1e1b1085474e1c9ee923094a84051"
+    },
+    {
+      "path": "cosmetics-upstream/items/CharAnime/item.json",
+      "sha256": "813c614a14438f0523d92bdcf5512c31e5e29fc43d974b0c1a722ff7d6e867bd"
+    },
+    {
+      "path": "cosmetics-upstream/items/CharAnime/main.zip",
+      "sha256": "9c879ac93f3bcc7832b5196402bae65824976e283835803120a10181d0eac32a"
+    },
+    {
+      "path": "cosmetics-upstream/items/CharAnime/preview.webp",
+      "sha256": "ce8726af06e55aa1153018d0ecfe4fff31b5286c308aedfcc477e5b533a2479b"
+    },
+    {
+      "path": "cosmetics-upstream/items/CharArcade/item.json",
+      "sha256": "bc58b3dbbdd03692823f7ecef3e833b45002e92be18bfe1a214bdaedd1d761a8"
+    },
+    {
+      "path": "cosmetics-upstream/items/CharArcade/main.zip",
+      "sha256": "24396f2e8368e2d652a82f919a139039654f2aa96e5f7ec2e39ebc59a755d06f"
+    },
+    {
+      "path": "cosmetics-upstream/items/CharArcade/preview.webp",
+      "sha256": "29a6bad2c76ea3f2cc67e23a80a113d82cfa323223bd06b7812eb0966ee10781"
+    },
+    {
+      "path": "cosmetics-upstream/items/CharAurora/item.json",
+      "sha256": "5e8c2229e6578ad563664d4f6d10aef8748f3013386b61b404203d1a3b0a2147"
+    },
+    {
+      "path": "cosmetics-upstream/items/CharAurora/main.zip",
+      "sha256": "8905d3a9768092e8e0ed5a9761a03d385a59da9ad69feb6bce6e87d159f8cdf1"
+    },
+    {
+      "path": "cosmetics-upstream/items/CharAurora/preview.webp",
+      "sha256": "ec15158aa781e0c7c36460be245f837945e21a8174161cadc74870a613972b58"
+    },
+    {
+      "path": "cosmetics-upstream/items/CharCharge/item.json",
+      "sha256": "4678f086ee3f9f4d652ef903c48dd30b34594cb8957b495cbbad104ec8f0f9b7"
+    },
+    {
+      "path": "cosmetics-upstream/items/CharCharge/main.zip",
+      "sha256": "c85a9ebfdaf2252317622645183e2644209998a65762cbdc53e64f9832d48d37"
+    },
+    {
+      "path": "cosmetics-upstream/items/CharCharge/preview.webp",
+      "sha256": "3ac290763e20b2a918bd5714ad57bd6c3371e2a18ab1199198e33ac84bf26e41"
+    },
+    {
+      "path": "cosmetics-upstream/items/CharComet/item.json",
+      "sha256": "2683db58ec44c34cee03437aec38ce3faacb96a0835adb919503ba6367d35a85"
+    },
+    {
+      "path": "cosmetics-upstream/items/CharComet/main.zip",
+      "sha256": "ad280cdef78cf1a9dd82a77b35cd151d94566b7c25eeabeb127a50f33f04afec"
+    },
+    {
+      "path": "cosmetics-upstream/items/CharComet/preview.webp",
+      "sha256": "8ec1695015f6245307d5c90a7ec3f83ee37fc800919c9a952d9a15a90289798e"
+    },
+    {
+      "path": "cosmetics-upstream/items/CharCute/item.json",
+      "sha256": "c1dcc99ac92528384d103d80c165e5ac15428eaa9186ff046054884a53575f15"
+    },
+    {
+      "path": "cosmetics-upstream/items/CharCute/main.zip",
+      "sha256": "61d8e6841fe401147e56f20c04a330746d3b642371ceb2f196ab79efda4198f1"
+    },
+    {
+      "path": "cosmetics-upstream/items/CharCute/preview.webp",
+      "sha256": "cc9abe8869c90dbe7d190b31c224a52f8c8bd8ea35062aa2ca1e6a92c6af6a68"
+    },
+    {
+      "path": "cosmetics-upstream/items/CharGlass/item.json",
+      "sha256": "22af74c263b2dd2ac63fd0a9195cd511627e79a247cfaf71fbeec35b81f41087"
+    },
+    {
+      "path": "cosmetics-upstream/items/CharGlass/main.zip",
+      "sha256": "ca46477f28503f7e7d74e912894281c0d007579597f5e2b3ab669f17aae5d289"
+    },
+    {
+      "path": "cosmetics-upstream/items/CharGlass/preview.webp",
+      "sha256": "10d6543ba96da0dbffb59cf364a7d14cc01d60f205ccce5ea311fab4a9c5a740"
+    },
+    {
+      "path": "cosmetics-upstream/items/CharHeartbeat/item.json",
+      "sha256": "d36a87ae3b1345d9cb69fd7b678cee4540a76265e0d8c1b30fd71f06c54f0289"
+    },
+    {
+      "path": "cosmetics-upstream/items/CharHeartbeat/main.zip",
+      "sha256": "79436758b6ba648537d9b360613345089f420aae9ded23bc90024df19fa87bdb"
+    },
+    {
+      "path": "cosmetics-upstream/items/CharHeartbeat/preview.webp",
+      "sha256": "06798e7a419ab2b87880e49f811ee9738ac1fd24328a81bc17a1066dcd98b620"
+    },
+    {
+      "path": "cosmetics-upstream/items/CharKatana/item.json",
+      "sha256": "d819c1c09c3b5154d9518d309f4907617238167c81e8cd43b614e2a951d6f409"
+    },
+    {
+      "path": "cosmetics-upstream/items/CharKatana/main.zip",
+      "sha256": "5201202eb38a58020d754cdd29ee03bd7ec5203d096a8c66f6ad2dd121aed780"
+    },
+    {
+      "path": "cosmetics-upstream/items/CharKatana/preview.webp",
+      "sha256": "87a4fd1fef54b96080c013a53e99cf449ed78c5c80f000876798dce658954bb3"
+    },
+    {
+      "path": "cosmetics-upstream/items/CharNinja/item.json",
+      "sha256": "56af743cf92a54b3d2c778dbf46b1d20e50cbc96918e844fef908bdd4effa065"
+    },
+    {
+      "path": "cosmetics-upstream/items/CharNinja/main.zip",
+      "sha256": "d97358fcdf8ca33e3fc039f18d1ded846e28215bf36a5d59a1b1192deedbf179"
+    },
+    {
+      "path": "cosmetics-upstream/items/CharNinja/preview.webp",
+      "sha256": "b98f0271a48a9aeb37ca7b5aece27c5243da5b23d7ced0823703d5ac652cb1f4"
+    },
+    {
+      "path": "cosmetics-upstream/items/CharOoze/item.json",
+      "sha256": "c5b93c05970419f4fbe9fb0793b7d6c8c42ab90d1c39275f1f0690f1de169783"
+    },
+    {
+      "path": "cosmetics-upstream/items/CharOoze/main.zip",
+      "sha256": "a9fb41aa3ab8f34b7d201c659b2b4f346761e6439df2d997fc528bbd1afa5c4f"
+    },
+    {
+      "path": "cosmetics-upstream/items/CharOoze/preview.webp",
+      "sha256": "3a869f5042cba19e30ad8e14642dac6562f54b8968ba9ca877d971d67685f00e"
+    },
+    {
+      "path": "cosmetics-upstream/items/CharRocket/item.json",
+      "sha256": "5c519b1cc3ff32f5622aa95c22c3679030acf9138e3da6d6d8460b5bb84e41f6"
+    },
+    {
+      "path": "cosmetics-upstream/items/CharRocket/main.zip",
+      "sha256": "ea874c6c4fff1022671fef3fe28d571cbcd959c29bded5c2ae9d09f5da47f07b"
+    },
+    {
+      "path": "cosmetics-upstream/items/CharRocket/preview.webp",
+      "sha256": "4662dee55246285d400d308dff231b409f3dc3cb24d7c8c55699cb19c143ba97"
+    },
+    {
+      "path": "cosmetics-upstream/items/CharSeaFriend/item.json",
+      "sha256": "8ee75613ffb39183011dac440cb607b4465bd832d19fed3b4f7eceaa3c8f9070"
+    },
+    {
+      "path": "cosmetics-upstream/items/CharSeaFriend/main.zip",
+      "sha256": "16b2248d5652e512b518d3f9d66377a686c3d039a570175b706ec65dc59dba55"
+    },
+    {
+      "path": "cosmetics-upstream/items/CharSeaFriend/preview.webp",
+      "sha256": "73111e2c5a988ddbb91eeb3ce9aba65756690dd965d4dd237501d8f1238c9962"
+    },
+    {
+      "path": "cosmetics-upstream/items/CharSnail/item.json",
+      "sha256": "628620d68d44511a05720134d015d9f72e61bfbd4ed9c3ce83db15ce685d7620"
+    },
+    {
+      "path": "cosmetics-upstream/items/CharSnail/main.zip",
+      "sha256": "cbe9250edb789de472e5502a89da334d25c6606f7ae2dc43f31ffc1e8a96b232"
+    },
+    {
+      "path": "cosmetics-upstream/items/CharSnail/preview.webp",
+      "sha256": "b2524501adb2630f6f235f0a77207f77cff2ac32a67d917322808ec43c0218f8"
+    },
+    {
+      "path": "cosmetics-upstream/items/CharStretch/item.json",
+      "sha256": "036c33b4181b71ab827128cb3cd3ecf5f8cf412ad966ef50f07fbe8efa5c70fa"
+    },
+    {
+      "path": "cosmetics-upstream/items/CharStretch/main.zip",
+      "sha256": "6ae165d5078a305d2f303a1d03262aa5ac123b93c45cb3078d1aeb45f3cae53e"
+    },
+    {
+      "path": "cosmetics-upstream/items/CharStretch/preview.webp",
+      "sha256": "5a95fdcb16ccf3e22edad08455b7f9de5ba49fdda56bc50bd197a726ea4c8b7a"
+    },
+    {
+      "path": "cosmetics-upstream/items/CharThread/item.json",
+      "sha256": "0989872479f3d306c3112d9378a1ce10e8aaa70acb2d20e94074f500b99eeb54"
+    },
+    {
+      "path": "cosmetics-upstream/items/CharThread/main.zip",
+      "sha256": "bf2d7037b1257ef787797d4086f2a342bd67a77b3fe13adfa1d29a9ef4a6fb0a"
+    },
+    {
+      "path": "cosmetics-upstream/items/CharThread/preview.webp",
+      "sha256": "f146b31939a28edd3fbe8104dbf84bf3ab11e29162fbaf2e424d1a2b5a617c6f"
+    },
+    {
+      "path": "cosmetics-upstream/items/CharWeb/item.json",
+      "sha256": "cd36d4e6c64f960e75f73d3871f15eb3acb2dc801238186f4b501cf8f23456f9"
+    },
+    {
+      "path": "cosmetics-upstream/items/CharWeb/main.zip",
+      "sha256": "ebeaf7a9321e58424fe434536d8f8566bbd8373633ed03922cb738d7772ed9f0"
+    },
+    {
+      "path": "cosmetics-upstream/items/CharWeb/preview.webp",
+      "sha256": "164e4eb18d7904587edabb52bdad3f83ba4c6bd8f08149e488e40ac6d0b6cdba"
+    },
+    {
+      "path": "cosmetics-upstream/items/Coderain/item.json",
+      "sha256": "c443eb2f574de8a335ae8d6e62e1bc0662d48ccc0f271002beecbf6237f452fc"
+    },
+    {
+      "path": "cosmetics-upstream/items/Coderain/main.agsl",
+      "sha256": "65fcd406586b240232c5864c964311fd8729cc2daa488139f98f74f279a32d98"
+    },
+    {
+      "path": "cosmetics-upstream/items/Coderain/preview.webp",
+      "sha256": "a5e7da3a08badee535c913d98f7a8e8bdac43bb5e51c5d0802665a0e00136fae"
+    },
+    {
+      "path": "cosmetics-upstream/items/Dunes/item.json",
+      "sha256": "779042ccc38d3c27cf5ac7e6b5c51a9428b09929f84082a8d34c7af7c61c618e"
+    },
+    {
+      "path": "cosmetics-upstream/items/Dunes/main.agsl",
+      "sha256": "ed50aaf881600bc9fa5bdcca9ef7924dd0e4c1ce2f60aba3f9c75d4265b79fc1"
+    },
+    {
+      "path": "cosmetics-upstream/items/Dunes/preview.webp",
+      "sha256": "76e90864ed252aaef48163dfa23c83f70866ad33a8915c1daecd056807a9ea15"
+    },
+    {
+      "path": "cosmetics-upstream/items/Embers/item.json",
+      "sha256": "61fce27c318f63c526c1f9a5d6b5179c191795a3eace0f506c25f4e95d413d3a"
+    },
+    {
+      "path": "cosmetics-upstream/items/Embers/main.agsl",
+      "sha256": "9b5fc0ae526105921ebb5c5c6fc5d00132b1a620904373757fd339712414ebb5"
+    },
+    {
+      "path": "cosmetics-upstream/items/Embers/preview.webp",
+      "sha256": "09e21ee92bf4608c9cd0fa8d2cf9b2efec812837f9c3513711fd174c962a8ed6"
+    },
+    {
+      "path": "cosmetics-upstream/items/ExampleRing/item.json",
+      "sha256": "b8059cf82dc64d0e10ecb860a83d734876d080993ebbe279def33cad59e9254e"
+    },
+    {
+      "path": "cosmetics-upstream/items/ExampleRing/main.agsl",
+      "sha256": "c48508c0f69fe7343d509c978400839a9833296dcc96bbaadbe12a083bb15274"
+    },
+    {
+      "path": "cosmetics-upstream/items/ExampleRing/preview.webp",
+      "sha256": "7478cb2dca06800cb55eef175924aded9243109f60b0165d77d0cc3b619a45e5"
+    },
+    {
+      "path": "cosmetics-upstream/items/ExampleRing/small.agsl",
+      "sha256": "13453b0ba8a3d742ec8b945362faa59278b40f0c79845c5798e934d5f7be996f"
+    },
+    {
+      "path": "cosmetics-upstream/items/ExampleRing/texture.png",
+      "sha256": "e1012d1cdaaa1629f77319c2b6f87c99b8f2b9b4c12f19ae497dfb54708c8e2f"
+    },
+    {
+      "path": "cosmetics-upstream/items/Fireflies/item.json",
+      "sha256": "ca7db331eba2654b1945b9506c69fc94e46dd4936e2d6aa8b78ea4ea5e877426"
+    },
+    {
+      "path": "cosmetics-upstream/items/Fireflies/main.agsl",
+      "sha256": "a872d42d5f466d57bce83b8f6e84e3f041668c563170c4f041202f7e9e74fe9c"
+    },
+    {
+      "path": "cosmetics-upstream/items/Fireflies/preview.webp",
+      "sha256": "8c7b2b12dd0f16a659cd203afc792fdec08451d557e4acd64eb212ae2a38dd86"
+    },
+    {
+      "path": "cosmetics-upstream/items/Geodrift/item.json",
+      "sha256": "d5e2d0f997b1ff8362258380730ae44a7d5b5d42afd16b2b891faf965f0c164d"
+    },
+    {
+      "path": "cosmetics-upstream/items/Geodrift/main.agsl",
+      "sha256": "cd839c27f16a51a5dfedebd817c13e275ee85ecc6e3fbb688b93442b35448404"
+    },
+    {
+      "path": "cosmetics-upstream/items/Geodrift/preview.webp",
+      "sha256": "e8324807b62dcc330d8f86d9ec622a9511a299383d36d593b0c24070ecb0c795"
+    },
+    {
+      "path": "cosmetics-upstream/items/Horizon/item.json",
+      "sha256": "4dd731a0f0f2f47237fdc99c335b9242a9ed0f253346a1235af3749bbbcca396"
+    },
+    {
+      "path": "cosmetics-upstream/items/Horizon/main.agsl",
+      "sha256": "14da27a8a82d167fab4bdc0f000e685ae40e46798df4a286d286502ec41f385a"
+    },
+    {
+      "path": "cosmetics-upstream/items/Horizon/preview.webp",
+      "sha256": "4787b1e58b8b2ad8fa924c2f84759ccbf439ebc25b64f94722580915cf578b90"
+    },
+    {
+      "path": "cosmetics-upstream/items/Ink/item.json",
+      "sha256": "337403077e616fee79a48baaddb20c60b92ab8f6aacaae719a9e5dcaacacc78e"
+    },
+    {
+      "path": "cosmetics-upstream/items/Ink/main.agsl",
+      "sha256": "431ff7d132943068edd52d41a1a7f46088ad52db2b6472d371bff70fd3b45690"
+    },
+    {
+      "path": "cosmetics-upstream/items/Ink/preview.webp",
+      "sha256": "752b784b8186b66b82a9a398b71f66f684ef9817e6d1b7cc0169faf4993bc9e5"
+    },
+    {
+      "path": "cosmetics-upstream/items/Lava/item.json",
+      "sha256": "636210d0eedb49af467b8a69c53fc0b51d4d2da6618d97d4bd7b42684eef00c2"
+    },
+    {
+      "path": "cosmetics-upstream/items/Lava/main.agsl",
+      "sha256": "b3223d10abd552f4cdffde3a14227e3295c012a1df29d4fa9b62992031ce45ac"
+    },
+    {
+      "path": "cosmetics-upstream/items/Lava/preview.webp",
+      "sha256": "1f9fc9ec5fe8835fb9a6091906bd704b775b611950852883c7ce3d1e45d2065b"
+    },
+    {
+      "path": "cosmetics-upstream/items/Liquid/item.json",
+      "sha256": "93a3df8cc3f030092a11f4ec0be21efc68da7bacf08ffb56c5def989a9922a44"
+    },
+    {
+      "path": "cosmetics-upstream/items/Liquid/main.agsl",
+      "sha256": "091cb44993dcb7e40a38f1d11d16a31c116f4f88c6d4f70abff0742413686ec7"
+    },
+    {
+      "path": "cosmetics-upstream/items/Liquid/preview.webp",
+      "sha256": "cd40ee935db0daa02fa85a348f0c8844df50afd428b8e0e8db1ee84a86cd1284"
+    },
+    {
+      "path": "cosmetics-upstream/items/Meteors/item.json",
+      "sha256": "60fa32302024cc1faad28632aa834236c42a954f56d5934593c0eafb367d00a8"
+    },
+    {
+      "path": "cosmetics-upstream/items/Meteors/main.agsl",
+      "sha256": "9e2cf4c717f18739ad420bf80dd5324a5d86eefc9934444da27cc8bab9c5ff88"
+    },
+    {
+      "path": "cosmetics-upstream/items/Meteors/preview.webp",
+      "sha256": "af5545c3fa49cbcf943f15b69d8baf16ba479353742efe7f170f913bd9e65af7"
+    },
+    {
+      "path": "cosmetics-upstream/items/Nebula/item.json",
+      "sha256": "e4a66329fc81401df1523837ab94617a2e7bd4dd5079fc43fbb7110c7b82809c"
+    },
+    {
+      "path": "cosmetics-upstream/items/Nebula/main.agsl",
+      "sha256": "8b5d2dfc821d2e2a9061c82b2d5050b97db0c48e0ca0b393f3837cf501f69aba"
+    },
+    {
+      "path": "cosmetics-upstream/items/Nebula/preview.webp",
+      "sha256": "308c5bdbe5cae504587aa1bec9f8c640c64ca977481bf5c64161ad78157e538c"
+    },
+    {
+      "path": "cosmetics-upstream/items/Northern/item.json",
+      "sha256": "ca79b66f1b807ff6f5d1989703020edeba88a095a61ccecd8ee6b7a363d7998c"
+    },
+    {
+      "path": "cosmetics-upstream/items/Northern/main.agsl",
+      "sha256": "6d2e8f3f21337452fbcf59b600ab86f653474fb20af3ce07ce9364f356838f15"
+    },
+    {
+      "path": "cosmetics-upstream/items/Northern/preview.webp",
+      "sha256": "699394de751d2a141ab144a9512f140882d77b4a7f454d86e7ed85f794a65850"
+    },
+    {
+      "path": "cosmetics-upstream/items/Rain/item.json",
+      "sha256": "f2cd96c64e5f45366e6a433676d87e513683404397bc20b95bdb5faf20fc81ba"
+    },
+    {
+      "path": "cosmetics-upstream/items/Rain/main.agsl",
+      "sha256": "32fbe39d79a9b5dc11d3a9f055312d84b40e0015cbe51bb1524ab43be115e858"
+    },
+    {
+      "path": "cosmetics-upstream/items/Rain/preview.webp",
+      "sha256": "98658a3ddbb23631e287d57de8c790e2ac1d3c978956a31a27316ac629f90524"
+    },
+    {
+      "path": "cosmetics-upstream/items/Sakura/item.json",
+      "sha256": "64428f5151128261965b498172153e2536a576c125bfd024c515bd7aed67ae04"
+    },
+    {
+      "path": "cosmetics-upstream/items/Sakura/main.agsl",
+      "sha256": "7cf12df79097340792a30e11eedab8d5388bcffbc8afb93abf183224d76b2658"
+    },
+    {
+      "path": "cosmetics-upstream/items/Sakura/preview.webp",
+      "sha256": "d78cdadadcd0ae6b503c0a9de437b5532cf7f064e912b8b40b89ec6e3419ab5c"
+    },
+    {
+      "path": "cosmetics-upstream/items/Silk/item.json",
+      "sha256": "47c87b529691efffd8709d8f49ce8741d556eded01c2e8e4269f0d68d39b5811"
+    },
+    {
+      "path": "cosmetics-upstream/items/Silk/main.agsl",
+      "sha256": "b7daaddbb3df26a854c7dbe67390b08352a570eb9ee050472d5ae78a70c963c8"
+    },
+    {
+      "path": "cosmetics-upstream/items/Silk/preview.webp",
+      "sha256": "5b7be8ce04dd02a73900bfb1f27957e1c34fdacbe8f756c5250625ff995b804a"
+    },
+    {
+      "path": "cosmetics-upstream/items/Snow/item.json",
+      "sha256": "6d730b37fd85a50b49b03b109a5ed06196a5c3f753b4c2d87d3cb490dfd3722a"
+    },
+    {
+      "path": "cosmetics-upstream/items/Snow/main.agsl",
+      "sha256": "b38c729fc682511ef24faff50f895cb15299268844c2f3b77146b463cf4732c0"
+    },
+    {
+      "path": "cosmetics-upstream/items/Snow/preview.webp",
+      "sha256": "9f0464dd0c6053f6c34134ed4839145b53d910aaf4d1806ff839f0a72d23f026"
+    },
+    {
+      "path": "cosmetics-upstream/items/Starfield/item.json",
+      "sha256": "b7cc47551418e38bc573d1ce85a52384cfb5e97877930848e8d2aea4f5c8b499"
+    },
+    {
+      "path": "cosmetics-upstream/items/Starfield/main.agsl",
+      "sha256": "bddd3debc8959d04fbca976edc011da6999960fe910ff8251670e5f32be8b039"
+    },
+    {
+      "path": "cosmetics-upstream/items/Starfield/preview.webp",
+      "sha256": "2141d1f677a2ec4ff4b31d9e335a15ecccc502b847ebfaa6d5233514798b17fc"
+    },
+    {
+      "path": "cosmetics-upstream/items/Sunset/item.json",
+      "sha256": "e96b8cc95aaeb94bcbfd84b10b1db483c24f9524e4d29105e05556fdca26c9c2"
+    },
+    {
+      "path": "cosmetics-upstream/items/Sunset/main.agsl",
+      "sha256": "758555c1cecfdb9763d1cd5146df9bbd5f4c424829b3495f3bc7ffe2d1a230f4"
+    },
+    {
+      "path": "cosmetics-upstream/items/Sunset/preview.webp",
+      "sha256": "a2c5cc1368dfdb2715ddc65a35f77e8fdbf8a1cadb621bdc865990ace6b007e6"
+    },
+    {
+      "path": "cosmetics-upstream/items/Topo/item.json",
+      "sha256": "cbbe90eae0c0871410e114f4872e1cd4022a92e3619ac32bc2a60ded8baabb67"
+    },
+    {
+      "path": "cosmetics-upstream/items/Topo/main.agsl",
+      "sha256": "7426bf84ff075078ec0ea7874798190ec68d23df680b43d5b13fabd56ee745d2"
+    },
+    {
+      "path": "cosmetics-upstream/items/Topo/preview.webp",
+      "sha256": "f9ded4bf2e77fa79d297b7875d5cf55cffbd211752bb57212025924446b1c7a2"
+    },
+    {
+      "path": "cosmetics-upstream/items/VibeBlackRose/item.json",
+      "sha256": "54ad609113c68eaf762072903e7fce2b3a6c56f09279f91b8997ae1a71ca52ee"
+    },
+    {
+      "path": "cosmetics-upstream/items/VibeBlackRose/main.zip",
+      "sha256": "be5d3eaae71ab838baf2a753483109f149513114e05ef62ae02ba72fe33cc832"
+    },
+    {
+      "path": "cosmetics-upstream/items/VibeBlackRose/preview.webp",
+      "sha256": "3f8444c814ad9a8e6a5e26795eac4674f93569bcb73c080f842b7aaac3ee71af"
+    },
+    {
+      "path": "cosmetics-upstream/items/VibeCairoRock/item.json",
+      "sha256": "7ced02c18aacd51f7816b9fc9bed2f1bdf311b592791d44eea3c2129c9d9939c"
+    },
+    {
+      "path": "cosmetics-upstream/items/VibeCairoRock/main.zip",
+      "sha256": "01680207e1b2b9b9df2394946dff5a0f84533bac2ea44cf68fa108ba25b05f4b"
+    },
+    {
+      "path": "cosmetics-upstream/items/VibeCairoRock/preview.webp",
+      "sha256": "252bec240f393394ebc888dc27d8aa87f67a57acdb2d1f9b045c6a7ab4c71a89"
+    },
+    {
+      "path": "cosmetics-upstream/items/VibeLowrider/item.json",
+      "sha256": "33013a7b7e90c9aff102c2331b6905010593aed86dfdabf8922ccefbd9cddc6b"
+    },
+    {
+      "path": "cosmetics-upstream/items/VibeLowrider/main.zip",
+      "sha256": "6d49be136ab1eb8e3abc158f50312a23500b76787140ef22fb703b52ab40d034"
+    },
+    {
+      "path": "cosmetics-upstream/items/VibeLowrider/preview.webp",
+      "sha256": "904397b6dc6cfb41bc4bac179566504f2c7cb35b1e3c600406ce9c9c875682e5"
+    },
+    {
+      "path": "cosmetics-upstream/items/VibeMicDrop/item.json",
+      "sha256": "31d160a5ecdc4addbf0e8dc208920c70940057e96259b3121af6e06a2d29fe4e"
+    },
+    {
+      "path": "cosmetics-upstream/items/VibeMicDrop/main.zip",
+      "sha256": "0078719b74f29d384e1dba4e96963fef2aa8530ff3095dc49efef1fe367e8bfe"
+    },
+    {
+      "path": "cosmetics-upstream/items/VibeMicDrop/preview.webp",
+      "sha256": "428db61fb55d7ee4b8543ec6e2b0218b0f160c47eef46b3b0566a8f963962a5f"
+    },
+    {
+      "path": "cosmetics-upstream/items/VibeOrbit/item.json",
+      "sha256": "6d3ff50c650ed509f5fb5e4f2524ece71749dada907dec49baf95f9e5385b9fc"
+    },
+    {
+      "path": "cosmetics-upstream/items/VibeOrbit/main.zip",
+      "sha256": "563def8b2d2000437a1f48109457efc1227979b5345151fe01ce2d7c9cde38b8"
+    },
+    {
+      "path": "cosmetics-upstream/items/VibeOrbit/preview.webp",
+      "sha256": "134f35e2a26eb80d04a2260b3d1a0b854030936ea728e6780eff9889e829ac3d"
+    },
+    {
+      "path": "cosmetics-upstream/items/VibePaperPlane/item.json",
+      "sha256": "4b8414a3ce14a4d6cb29c6d857ce2eb7c6408ebcb5e412936e0f242d68c64df3"
+    },
+    {
+      "path": "cosmetics-upstream/items/VibePaperPlane/main.zip",
+      "sha256": "2b0bea79d3255768dbc8ecf5aa614890a2d98d01968735f92bc44050d382a0c8"
+    },
+    {
+      "path": "cosmetics-upstream/items/VibePaperPlane/preview.webp",
+      "sha256": "c2a2429ba2120b767460031eb7bf3fd060f0629e24f1f9c381c266bcabf69c87"
+    },
+    {
+      "path": "cosmetics-upstream/items/VibePhoenix/item.json",
+      "sha256": "28744adbab2485e436f2e9128f22fc5cbcb3d60ece7798d0c939a3255685f278"
+    },
+    {
+      "path": "cosmetics-upstream/items/VibePhoenix/main.zip",
+      "sha256": "9986d60d528a399b1571fb202296532a5959bd9e860fbdd709717e26a259a16e"
+    },
+    {
+      "path": "cosmetics-upstream/items/VibePhoenix/preview.webp",
+      "sha256": "2ad9cb5b90a93523c87a79f7852ca7eed482f676184a4b2894182576d9a4b218"
+    },
+    {
+      "path": "cosmetics-upstream/items/VibeStormKeys/item.json",
+      "sha256": "6a184207ba39622184cba34e6b797940915e1310061f95452a577599a2f346ce"
+    },
+    {
+      "path": "cosmetics-upstream/items/VibeStormKeys/main.zip",
+      "sha256": "c809992aa5bb2e56b39c20c3277460df824209e07010c1c15f16135542fc167b"
+    },
+    {
+      "path": "cosmetics-upstream/items/VibeStormKeys/preview.webp",
+      "sha256": "3a4142b5a0d2515b2352076754a272e1f17a88d957e2e44f5f5f3d63bc98f504"
+    },
+    {
+      "path": "cosmetics-upstream/items/Waves/item.json",
+      "sha256": "b4e5e2bb436422e9eb097233927bc5067a37e6e58a198d7d0ed314c856820537"
+    },
+    {
+      "path": "cosmetics-upstream/items/Waves/main.agsl",
+      "sha256": "fc59c236c7213dcbe6c9248f36b6c4210f090dfc2854b8ae5749034e615ed1b8"
+    },
+    {
+      "path": "cosmetics-upstream/items/Waves/preview.webp",
+      "sha256": "153555c80ae4a9ecc426bfef1d507c1699b5429509bcc35a0cd9f4f18b648983"
+    },
+    {
+      "path": "docs/cosmetics-port/ParseCheck.java",
+      "sha256": "d43cd7538a922b762f90861aea4c238f65ad4c875235a9eff2b4c755888a3413"
+    },
+    {
+      "path": "docs/cosmetics-port/VALIDATION.md",
+      "sha256": "7112a1782e5876379abfc9c68103f40ac3efd27ee839b199ad6eaf22dedffe90"
+    },
+    {
+      "path": "docs/cosmetics-port/build-attempt.log",
+      "sha256": "11c3036c9853cda09cd08de0357eca29322596aea162cc89369ebcef19fdbed3"
+    },
+    {
+      "path": "docs/cosmetics-port/build-online.log",
+      "sha256": "d358a3c43c1361aa948173d15cd02d818ab7bdcf1882db08f1182adabdfafa0d"
+    },
+    {
+      "path": "docs/cosmetics-port/catalog-inventory.json",
+      "sha256": "631ebb8cfb4800c8065299ff55b592a1a30dec9465ca014b0fb68d630b6031ff"
+    },
+    {
+      "path": "docs/cosmetics-port/check-shaders.py",
+      "sha256": "ab8aeb4607fa21a770f9bb9cb8569f0e70f8f9676bc30a06a80e1df34bf66fe4"
+    },
+    {
+      "path": "docs/cosmetics-port/edition-metadata.json",
+      "sha256": "28b2b7986702cb897af122f28e2607bd59c73de2e137ce17d19f75011fd40904"
+    },
+    {
+      "path": "docs/cosmetics-port/input-sha256.txt",
+      "sha256": "606b4329f6cf3845e09e3da014903d1436dd822af9ad9d8e1fde389f2f652ed3"
+    },
+    {
+      "path": "docs/cosmetics-port/java-parse-validation.txt",
+      "sha256": "838f2fb596b02666e0ac3bd3e929f34cf9f9d24bbc33e3c82cf6ca043637b72d"
+    },
+    {
+      "path": "docs/cosmetics-port/shader-validation.txt",
+      "sha256": "fa9d9f377a839827eef6ece547be950e9c05f03d1f654ae92d30de575d4a0c93"
+    },
+    {
+      "path": "docs/instaeclipse-NOTICE.txt",
+      "sha256": "4336f0533e9255845504548faf41c881d05ac77b43ecc9453b7983ad45705b3a"
+    },
+    {
+      "path": "extensions/instagram/src/main/java/app/hushgram/extension/instagram/cosmetics/CharacterLikes.java",
+      "sha256": "29a2ec0ec186fbfced265652af16db09f1a0111cc6cf38a6738370a2082656fa"
+    },
+    {
+      "path": "extensions/instagram/src/main/java/app/hushgram/extension/instagram/cosmetics/CharacterStyle.java",
+      "sha256": "9c92a4f942e5d6cb074e878b20ecea1ce5c6bcd2fa88d4b23c12f0b08ccdc72c"
+    },
+    {
+      "path": "extensions/instagram/src/main/java/app/hushgram/extension/instagram/cosmetics/CountryArt.java",
+      "sha256": "c98c4a636f69550a3fca3bee1436d1023ccd53816080540f365fa4ea0a3ebb49"
+    },
+    {
+      "path": "extensions/instagram/src/main/java/app/hushgram/extension/instagram/cosmetics/CountryShaders.java",
+      "sha256": "b3610e66de041b23a27bcbdfbc7ab292c36e1d56f50b1878cdfaafcb3cde6941"
+    },
+    {
+      "path": "extensions/instagram/src/main/java/app/hushgram/extension/instagram/cosmetics/ExtraShaders.java",
+      "sha256": "41c7ffb29c567d12bc2995f5fbf46922f9ae2f8ea5fc26fe55b8a0969b0dc1a1"
+    },
+    {
+      "path": "extensions/instagram/src/main/java/app/hushgram/extension/instagram/cosmetics/LikeBurst.java",
+      "sha256": "2d2c8055635e48ae0a3b176c3a4499431840cdfc653d7d20d27f827f71d717a7"
+    },
+    {
+      "path": "extensions/instagram/src/main/java/app/hushgram/extension/instagram/cosmetics/LikeGpu.java",
+      "sha256": "50b98ec02d5e2b9b97872432dad99b23d5d6e4f2fc494712280059c7da66783a"
+    },
+    {
+      "path": "extensions/instagram/src/main/java/app/hushgram/extension/instagram/cosmetics/MoodShaders.java",
+      "sha256": "1e4c6cfe8b7acc24c083148fd533d9b3270ef2c888300da24a01d88a0380967d"
+    },
+    {
+      "path": "extensions/instagram/src/main/java/app/hushgram/extension/instagram/cosmetics/Motifs.java",
+      "sha256": "41639674b7fc04743af83c94a3f3e1635f328759cd9120fe9aeb4f768fc9c7b1"
+    },
+    {
+      "path": "extensions/instagram/src/main/java/app/hushgram/extension/instagram/cosmetics/MusicArt.java",
+      "sha256": "a428e2eec0acb8ef9ec3b5a2e657a382bfe8c527a2fdffd6f5036e8e323a66ab"
+    },
+    {
+      "path": "extensions/instagram/src/main/java/app/hushgram/extension/instagram/cosmetics/ReelColor.java",
+      "sha256": "9afb3bfb40e13c7e60a71fb040159df6231494012aa44f2bb235d6c453823309"
+    },
+    {
+      "path": "extensions/instagram/src/main/java/app/hushgram/extension/instagram/cosmetics/SeekBarArt.java",
+      "sha256": "eba83c0c5e02e8c41e9f9e207da7a16aae16889bd6431be07cb11b01c12cad9f"
+    },
+    {
+      "path": "extensions/instagram/src/main/java/app/hushgram/extension/instagram/cosmetics/SeekBarGpu.java",
+      "sha256": "6c064e059abe3e43af344a107b6ab90fd3741e6f64ff953218af0558ca9346ce"
+    },
+    {
+      "path": "extensions/instagram/src/main/java/app/hushgram/extension/instagram/cosmetics/SeekBarScenes.java",
+      "sha256": "3055ca5e0cb914df09a7b81b2ab6b24724ea922ab9329f382a0e83ae1afed0b8"
+    },
+    {
+      "path": "extensions/instagram/src/main/java/app/hushgram/extension/instagram/cosmetics/SeekBarShaders.java",
+      "sha256": "1b06fc75658a11605166105dd8b16eadbab439186cf4771089c02c03668fa8e7"
+    },
+    {
+      "path": "extensions/instagram/src/main/java/app/hushgram/extension/instagram/cosmetics/SolidGpu.java",
+      "sha256": "694d5453640d06740e3a7391166a8bdd3ff50d994a5b08b270cada7fdb7c862d"
+    },
+    {
+      "path": "extensions/instagram/src/main/java/app/hushgram/extension/instagram/cosmetics/SolidShaders.java",
+      "sha256": "58bbd81e83b352643e5f80fc36bc09bc30450af2992325d98172032c7e0fdde7"
+    },
+    {
+      "path": "extensions/instagram/src/main/java/app/hushgram/extension/instagram/cosmetics/StoryBarArt.java",
+      "sha256": "c3164d32db615485d4aae743d2e24ddb50e755b6aafe5a6f830a54f8cc6a6cec"
+    },
+    {
+      "path": "extensions/instagram/src/main/java/app/hushgram/extension/instagram/cosmetics/StoryCharacters.java",
+      "sha256": "6f04f776a81b22645768320d84e896c1c13562c2262c9fa47d7f5aea9d6a7e53"
+    },
+    {
+      "path": "extensions/instagram/src/main/java/app/hushgram/extension/instagram/cosmetics/TypingArt.java",
+      "sha256": "c95f014690e07c81ac5b8a9994d21f3a4e39626c90982a75458ab9070b8ae7d6"
+    },
+    {
+      "path": "extensions/instagram/src/main/java/app/hushgram/extension/instagram/cosmetics/VibeShaders.java",
+      "sha256": "3ac1ed8d22f68d46a253e68fe71744c650081ddcb3f52f664c978b54242bf0a8"
+    },
+    {
+      "path": "extensions/instagram/src/main/java/app/hushgram/extension/instagram/feed/CharacterSeekDrawable.java",
+      "sha256": "ff6d24775c4c58742c7d60bc6a5fcbd620a135e67db40c01fde57d908c7ef008"
+    }
+  ],
+  "removed": []
+}

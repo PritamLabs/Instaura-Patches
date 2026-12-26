@@ -249,7 +249,7 @@ public final class SettingsEntry {
      */
     static void relabelIfStale(Context context) {
         try {
-            if (!L10n.t(context, "HushGram settings").equals(publishedLabel)) publishShortcut(context);
+            if (!L10n.t(context, "Instaura settings").equals(publishedLabel)) publishShortcut(context);
         } catch (Exception ex) {
             Logger.printException(() -> "Settings entry: could not check the shortcut's label", ex);
         }
@@ -266,7 +266,7 @@ public final class SettingsEntry {
             if (!Utils.settingsReady()) return;
             ShortcutManager manager = app.getSystemService(ShortcutManager.class);
             if (manager == null) return;
-            String longLabel = L10n.t(app, "HushGram settings");
+            String longLabel = L10n.t(app, "Instaura settings");
             // Set before the attempt, so a shortcut that can't be pushed isn't tried on every screen.
             publishedLabel = longLabel;
             if (!Settings.SETTINGS_SHORTCUT.get()) {
@@ -310,7 +310,7 @@ public final class SettingsEntry {
             final int rank = existing.getRank();
             if (rank == 0) return;
             CharSequence label = existing.getLongLabel();
-            push(manager, shortcut(app, label != null ? label : L10n.t(app, "HushGram settings")));
+            push(manager, shortcut(app, label != null ? label : L10n.t(app, "Instaura settings")));
             Logger.printInfo(() -> "Settings entry: launcher shortcut moved back in front from rank " + rank);
         } catch (Exception ex) {
             Logger.printException(() -> "Settings entry: could not put the shortcut back in front", ex);
@@ -367,7 +367,7 @@ public final class SettingsEntry {
                 .putExtra(EXTRA_OPEN_SETTINGS, true)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
         return new ShortcutInfo.Builder(app, SHORTCUT_ID)
-                .setShortLabel("HushGram")
+                .setShortLabel("Instaura")
                 .setLongLabel(longLabel)
                 .setIcon(Icon.createWithAdaptiveBitmap(shortcutIcon()))
                 .setIntent(intent)

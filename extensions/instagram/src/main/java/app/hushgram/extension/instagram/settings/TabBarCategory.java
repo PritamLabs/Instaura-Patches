@@ -7,7 +7,7 @@
 package app.hushgram.extension.instagram.settings;
 
 import static app.hushgram.extension.instagram.settings.HushgramPreferenceFragment.category;
-import static app.hushgram.extension.instagram.settings.HushgramPreferenceFragment.glassReelsHideRow;
+
 import static app.hushgram.extension.instagram.settings.HushgramPreferenceFragment.hapticStrengthRow;
 import static app.hushgram.extension.instagram.settings.HushgramPreferenceFragment.hapticStyleRow;
 import static app.hushgram.extension.instagram.settings.HushgramPreferenceFragment.homeButtonsSideRow;
@@ -169,7 +169,7 @@ final class TabBarCategory {
                         L10n.t("Scrolling a list down slides the tab bar out of the way. Scrolling up, reaching the top, "
                                 + "or changing tab brings it back. It works with or without Glass tab bar. Restart "
                                 + "Instagram after changing it.")));
-                glass.addPreference(glassReelsHideRow(context));
+
                 glass.addPreference(toggle(context, Settings.TOASTS_ABOVE_TAB_BAR, L10n.t("Toasts above the tab bar"),
                         L10n.t("HushGram's own short messages, like Saved, show just above the tab bar and look like it. "
                                 + "They're glass with Glass tab bar on and take the bar's colors with it off. Screens "

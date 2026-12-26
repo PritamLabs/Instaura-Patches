@@ -233,10 +233,10 @@ import app.hushgram.extension.shared.settings.preference.LogBufferManager;
 @SuppressWarnings("deprecation")
 public final class HushgramPreferenceFragment extends AbstractPreferenceFragment {
     /** The repository as a link, and as a person reads it. */
-    static final String SOURCE_URL = "https://github.com/SysAdminDoc/HushGram";
+    static final String SOURCE_URL = "https://github.com/PritamLabs/Instaura-Patches";
     static final String SOURCE_ADDRESS = SOURCE_URL.substring(SOURCE_URL.indexOf("://") + 3);
     /** Where Support HushGram goes: the maintainer's Ko-fi page. */
-    static final String SUPPORT_URL = "https://ko-fi.com/X8K126YVER";
+    static final String SUPPORT_URL = "https://t.me/insta_aura";
     static final String SUPPORT_ADDRESS = SUPPORT_URL.substring(SUPPORT_URL.indexOf("://") + 3);
     /** The key of Support HushGram, the settings home's last row. */
     static final String SUPPORT_ROW_KEY = "action_support_hushgram";
@@ -872,6 +872,7 @@ public final class HushgramPreferenceFragment extends AbstractPreferenceFragment
         LayoutCategory.add(this, screen, context, build);
         TabBarCategory.add(this, screen, context, build);
         LiquidGlassCategory.add(screen, context, build);
+        addCosmetics(screen, context, build);
         CategoryGroups.claim(screen, CategoryGroups.LOOK);
         NotificationsCategory.add(this, screen, context, build);
         CategoryGroups.claim(screen, CategoryGroups.CONTENT);
@@ -913,7 +914,7 @@ public final class HushgramPreferenceFragment extends AbstractPreferenceFragment
         Row donate = support = new Row(context);
         donate.setKey(SUPPORT_ROW_KEY);
         // Its name alone, with no line under it.
-        donate.setTitle(L10n.t("Support HushGram"));
+        donate.setTitle("Instaura on Telegram");
         donate.setPersistent(false);
         // Native Preference.compareTo subtracts orders, so leave room for negative header orders.
         donate.setOrder(Integer.MAX_VALUE / 2);
@@ -970,6 +971,13 @@ public final class HushgramPreferenceFragment extends AbstractPreferenceFragment
                 if (Settings.SETTINGS_MATERIAL_SWITCHES.key.equals(key)) aliases.append(" material you m3 toggle android style theme");
                 if (NotificationsCategory.movedFromProfiles(key)) aliases.append(' ').append(L10n.t("Profiles"));
                 // Liquid glass gathered these from other categories (#912), whose names still find them.
+                if (key != null && key.startsWith("hushgram_cosmetic_")) {
+                    aliases.append(" cosmetics instaeclipse animation");
+                    if (row instanceof ChoiceRow) {
+                        CharSequence[] items = ((ChoiceRow<?>) row).getEntries();
+                        if (items != null) for (CharSequence item : items) aliases.append(' ').append(item);
+                    }
+                }
                 String glassFrom = LiquidGlassCategory.movedFrom(key);
                 if (glassFrom != null) aliases.append(' ').append(L10n.t(glassFrom)).append(" glass blur");
                 if (Settings.HIDE_REELS_TAB.key.equals(key) || Settings.SHOW_REELS_TAB.key.equals(key)) {
@@ -9424,10 +9432,136 @@ public final class HushgramPreferenceFragment extends AbstractPreferenceFragment
         return row;
     }
 
-    /**
-     * The shape every seek bar takes (#586, #592), story progress segments and a chat video's bar
-     * included (#630), so it's there with no seek bar switch on. Its values are the shapes' own names.
-     */
+    /** A native Look category. Keep hidden patch controls out of the actionable rows. */
+    private static void addCosmetics(PreferenceScreen screen, Context c, Set<PatchFamily> build) {
+        PreferenceCategory page = category(screen, "Cosmetics", SettingsIcons.COSMETICS,
+                "Characters, colours and motion for videos, Stories, chats and likes.");
+        boolean feed = build.contains(PatchFamily.FEED_SEEK_BAR);
+        boolean reels = build.contains(PatchFamily.REEL_SEEK_BAR);
+        boolean story = SettingsStatus.cosmeticStoryProgress();
+        boolean ring = SettingsStatus.storyRingSize();
+        boolean typing = SettingsStatus.cosmeticTyping();
+        boolean chat = SettingsStatus.glassChat() && android.os.Build.VERSION.SDK_INT >= 33;
+        boolean voice = SettingsStatus.cosmeticVoice();
+        boolean refresh = SettingsStatus.cosmeticRefresh();
+        boolean likes = build.contains(PatchFamily.LIKE_ANIMATION);
+
+        page.addPreference(toggle(c, Settings.COSMETIC_SYNC, "Sync Characters",
+                "Off keeps each character independent. On uses the Reels design without erasing your individual choices."));
+        page.addPreference(cosmeticCharacterRow(c, 1));
+        if (reels) page.addPreference(toggle(c, Settings.COSMETIC_MATCH_REEL_COLOURS,
+                "Match Reel Colours", "Tint the animated track using colours from the visible Reel."));
+        if (feed) page.addPreference(cosmeticCharacterRow(c, 0));
+        if (refresh) page.addPreference(cosmeticCharacterRow(c, 5));
+        if (feed || reels) page.addPreference(info(c, "Video seek bars",
+                "Enable the corresponding seek bar in Feed or Reels. Select Original style to remove its character."));
+
+        if (story || ring) page.addPreference(info(c, "Stories",
+                "Original style uses the native progress look. Custom ring colours and accent rings take priority over characters."));
+        if (story) {
+            page.addPreference(cosmeticCharacterRow(c, 2));
+            page.addPreference(cosmeticLookRow(c, true));
+        }
+        if (ring) {
+            page.addPreference(cosmeticCharacterRow(c, 3));
+            page.addPreference(cosmeticRingSpeedRow(c));
+        }
+        if (chat || typing || voice) page.addPreference(info(c, "Messages",
+                "A live wallpaper takes priority over the chat scene. Voice effects require a supported native waveform. Compose playback is not covered."));
+        if (chat) {
+            page.addPreference(cosmeticCharacterRow(c, 4));
+            page.addPreference(cosmeticWallpaperRow(c));
+        }
+        if (typing) {
+            page.addPreference(cosmeticCharacterRow(c, 6));
+            page.addPreference(cosmeticLookRow(c, false));
+        }
+        if (voice) {
+            page.addPreference(cosmeticCharacterRow(c, 7));
+            page.addPreference(info(c, "Voice effect status",
+                    app.hushgram.extension.instagram.cosmetics.VoiceCharacters.status()));
+        }
+        if (likes) {
+            page.addPreference(toggle(c, Settings.COSMETIC_LIKE_FOLLOWS, "Double-tap Follows Characters",
+                    "Play a character on double-tap likes. Turn off Change the like animation in Instaura first."));
+            page.addPreference(toggle(c, Settings.COSMETIC_LIKE_USE_REELS, "Double-tap uses Reels design",
+                    "For a separate like character, turn off this switch and Sync Characters."));
+            page.addPreference(cosmeticCharacterRow(c, 8));
+        }
+        List<String> missing = new ArrayList<>();
+        if (!reels) missing.add("Reels seek bar");
+        if (!feed) missing.add("Feed seek bar");
+        if (!refresh) missing.add("Pull-to-refresh");
+        if (!story) missing.add("Story progress");
+        if (!ring) missing.add("Story ring");
+        if (!chat) missing.add("Chat scenes and wallpaper");
+        if (!typing) missing.add("Typing");
+        if (!voice) missing.add("Voice waveform hook");
+        if (!likes) missing.add("Double-tap likes");
+        if (!missing.isEmpty()) page.addPreference(info(c, "Unavailable in this build",
+                android.text.TextUtils.join(", ", missing)));
+    }
+
+    static Preference cosmeticCharacterRow(Context context, int place) {
+        EnumSetting<app.hushgram.extension.instagram.cosmetics.CharacterStyle> setting = place == 0 ? Settings.COSMETIC_FEED : place == 1 ? Settings.COSMETIC_REELS : place == 2 ? Settings.COSMETIC_STORY : place == 3 ? Settings.COSMETIC_RING : place == 4 ? Settings.COSMETIC_CHAT : place == 5 ? Settings.COSMETIC_REFRESH : place == 6 ? Settings.COSMETIC_TYPING : place == 7 ? Settings.COSMETIC_VOICE : Settings.COSMETIC_LIKE;
+        app.hushgram.extension.instagram.cosmetics.CharacterStyle[] styles = app.hushgram.extension.instagram.cosmetics.CharacterStyle.values();
+        String[] labels = new String[styles.length];
+        String[] descriptions = new String[styles.length];
+        for (int i = 0; i < styles.length; i++) {
+            labels[i] = styles[i] == app.hushgram.extension.instagram.cosmetics.CharacterStyle.OFF ? "Original style" : styles[i].label;
+            descriptions[i] = styles[i] == app.hushgram.extension.instagram.cosmetics.CharacterStyle.OFF ? "Keep the existing appearance."
+                    : "InstaEclipse: " + styles[i].label + (styles[i].sourceId >= 13 ? " (Android 13+)" : "");
+        }
+        ChoiceRow<app.hushgram.extension.instagram.cosmetics.CharacterStyle> row = new ChoiceRow<>(context, setting, styles, descriptions, null);
+        fill(row, setting, styles, labels, place == 0 ? "Feed character" : place == 1 ? "Reels character" : place == 2 ? "Story progress character" : place == 3 ? "Story ring character" : place == 4 ? "Chat scene character" : place == 5 ? "Pull-to-refresh character" : place == 6 ? "Typing character" : place == 7 ? "Voice message character" : "Independent double-tap character");
+        return row;
+    }
+
+    static Preference cosmeticLookRow(Context context, boolean story) {
+        app.hushgram.extension.instagram.cosmetics.CosmeticLook[] values =
+                app.hushgram.extension.instagram.cosmetics.CosmeticLook.values();
+        EnumSetting<app.hushgram.extension.instagram.cosmetics.CosmeticLook> setting =
+                story ? Settings.COSMETIC_STORY_LOOK : Settings.COSMETIC_TYPING_LOOK;
+        String[] labels = new String[values.length];
+        for(int i=0;i<values.length;i++)labels[i]=values[i].label;
+        ChoiceRow<app.hushgram.extension.instagram.cosmetics.CosmeticLook> row =
+                new ChoiceRow<>(context,setting,values,labels,null);
+        fill(row,setting,values,labels,story ? "Story progress look" : "Typing look");
+        return row;
+    }
+
+    static Preference cosmeticRingSpeedRow(Context context) {
+        app.hushgram.extension.instagram.cosmetics.RingSpeed[] values =
+                app.hushgram.extension.instagram.cosmetics.RingSpeed.values();
+        String[] labels = new String[values.length];
+        // ListPreference formats summaries with String.format. A trailing literal
+        // percent in a menu label must never reach the summary format string.
+        String[] summaries = new String[values.length];
+        for (int i = 0; i < values.length; i++) {
+            int speed = values[i].percent;
+            labels[i] = speed == 0 ? "Still" : speed + "%";
+            summaries[i] = speed == 0 ? "Still" : speed + " percent";
+        }
+        ChoiceRow<app.hushgram.extension.instagram.cosmetics.RingSpeed> row =
+                new ChoiceRow<>(context,Settings.COSMETIC_RING_SPEED,values,summaries,null);
+        fill(row,Settings.COSMETIC_RING_SPEED,values,labels,"Story ring speed");
+        return row;
+    }
+
+    static Preference cosmeticWallpaperRow(Context context) {
+        app.hushgram.extension.instagram.cosmetics.WallpaperStyle[] values =
+                app.hushgram.extension.instagram.cosmetics.WallpaperStyle.values();
+        String[] labels = new String[values.length], descriptions = new String[values.length];
+        for (int i=0;i<values.length;i++) {
+            labels[i]=values[i].label;
+            descriptions[i]=i==0 ? "No cosmetic live wallpaper." : "Local InstaEclipse shader (Android 13+).";
+        }
+        ChoiceRow<app.hushgram.extension.instagram.cosmetics.WallpaperStyle> row =
+                new ChoiceRow<>(context, Settings.COSMETIC_WALLPAPER, values, descriptions, null);
+        fill(row, Settings.COSMETIC_WALLPAPER, values, labels, "Chat live wallpaper");
+        return row;
+    }
+
     static ChoiceRow<SeekShape> seekShapeRow(Context context) {
         String title = L10n.t("Seek bar shape");
         ChoiceRow<SeekShape> row = new ChoiceRow<>(context, Settings.SEEK_BAR_SHAPE, SeekShape.values(), new String[] {
@@ -13386,7 +13520,16 @@ public final class HushgramPreferenceFragment extends AbstractPreferenceFragment
         @Override
         protected void showDialog(Bundle state) {
             super.showDialog(state);
-            if (getDialog() instanceof AlertDialog) ScreenColors.dialog((AlertDialog) getDialog());
+            if (getDialog() instanceof AlertDialog) {
+                AlertDialog dialog=(AlertDialog)getDialog();
+                if (getKey() != null && getKey().startsWith("hushgram_cosmetic_")) {
+                    try { ScreenColors.dialog(dialog); }
+                    catch (RuntimeException|LinkageError failure) {
+                        android.util.Log.w("HushGramCosmetics", "Dialog styling failed: " + getKey() + " / " + failure.getClass().getSimpleName());
+                    }
+                    CosmeticChoices.attach(dialog,getKey(),choices,findIndexOfValue(getValue()));
+                } else ScreenColors.dialog(dialog);
+            }
         }
     }
 

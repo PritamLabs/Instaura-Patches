@@ -298,7 +298,6 @@ public final class FeedSeekBar {
                 Utils.runOnMainThread(() -> progress(player, position, duration));
                 return;
             }
-            FeedDoubleTapSkip.fed(player, position, duration);
             if (!BackgroundWork.inFront()) return;
             Overlay overlay = current;
             if (overlay == null || overlay.removed || overlay.player.get() != player) {
@@ -344,7 +343,7 @@ public final class FeedSeekBar {
         return seek != null && seek.getVisibility() == View.VISIBLE && seek.getParent() != null ? seek : null;
     }
 
-    /** The feed's player as the stubs reach it, which {@link FeedDoubleTapSkip} moves too. */
+    /** The feed's player as the stubs reach it. */
     static Player player() {
         return feed;
     }
@@ -479,7 +478,7 @@ public final class FeedSeekBar {
             GlassSeekBar seek = bar != null && bar.getParent() == frame ? bar : attach(frame, view);
             seek.look(Settings.FEED_SEEK_BAR_LOOK.get());
             SeekShape shape = SeekShapes.feedWanted();
-            seek.shape(shape, Settings.FEED_SEEK_BAR_ON_EDGE.get() || shape == SeekShape.LINE);
+            seek.feedCharacter(shape, Settings.FEED_SEEK_BAR_ON_EDGE.get() || shape == SeekShape.LINE);
             fit(seek, ViewGroup.LayoutParams.MATCH_PARENT, barHeight(view, seek), 0);
             hiddenSince = -1;
             if (!dragging) {

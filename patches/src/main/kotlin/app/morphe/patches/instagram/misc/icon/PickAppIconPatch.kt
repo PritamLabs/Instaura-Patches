@@ -107,7 +107,7 @@ val pickAppIconPatch = bytecodePatch(
         "Instagram's gradient glyph on dark, the old retro camera icon, Instagram's glyph in pink on pale pink, " +
         "or Instagram's glyph as frosted glass on its own gradient. " +
         "The new icon shows once you leave Instagram, and you may need to add it to " +
-        "your home screen again from the app drawer. Starts on Instagram's own. Pick one in HushGram settings > Layout.",
+        "your home screen again from the app drawer. Starts on Instagram's own. Pick one in Instaura settings > Layout.",
     default = true,
 ) {
     category("Settings")

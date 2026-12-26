@@ -1050,6 +1050,12 @@ public final class SettingsStatus {
         return false;
     }
 
+    /** Optional cosmetic hooks: enabled only after their target-specific sites are found. */
+    public static boolean cosmeticVoice() { return false; }
+    public static boolean cosmeticRefresh() { return false; }
+    public static boolean cosmeticTyping() { return false; }
+    public static boolean cosmeticStoryProgress() { return false; }
+
     /** Rewritten by the Seek bar on feed videos patch. */
     public static boolean feedSeekBar() {
         return false;

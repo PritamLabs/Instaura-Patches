@@ -34,7 +34,7 @@ import app.hushgram.extension.shared.Utils;
 import app.hushgram.extension.shared.settings.BaseSettings;
 import app.hushgram.extension.shared.settings.PauseForTests;
 
-/** HushGram launch screen's switch: under Layout after the accent rows, off to start, backed up. */
+/** Instaura launch screen's switch: under Layout after the accent rows, on to start, backed up. */
 @RunWith(RobolectricTestRunner.class)
 @Config(sdk = {28, 37})
 @SuppressWarnings("deprecation")
@@ -84,12 +84,12 @@ public class LaunchScreenSettingsTest {
         assertEquals("Layout", row.getParent().getTitle().toString());
     }
 
-    @Test public void switchStartsOffAfterTheAccentRowsAndIsBackedUp() throws Exception {
+    @Test public void switchStartsOnAfterTheAccentRowsAndIsBackedUp() throws Exception {
         open(EnumSet.of(PatchFamily.EMOJI_STYLE, PatchFamily.ACCENT_COLOR, PatchFamily.LAUNCH_SCREEN));
         SwitchPreference row = (SwitchPreference) page.getPreferenceScreen().findPreference(Settings.LAUNCH_SCREEN.key);
         assertNotNull(row);
-        assertEquals("HushGram launch screen", row.getTitle().toString());
-        assertEquals("Shows HushGram's logo instead of Instagram's on the screen you see while Instagram starts, "
+        assertEquals("Instaura launch screen", row.getTitle().toString());
+        assertEquals("Shows the lavender Instaura camera on the screen you see while Instagram starts, "
                 + "on Android 13 and newer. It shows from the next start.", row.getSummary().toString());
         PreferenceGroup layout = row.getParent();
         String[] keys = new String[layout.getPreferenceCount()];
@@ -97,13 +97,13 @@ public class LaunchScreenSettingsTest {
         assertEquals(Arrays.asList(Settings.NOTO_EMOJI.key, Settings.EMOJI_FONT.key, Settings.ACCENT_COLOR.key, Settings.ACCENT_HUE.key, Settings.ACCENT_CUSTOM.key, Settings.ACCENT_BADGES.key,
                 Settings.ACCENT_ICONS.key, Settings.ACCENT_TEXT.key, Settings.ACCENT_SUBTEXT.key, Settings.ACCENT_REELS.key, Settings.ACCENT_REEL_TEXT.key, Settings.ACCENT_PILLS.key, Settings.ACCENT_RINGS.key, Settings.ACCENT_RINGS_SOLID.key, Settings.ACCENT_BACKGROUNDS.key,
                 Settings.CLASSIC_COLORS.key, LayoutCategory.PURE_BLACK_HINT_ROW, Settings.LAUNCH_SCREEN.key, Settings.LAUNCH_SCREEN_ACCENT.key), Arrays.asList(keys));
-        assertFalse(row.isChecked());
-        assertFalse(Settings.LAUNCH_SCREEN.get());
+        assertTrue(row.isChecked());
+        assertTrue(Settings.LAUNCH_SCREEN.get());
         assertEquals(Arrays.asList(Settings.LAUNCH_SCREEN, Settings.LAUNCH_SCREEN_ACCENT), PatchFamily.LAUNCH_SCREEN.switches);
         assertTrue(ConfigurationBackup.eligible().containsKey(Settings.LAUNCH_SCREEN.key));
 
-        row.setChecked(true);
-        assertTrue(Settings.LAUNCH_SCREEN.savedValue());
+        row.setChecked(false);
+        assertFalse(Settings.LAUNCH_SCREEN.savedValue());
     }
 
     /** #528: the accent fill sits under the launch screen switch and waits for it. */
@@ -116,6 +116,9 @@ public class LaunchScreenSettingsTest {
         assertEquals("Fills that screen with the accent color, or Instagram's blue while Accent color is off. "
                 + "A custom color shows as the closest one in the list. It shows from the next start.", fill.getSummary().toString());
         assertFalse(fill.isChecked());
+        assertTrue(fill.isEnabled());
+        launch.setChecked(false);
+        ShadowLooper.idleMainLooper();
         assertFalse(fill.isEnabled());
         assertTrue(ConfigurationBackup.eligible().containsKey(Settings.LAUNCH_SCREEN_ACCENT.key));
 

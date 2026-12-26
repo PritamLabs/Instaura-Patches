@@ -53,7 +53,7 @@ final class PlainScrollHide implements GlassScrollHide.Room {
     PlainScrollHide(View bar) {
         this.bar = bar;
         this.hide = new GlassScrollHide(bar, () -> !HushgramPause.isPaused(), Settings.GLASS_TAB_BAR_HIDE_ON_SCROLL.get(),
-                Settings.GLASS_TAB_BAR_REELS_HIDE.get().millis, null, this);
+                app.hushgram.extension.instagram.misc.GlassReelsHide.NEVER.millis, null, this);
     }
 
     /**
@@ -63,7 +63,7 @@ final class PlainScrollHide implements GlassScrollHide.Room {
      */
     static void apply(Activity activity) {
         try {
-            if (!Settings.GLASS_TAB_BAR_HIDE_ON_SCROLL.get() && Settings.GLASS_TAB_BAR_REELS_HIDE.get().millis <= 0) return;
+            if (!Settings.GLASS_TAB_BAR_HIDE_ON_SCROLL.get() && app.hushgram.extension.instagram.misc.GlassReelsHide.NEVER.millis <= 0) return;
             View found = GlassTabBar.find(activity.getWindow().getDecorView(), GlassTabBar.TAB_BAR);
             // Glass turned off without the restart it asks for: the pill keeps the glass's own hiding.
             if (!(found instanceof ViewGroup) || GlassTabBar.wearsGlass(found)) return;

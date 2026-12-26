@@ -67,7 +67,7 @@ val storyRingSizePatch = bytecodePatch(
         "larger, the ring of a story you haven't watched in a color you pick, and story rings thinner or thicker. " +
         "Another switch takes the rings off profile pictures everywhere else, like posts, comments, reels and " +
         "profiles. Nothing changes until you pick a size, a color or a thickness or turn that switch on. On by " +
-        "default. Turn it off in HushGram settings > Stories.",
+        "default. Turn it off in Instaura settings > Stories.",
     default = true,
 ) {
     category("Stories")
@@ -209,6 +209,11 @@ internal fun BytecodePatchContext.hideRingsOutsideTheRow(draw: Method) {
         0,
         """
             invoke-static/range { p0 .. p0 }, $RING_HIDES
+            move-result v0
+            if-eqz v0, :cosmetic_ring
+            return-void
+            :cosmetic_ring
+            invoke-static/range { p0 .. p1 }, $EXTENSION_PACKAGE/cosmetics/RingCharacters;->draw(Landroid/view/View;Landroid/graphics/Canvas;)Z
             move-result v0
             if-eqz v0, :draw
             return-void

@@ -33,7 +33,6 @@ import static app.hushgram.extension.instagram.settings.HushgramPreferenceFragme
 import static app.hushgram.extension.instagram.settings.HushgramPreferenceFragment.reelCapBreakRow;
 import static app.hushgram.extension.instagram.settings.HushgramPreferenceFragment.reelCapCountRow;
 import static app.hushgram.extension.instagram.settings.HushgramPreferenceFragment.reelSeekGapRow;
-import static app.hushgram.extension.instagram.settings.HushgramPreferenceFragment.reelSkipLengthRow;
 import static app.hushgram.extension.instagram.settings.HushgramPreferenceFragment.reelTabBarGapRow;
 import static app.hushgram.extension.instagram.settings.HushgramPreferenceFragment.scrollBreakLengthRow;
 import static app.hushgram.extension.instagram.settings.HushgramPreferenceFragment.scrollBreakRow;
@@ -388,9 +387,9 @@ final class ReelsCategory {
                     L10n.t("A reel stays black until its video starts, instead of showing its cover picture first. "
                             + "Works without Full screen Reels.")));
             reels.add(toggle(context, Settings.SEE_THROUGH_STATUS_BAR_REELS, L10n.t("See-through status bar on Reels"),
-                    L10n.t("A reel plays up behind the clock instead of under a black strip, with a soft shade at the "
-                            + "top so the clock stays easy to read. The Reels top bar sits below the clock. When Full "
-                            + "screen Reels hides the status bar, that comes first.")));
+                    "Extend the video behind the system clock. Keep the Reels controls below the clock."));
+            reels.add(toggle(context, Settings.CLEAR_REELS_STATUS, "Clear status bar on Reels",
+                    "Show light system icons directly over the video, even in full screen. Requires See-through status bar on Reels. Turn off to restore the usual shade and Bars to hide."));
             reels.add(reelTabBarGapRow(context));
         }
         if (build.contains(PatchFamily.KEEP_REEL_SPEED)) {
@@ -473,16 +472,6 @@ final class ReelsCategory {
             reels.add(toggle(context, Settings.PINCH_ZOOM_REELS, L10n.t("Pinch to zoom"),
                     L10n.t("Two fingers zoom into a playing reel, the way a photo zooms. Lift them and it goes back. "
                             + "Restart Instagram to see the change.")));
-        }
-        if (build.contains(PatchFamily.REEL_DOUBLE_TAP_SKIP)) {
-            reels.add(toggle(context, Settings.DOUBLE_TAP_SKIP_REELS, L10n.t("Double tap to skip"),
-                    L10n.t("A double tap on the left side of a reel goes back, and on the right side it goes ahead, as far "
-                            + "as Skip length says. A double tap in the middle still likes it. Reels no longer than that "
-                            + "don't skip.")));
-            reels.add(reelSkipLengthRow(context));
-            reels.add(toggle(context, Settings.REEL_SKIP_ARROWS, L10n.t("Show the skip arrows"),
-                    L10n.t("Two arrows flash on the side you double tapped, with the seconds skipped under them, "
-                            + "like on feed videos.")));
         }
         if (build.contains(PatchFamily.HIDE_REEL_2X_POPUP)) {
             reels.add(toggle(context, Settings.HIDE_REEL_2X_POPUP, L10n.t("Hide the 2x popup"),

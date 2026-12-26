@@ -49,6 +49,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.WeakHashMap;
 
+import app.hushgram.extension.instagram.cosmetics.CharacterChatBackground;
 import app.hushgram.extension.instagram.feed.LikePicture;
 import app.hushgram.extension.instagram.misc.HeaderPicture;
 import app.hushgram.extension.instagram.settings.FamilyNames;
@@ -154,7 +155,7 @@ public final class ChatBackground {
 
     /** Whether a picture is wanted behind chats now: the switch is on and HushGram is ready and not paused. */
     static boolean on() {
-        return Utils.settingsReady() && Settings.CHAT_BACKGROUND.get();
+        return Utils.settingsReady() && (Settings.CHAT_BACKGROUND.get() || CharacterChatBackground.selected()!=0);
     }
 
     /** Looks before a frame for the chat's list of messages, and gives it the picture or takes it off. Never throws. */
@@ -203,7 +204,17 @@ public final class ChatBackground {
 
     /** Gives [view] the picture the chat on screen wants, once it's read, or its own background back. */
     private static void dress(View view) {
-        String key = wanted();
+        String key = Settings.CHAT_BACKGROUND.get() ? wanted() : null;
+        if (key == null && CharacterChatBackground.selected() != 0) {
+            int scene = CharacterChatBackground.selected();
+            Drawable now = view.getBackground();
+            if (now instanceof CharacterChatBackground && ((CharacterChatBackground) now).matches(scene)) return;
+            undress(view);
+            view.setBackground(new CharacterChatBackground(view, view.getBackground(), scene));
+            dressed.put(view, Boolean.TRUE);
+            return;
+        }
+        if (view.getBackground() instanceof CharacterChatBackground) undress(view);
         Drawable picture = key == null ? null : ready(view, key);
         if (picture == null) {
             undress(view);
@@ -227,7 +238,9 @@ public final class ChatBackground {
     /** Gives [view] back the background it had before ours. */
     private static void undress(View view) {
         Drawable now = view.getBackground();
-        if (now instanceof Cover) {
+        if (now instanceof CharacterChatBackground) {
+            view.setBackground(((CharacterChatBackground) now).under);
+        } else if (now instanceof Cover) {
             stop(((Cover) now).picture, null);
             view.setBackground(((Cover) now).under);
         }

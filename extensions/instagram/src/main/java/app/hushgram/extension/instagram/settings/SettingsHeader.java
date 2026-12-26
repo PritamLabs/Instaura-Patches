@@ -51,7 +51,7 @@ final class SettingsHeader extends Preference {
     static final String VERSION = "hushgram-header-version";
 
     /** What the header shows when no name of your own is saved. */
-    static final String DEFAULT_NAME = "HushGram";
+    static final String DEFAULT_NAME = "Instaura";
 
     /** The most characters a name of your own takes. The header ends a longer one in an ellipsis. */
     static final int MAX_NAME = 24;
@@ -90,7 +90,7 @@ final class SettingsHeader extends Preference {
         super(context);
         setKey(KEY);
         // What it shows, for anything that reads rows by their titles.
-        setTitle("HushGram");
+        setTitle("Instaura");
         setPersistent(false);
         setSelectable(false);
     }
@@ -206,7 +206,7 @@ final class SettingsHeader extends Preference {
     /** The name the header and the bar show: the one saved, cleaned, or HushGram when that's blank. */
     static String name() {
         String own = cleanName(Settings.SETTINGS_HEADER_NAME.savedValue());
-        return own.isEmpty() ? DEFAULT_NAME : own;
+        return own.isEmpty() || "HushGram".equalsIgnoreCase(own) ? DEFAULT_NAME : own;
     }
 
     /**

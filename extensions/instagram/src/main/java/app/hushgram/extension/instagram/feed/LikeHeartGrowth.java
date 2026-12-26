@@ -89,6 +89,7 @@ public final class LikeHeartGrowth {
             BurnInGuard.heartPlayed(drawable);
             // A picture of yours (#937) plays in the heart's place whatever this switch says.
             LikePicture.played(drawable);
+            app.hushgram.extension.instagram.cosmetics.CharacterLikes.played(drawable);
             if (!enabled()) return;
             tap(drawable, clock.getAsLong());
         } catch (Throwable failure) {
@@ -160,6 +161,7 @@ public final class LikeHeartGrowth {
             HookStatus.threw(FamilyNames.LIKE_ANIMATION, DRAW, failure);
         }
         LikePicture.cover(heart, canvas);
+        app.hushgram.extension.instagram.cosmetics.CharacterLikes.begin(heart, canvas);
     }
 
     private static void grow(@Nullable Object heart, @Nullable Canvas canvas) {
@@ -182,6 +184,7 @@ public final class LikeHeartGrowth {
      * saved, the picture's canvas first and then the growth's. Never throws.
      */
     public static void end() {
+        app.hushgram.extension.instagram.cosmetics.CharacterLikes.end();
         LikePicture.uncover();
         try {
             Canvas canvas = scaled;

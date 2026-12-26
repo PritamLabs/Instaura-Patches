@@ -103,7 +103,7 @@ public final class ConfigurationBackup {
 
     /** The suggested document name, with optional local time in safe, locale-independent digits. */
     static String fileName(Date when, boolean dated) {
-        return "HushGram-settings" + (dated
+        return "Instaura-settings" + (dated
                 ? "-" + new SimpleDateFormat("yyyy-MM-dd_HH-mm-ss", Locale.US).format(when) : "") + ".json";
     }
 
@@ -504,6 +504,29 @@ public final class ConfigurationBackup {
         // The name only. The logo can be a picture kept on this phone, so it stays here (#872).
         settings.put(Settings.SETTINGS_HEADER_NAME.key, Settings.SETTINGS_HEADER_NAME);
         settings.put(Settings.DATE_SETTINGS_EXPORT.key, Settings.DATE_SETTINGS_EXPORT);
+        // Persist independent selections even while Sync temporarily overrides them.
+        // Keep only this explicit list of portable enum and boolean values.
+        for (Setting<?> item : new Setting<?>[] {
+                Settings.COSMETIC_FEED,
+                Settings.COSMETIC_REELS,
+                Settings.COSMETIC_STORY,
+                Settings.COSMETIC_RING,
+                Settings.COSMETIC_CHAT,
+                Settings.COSMETIC_WALLPAPER,
+                Settings.COSMETIC_REFRESH,
+                Settings.COSMETIC_VOICE,
+                Settings.COSMETIC_TYPING,
+                Settings.COSMETIC_STORY_LOOK,
+                Settings.COSMETIC_TYPING_LOOK,
+                Settings.COSMETIC_RING_SPEED,
+                Settings.COSMETIC_LIKE,
+                Settings.COSMETIC_LIKE_USE_REELS,
+                Settings.COSMETIC_SYNC,
+                Settings.COSMETIC_LIKE_FOLLOWS,
+                Settings.COSMETIC_MATCH_REEL_COLOURS,
+        }) settings.put(item.key, item);
+        settings.keySet().removeIf(key -> key.startsWith("hushgram_double_tap_skip_reels")
+                || key.startsWith("hushgram_feed_double_tap_skip") || key.startsWith("hushgram_story_double_tap_skip"));
         return settings;
     }
 

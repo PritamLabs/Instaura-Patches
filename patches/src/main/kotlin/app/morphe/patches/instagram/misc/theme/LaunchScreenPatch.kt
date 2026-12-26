@@ -34,7 +34,7 @@ import org.w3c.dom.Element
 import java.io.File
 import javax.xml.parsers.DocumentBuilderFactory
 
-private const val PATCH = "HushGram launch screen"
+private const val PATCH = "Instaura launch screen"
 
 /** The theme Instagram's launcher activities wear, whose Android 12 version names the launch screen's icon. */
 internal const val INSTAGRAM_LAUNCH_THEME = "Base.Theme.Launcher"
@@ -83,26 +83,17 @@ private const val USER_SESSION = "Lcom/instagram/common/session/UserSession;"
 private const val BOXED_INT = "Ljava/lang/Integer;"
 private const val ENUM = "Ljava/lang/Enum;"
 
-/**
- * HushGram's mark, drawn from vectors so it's sharp on every screen: the pink to plum tile of the
- * app's icon with its white H and the ribbon through it. Android 12's launch screen shows an icon in
- * a 160dp square, masked to the middle two thirds, and Instagram's own glyph is 61.333dp across, so
- * the mark is 64dp, centered.
- */
+/** Instaura splash-only camera, centered inside Android's 160dp masked icon area. */
 internal val LAUNCH_MARK_XML = """
 <?xml version="1.0" encoding="utf-8"?>
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
-    <item android:gravity="center" android:width="64dp" android:height="64dp">
-        <shape android:shape="rectangle">
-            <corners android:radius="15dp" />
-            <gradient android:type="linear" android:angle="315" android:startColor="#FFF0186C" android:endColor="#FF3B0A3D" />
-        </shape>
-    </item>
-    <item android:gravity="center" android:width="64dp" android:height="64dp">
-        <vector android:width="64dp" android:height="64dp" android:viewportWidth="100" android:viewportHeight="100">
-            <path android:fillColor="#FFFFFFFF" android:pathData="M22,15h15a3,3 0 0 1 3,3v64a3,3 0 0 1 -3,3h-15a3,3 0 0 1 -3,-3v-64a3,3 0 0 1 3,-3z" />
-            <path android:fillColor="#FFFFFFFF" android:pathData="M63,15h15a3,3 0 0 1 3,3v64a3,3 0 0 1 -3,3h-15a3,3 0 0 1 -3,-3v-64a3,3 0 0 1 3,-3z" />
-            <path android:fillColor="#FFFF7A9E" android:pathData="M11,38C22,36 30,46 42,45C54,44 66,36 80,40C84,41 87,44 88,48L88,58C85,53 82,52 78,52C66,50 54,57 42,57C30,57 22,49 11,50Z" />
+    <item android:gravity="center" android:width="68dp" android:height="68dp">
+        <vector android:width="68dp" android:height="68dp" android:viewportWidth="100" android:viewportHeight="100">
+            <path android:fillColor="#FFE5B5FF" android:fillType="evenOdd"
+                android:pathData="M29,2 H71 A27,27 0,0 1,98 29 V71 A27,27 0,0 1,71 98 H29 A27,27 0,0 1,2 71 V29 A27,27 0,0 1,29 2 Z M29,10 H71 A19,19 0,0 1,90 29 V71 A19,19 0,0 1,71 90 H29 A19,19 0,0 1,10 71 V29 A19,19 0,0 1,29 10 Z" />
+            <path android:fillColor="#FFE5B5FF" android:fillType="evenOdd"
+                android:pathData="M24,50 A26,26 0,1 0,76 50 A26,26 0,1 0,24 50 Z M32,50 A18,18 0,1 0,68 50 A18,18 0,1 0,32 50 Z" />
+            <path android:fillColor="#FFE5B5FF" android:pathData="M70,24 A5.5,5.5 0,1 0,81 24 A5.5,5.5 0,1 0,70 24 Z" />
         </vector>
     </item>
 </layer-list>
@@ -145,7 +136,7 @@ internal fun addLaunchTheme(styles: Document) {
         }
         styles.documentElement.appendChild(style)
     }
-    add(LAUNCH_THEME, "@style/$INSTAGRAM_LAUNCH_THEME", listOf(SPLASH_ICON to "@drawable/$LAUNCH_MARK", SPLASH_BRANDING to "@null"))
+    add(LAUNCH_THEME, "@style/$INSTAGRAM_LAUNCH_THEME", listOf(SPLASH_ICON to "@drawable/$LAUNCH_MARK", SPLASH_BRANDING to "@null", SPLASH_BACKGROUND to "#FF100D19"))
     for ((hue, color) in LAUNCH_FILLS) add(launchTheme(hue), "@style/$LAUNCH_THEME", listOf(SPLASH_BACKGROUND to color))
 }
 
@@ -324,10 +315,10 @@ private fun Method.where(): String = "$definingClass->$name"
  */
 @Suppress("unused")
 val launchScreenPatch = bytecodePatch(
-    name = "HushGram launch screen",
-    description = "Shows HushGram's logo instead of Instagram's on the screen you see while Instagram starts, on " +
-        "Android 13 and newer, and can fill that screen with your accent color. Starts off. Turn it on in " +
-        "HushGram settings > Layout.",
+    name = "Instaura launch screen",
+    description = "Shows Instaura's lavender camera on the screen you see while Instagram starts, on " +
+        "Android 13 and newer, and can fill that screen with your accent color. Starts on. Manage it in " +
+        "Instaura settings > Layout.",
     default = true,
 ) {
     category("Settings")

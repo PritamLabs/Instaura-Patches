@@ -135,33 +135,16 @@ public class StoryMoveButtonsTest {
         assertEquals(List.of("forward", "back"), stand.calls);
     }
 
-    /** A double tap skip's arrows flash clear of the button on their side, not over it. */
-    @Test
-    public void skipArrowsFlashClearOfTheButtons() {
+
+    @Test public void noArrowsAfterRepeatedTaps() {
         Settings.STORY_MOVE_BUTTONS.save(true);
         Settings.STORY_DOUBLE_TAP_SKIP.save(true);
         StoryTaps.viewerResumed(viewer);
-        for (int way : new int[] {1, -1}) {
-            float x = way > 0 ? 680f : 40f;
-            assertFalse("held", tap(x));
-            idle(100);
-            assertFalse(tap(x));
-            FeedDoubleTapSkip.Flash arrows = FeedDoubleTapSkip.flashForTests();
-            assertNotNull("arrows on " + way, arrows);
-            assertEquals(way, arrows.side);
-            assertSame(container, arrows.getParent());
-            container.measure(View.MeasureSpec.makeMeasureSpec(720, View.MeasureSpec.EXACTLY),
-                    View.MeasureSpec.makeMeasureSpec(1280, View.MeasureSpec.EXACTLY));
-            container.layout(0, 0, 720, 1280);
-            StoryMoveButtons.Button button = StoryMoveButtons.buttonForTests(way);
-            boolean apart = arrows.getRight() <= button.getLeft() || button.getRight() <= arrows.getLeft();
-            assertTrue("arrows at " + arrows.getLeft() + ".." + arrows.getRight() + ", button at "
-                    + button.getLeft() + ".." + button.getRight(), apart);
-            assertTrue("still on their side", way > 0 ? arrows.getLeft() > 360 : arrows.getRight() < 360);
-            idle(StoryTaps.DOUBLE_TAP_MS * 3);
-        }
+        tap(680f);
+        tap(680f);
+        idle(900);
+        org.junit.Assert.assertNull(FeedDoubleTapSkip.flashForTests());
     }
-
     /** A tap at x [x], through the handler Instagram picks for it: back on the left third, forward otherwise. */
     private boolean tap(float x) {
         return x < 240f ? StoryTaps.keepsBackTap(viewer, x, 640f) : StoryTaps.keepsForwardTap(viewer, x, 640f);

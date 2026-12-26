@@ -116,12 +116,12 @@ public class LaunchScreenTest {
         return splash.asked.get(splash.asked.size() - 1);
     }
 
-    /** Off to start, the way a patched Instagram first opens, and so is its accent color child. */
+    /** Default launch theme on, optional accent off. */
     @Test
-    public void offToStart() {
-        assertEquals(Boolean.FALSE, Settings.LAUNCH_SCREEN.defaultValue);
+    public void onToStart() {
+        assertEquals(Boolean.TRUE, Settings.LAUNCH_SCREEN.defaultValue);
         assertTrue("Android shows the change at the next start", Settings.LAUNCH_SCREEN.rebootApp);
-        assertEquals("", LaunchScreen.wanted(activity));
+        assertEquals(LaunchScreen.THEME, LaunchScreen.wanted(activity));
         assertEquals(Boolean.FALSE, Settings.LAUNCH_SCREEN_ACCENT.defaultValue);
         assertTrue(Settings.LAUNCH_SCREEN_ACCENT.rebootApp);
     }

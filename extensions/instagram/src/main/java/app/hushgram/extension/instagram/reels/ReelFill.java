@@ -629,7 +629,7 @@ public final class ReelFill {
      * own floating one (#1187).
      */
     static boolean tabBarRoom() {
-        GlassReelsHide hide = Settings.GLASS_TAB_BAR_REELS_HIDE.get();
+        GlassReelsHide hide = app.hushgram.extension.instagram.misc.GlassReelsHide.NEVER;
         return (hide != null && hide != GlassReelsHide.NEVER)
                 || (Settings.GLASS_TAB_BAR.get() && Settings.GLASS_TAB_BAR_FLOAT.get()
                         && Settings.GLASS_TAB_BAR_REELS_BEHIND.get())

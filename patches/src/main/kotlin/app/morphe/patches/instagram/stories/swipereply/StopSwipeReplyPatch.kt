@@ -89,11 +89,7 @@ internal val GESTURE_PARAMETERS = listOf(MOTION_EVENT, MOTION_EVENT, "Ljava/lang
 @Suppress("unused")
 val stopSwipeReplyPatch = bytecodePatch(
     name = "Stop swipe up to reply",
-    description = "Stops a swipe up on someone's story from opening the reply box and its reactions. Tapping " +
-        "Send message still replies. More switches stop a tap on the left or right of a story from moving to " +
-        "the one before or after, pause a story with a tap in the middle, skip through a video story with a " +
-        "double tap and add previous and next story buttons. The last three need Seek bar on stories. All " +
-        "start off. Turn them on in HushGram settings > Stories.",
+    description = "Stops a swipe up on someone's story from opening the reply box and its reactions. Tapping Send message still replies. More switches stop a tap on the left or right of a story from moving to the one before or after, pause a story with a tap in the middle and add previous and next story buttons. The last two need Seek bar on stories. All start off. Turn them on in Instaura settings > Stories.",
     default = true,
 ) {
     category("Stories")

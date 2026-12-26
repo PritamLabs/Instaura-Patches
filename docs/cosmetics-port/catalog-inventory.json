@@ -1,0 +1,1713 @@
+[
+  {
+    "id": "Bokeh",
+    "kind": "wallpaper.live",
+    "title": "Bokeh",
+    "author": "Eclipse Mods",
+    "licence": "Eclipse Mods original",
+    "tags": [
+      "lights",
+      "calm"
+    ],
+    "min_module": "1.0.0",
+    "params": {
+      "fps": 20,
+      "uniforms": {}
+    },
+    "files": {
+      "main": "main.agsl",
+      "preview": "preview.webp"
+    },
+    "source_files": {
+      "main": {
+        "file": "main.agsl",
+        "sha256": "4ffc10a9f55ce81a9b9481c67bcb2c62a4d7eb4e50f148dd3762864392330b41",
+        "bytes": 2225
+      },
+      "preview": {
+        "file": "preview.webp",
+        "sha256": "ad32388afc73d51b58f59e08748e200705e195eb5e298012a4f18d3d98408b54",
+        "bytes": 3986
+      }
+    },
+    "runtime_integrated": false
+  },
+  {
+    "id": "Bubbles",
+    "kind": "wallpaper.live",
+    "title": "Bubbles",
+    "author": "Eclipse Mods",
+    "licence": "Eclipse Mods original",
+    "tags": [
+      "water",
+      "fun"
+    ],
+    "min_module": "1.0.0",
+    "params": {
+      "fps": 20,
+      "uniforms": {}
+    },
+    "files": {
+      "main": "main.agsl",
+      "preview": "preview.webp"
+    },
+    "source_files": {
+      "main": {
+        "file": "main.agsl",
+        "sha256": "541a9f7cc99b5a573a4fcb669236a7aeba445f6594c23bba8e2c202a26589ab5",
+        "bytes": 2479
+      },
+      "preview": {
+        "file": "preview.webp",
+        "sha256": "26c0ce1da3442a162e55fe7e7d8b108d5b271137bf8815f755556a72a11e5635",
+        "bytes": 4916
+      }
+    },
+    "runtime_integrated": false
+  },
+  {
+    "id": "Caustics",
+    "kind": "wallpaper.live",
+    "title": "Caustics",
+    "author": "Eclipse Mods",
+    "licence": "Eclipse Mods original",
+    "tags": [
+      "water",
+      "light"
+    ],
+    "min_module": "1.0.0",
+    "params": {
+      "fps": 20,
+      "uniforms": {}
+    },
+    "files": {
+      "main": "main.agsl",
+      "preview": "preview.webp"
+    },
+    "source_files": {
+      "main": {
+        "file": "main.agsl",
+        "sha256": "14fcb31c6daf5504d6c0ff3c0cdf77fe2dfe34cfb19c585326aa339703f1a272",
+        "bytes": 2008
+      },
+      "preview": {
+        "file": "preview.webp",
+        "sha256": "72ee4040fdd51b96c38e8d39867937fc5fb1e1b1085474e1c9ee923094a84051",
+        "bytes": 2396
+      }
+    },
+    "runtime_integrated": false
+  },
+  {
+    "id": "CharAnime",
+    "kind": "pack",
+    "title": "Anime",
+    "author": "Eclipse Mods",
+    "licence": "Eclipse Mods original",
+    "tags": [
+      "character",
+      "cute"
+    ],
+    "min_module": "1.0.0",
+    "params": {},
+    "files": {
+      "main": "main.zip",
+      "preview": "preview.webp"
+    },
+    "source_files": {
+      "main": {
+        "file": "main.zip",
+        "sha256": "9c879ac93f3bcc7832b5196402bae65824976e283835803120a10181d0eac32a",
+        "bytes": 10484
+      },
+      "preview": {
+        "file": "preview.webp",
+        "sha256": "ce8726af06e55aa1153018d0ecfe4fff31b5286c308aedfcc477e5b533a2479b",
+        "bytes": 10998
+      }
+    },
+    "pack_members": [
+      "pack.json",
+      "ring.agsl",
+      "ring_small.agsl",
+      "chatscene.agsl"
+    ],
+    "runtime_integrated": false
+  },
+  {
+    "id": "CharArcade",
+    "kind": "pack",
+    "title": "Arcade",
+    "author": "Eclipse Mods",
+    "licence": "Eclipse Mods original",
+    "tags": [
+      "character",
+      "games"
+    ],
+    "min_module": "1.0.0",
+    "params": {},
+    "files": {
+      "main": "main.zip",
+      "preview": "preview.webp"
+    },
+    "source_files": {
+      "main": {
+        "file": "main.zip",
+        "sha256": "24396f2e8368e2d652a82f919a139039654f2aa96e5f7ec2e39ebc59a755d06f",
+        "bytes": 9593
+      },
+      "preview": {
+        "file": "preview.webp",
+        "sha256": "29a6bad2c76ea3f2cc67e23a80a113d82cfa323223bd06b7812eb0966ee10781",
+        "bytes": 10978
+      }
+    },
+    "pack_members": [
+      "pack.json",
+      "ring.agsl",
+      "ring_small.agsl",
+      "chatscene.agsl"
+    ],
+    "runtime_integrated": false
+  },
+  {
+    "id": "CharAurora",
+    "kind": "pack",
+    "title": "Aurora",
+    "author": "Eclipse Mods",
+    "licence": "Eclipse Mods original",
+    "tags": [
+      "character",
+      "sky"
+    ],
+    "min_module": "1.0.0",
+    "params": {},
+    "files": {
+      "main": "main.zip",
+      "preview": "preview.webp"
+    },
+    "source_files": {
+      "main": {
+        "file": "main.zip",
+        "sha256": "8905d3a9768092e8e0ed5a9761a03d385a59da9ad69feb6bce6e87d159f8cdf1",
+        "bytes": 8893
+      },
+      "preview": {
+        "file": "preview.webp",
+        "sha256": "ec15158aa781e0c7c36460be245f837945e21a8174161cadc74870a613972b58",
+        "bytes": 7854
+      }
+    },
+    "pack_members": [
+      "pack.json",
+      "ring.agsl",
+      "ring_small.agsl",
+      "chatscene.agsl"
+    ],
+    "runtime_integrated": false
+  },
+  {
+    "id": "CharCharge",
+    "kind": "pack",
+    "title": "Charge",
+    "author": "Eclipse Mods",
+    "licence": "Eclipse Mods original",
+    "tags": [
+      "character",
+      "energy"
+    ],
+    "min_module": "1.0.0",
+    "params": {},
+    "files": {
+      "main": "main.zip",
+      "preview": "preview.webp"
+    },
+    "source_files": {
+      "main": {
+        "file": "main.zip",
+        "sha256": "c85a9ebfdaf2252317622645183e2644209998a65762cbdc53e64f9832d48d37",
+        "bytes": 8770
+      },
+      "preview": {
+        "file": "preview.webp",
+        "sha256": "3ac290763e20b2a918bd5714ad57bd6c3371e2a18ab1199198e33ac84bf26e41",
+        "bytes": 11136
+      }
+    },
+    "pack_members": [
+      "pack.json",
+      "ring.agsl",
+      "ring_small.agsl",
+      "chatscene.agsl"
+    ],
+    "runtime_integrated": false
+  },
+  {
+    "id": "CharComet",
+    "kind": "pack",
+    "title": "Comet",
+    "author": "Eclipse Mods",
+    "licence": "Eclipse Mods original",
+    "tags": [
+      "character",
+      "space"
+    ],
+    "min_module": "1.0.0",
+    "params": {},
+    "files": {
+      "main": "main.zip",
+      "preview": "preview.webp"
+    },
+    "source_files": {
+      "main": {
+        "file": "main.zip",
+        "sha256": "ad280cdef78cf1a9dd82a77b35cd151d94566b7c25eeabeb127a50f33f04afec",
+        "bytes": 8798
+      },
+      "preview": {
+        "file": "preview.webp",
+        "sha256": "8ec1695015f6245307d5c90a7ec3f83ee37fc800919c9a952d9a15a90289798e",
+        "bytes": 6322
+      }
+    },
+    "pack_members": [
+      "pack.json",
+      "ring.agsl",
+      "ring_small.agsl",
+      "chatscene.agsl"
+    ],
+    "runtime_integrated": false
+  },
+  {
+    "id": "CharCute",
+    "kind": "pack",
+    "title": "Cute",
+    "author": "Eclipse Mods",
+    "licence": "Eclipse Mods original",
+    "tags": [
+      "character",
+      "cute"
+    ],
+    "min_module": "1.0.0",
+    "params": {},
+    "files": {
+      "main": "main.zip",
+      "preview": "preview.webp"
+    },
+    "source_files": {
+      "main": {
+        "file": "main.zip",
+        "sha256": "61d8e6841fe401147e56f20c04a330746d3b642371ceb2f196ab79efda4198f1",
+        "bytes": 8972
+      },
+      "preview": {
+        "file": "preview.webp",
+        "sha256": "cc9abe8869c90dbe7d190b31c224a52f8c8bd8ea35062aa2ca1e6a92c6af6a68",
+        "bytes": 6326
+      }
+    },
+    "pack_members": [
+      "pack.json",
+      "ring.agsl",
+      "ring_small.agsl",
+      "chatscene.agsl"
+    ],
+    "runtime_integrated": false
+  },
+  {
+    "id": "CharGlass",
+    "kind": "pack",
+    "title": "Liquid glass",
+    "author": "Eclipse Mods",
+    "licence": "Eclipse Mods original",
+    "tags": [
+      "character",
+      "calm"
+    ],
+    "min_module": "1.0.0",
+    "params": {},
+    "files": {
+      "main": "main.zip",
+      "preview": "preview.webp"
+    },
+    "source_files": {
+      "main": {
+        "file": "main.zip",
+        "sha256": "ca46477f28503f7e7d74e912894281c0d007579597f5e2b3ab669f17aae5d289",
+        "bytes": 8109
+      },
+      "preview": {
+        "file": "preview.webp",
+        "sha256": "10d6543ba96da0dbffb59cf364a7d14cc01d60f205ccce5ea311fab4a9c5a740",
+        "bytes": 6586
+      }
+    },
+    "pack_members": [
+      "pack.json",
+      "ring.agsl",
+      "ring_small.agsl",
+      "chatscene.agsl"
+    ],
+    "runtime_integrated": false
+  },
+  {
+    "id": "CharHeartbeat",
+    "kind": "pack",
+    "title": "Heartbeat",
+    "author": "Eclipse Mods",
+    "licence": "Eclipse Mods original",
+    "tags": [
+      "character",
+      "love"
+    ],
+    "min_module": "1.0.0",
+    "params": {},
+    "files": {
+      "main": "main.zip",
+      "preview": "preview.webp"
+    },
+    "source_files": {
+      "main": {
+        "file": "main.zip",
+        "sha256": "79436758b6ba648537d9b360613345089f420aae9ded23bc90024df19fa87bdb",
+        "bytes": 8694
+      },
+      "preview": {
+        "file": "preview.webp",
+        "sha256": "06798e7a419ab2b87880e49f811ee9738ac1fd24328a81bc17a1066dcd98b620",
+        "bytes": 6260
+      }
+    },
+    "pack_members": [
+      "pack.json",
+      "ring.agsl",
+      "ring_small.agsl",
+      "chatscene.agsl"
+    ],
+    "runtime_integrated": false
+  },
+  {
+    "id": "CharKatana",
+    "kind": "pack",
+    "title": "Katana",
+    "author": "Eclipse Mods",
+    "licence": "Eclipse Mods original",
+    "tags": [
+      "character",
+      "dark"
+    ],
+    "min_module": "1.0.0",
+    "params": {},
+    "files": {
+      "main": "main.zip",
+      "preview": "preview.webp"
+    },
+    "source_files": {
+      "main": {
+        "file": "main.zip",
+        "sha256": "5201202eb38a58020d754cdd29ee03bd7ec5203d096a8c66f6ad2dd121aed780",
+        "bytes": 9041
+      },
+      "preview": {
+        "file": "preview.webp",
+        "sha256": "87a4fd1fef54b96080c013a53e99cf449ed78c5c80f000876798dce658954bb3",
+        "bytes": 6266
+      }
+    },
+    "pack_members": [
+      "pack.json",
+      "ring.agsl",
+      "ring_small.agsl",
+      "chatscene.agsl"
+    ],
+    "runtime_integrated": false
+  },
+  {
+    "id": "CharNinja",
+    "kind": "pack",
+    "title": "Ninja",
+    "author": "Eclipse Mods",
+    "licence": "Eclipse Mods original",
+    "tags": [
+      "character",
+      "dark"
+    ],
+    "min_module": "1.0.0",
+    "params": {},
+    "files": {
+      "main": "main.zip",
+      "preview": "preview.webp"
+    },
+    "source_files": {
+      "main": {
+        "file": "main.zip",
+        "sha256": "d97358fcdf8ca33e3fc039f18d1ded846e28215bf36a5d59a1b1192deedbf179",
+        "bytes": 9351
+      },
+      "preview": {
+        "file": "preview.webp",
+        "sha256": "b98f0271a48a9aeb37ca7b5aece27c5243da5b23d7ced0823703d5ac652cb1f4",
+        "bytes": 9568
+      }
+    },
+    "pack_members": [
+      "pack.json",
+      "ring.agsl",
+      "ring_small.agsl",
+      "chatscene.agsl"
+    ],
+    "runtime_integrated": false
+  },
+  {
+    "id": "CharOoze",
+    "kind": "pack",
+    "title": "Black ooze",
+    "author": "Eclipse Mods",
+    "licence": "Eclipse Mods original",
+    "tags": [
+      "character",
+      "dark"
+    ],
+    "min_module": "1.0.0",
+    "params": {},
+    "files": {
+      "main": "main.zip",
+      "preview": "preview.webp"
+    },
+    "source_files": {
+      "main": {
+        "file": "main.zip",
+        "sha256": "a9fb41aa3ab8f34b7d201c659b2b4f346761e6439df2d997fc528bbd1afa5c4f",
+        "bytes": 8205
+      },
+      "preview": {
+        "file": "preview.webp",
+        "sha256": "3a869f5042cba19e30ad8e14642dac6562f54b8968ba9ca877d971d67685f00e",
+        "bytes": 5486
+      }
+    },
+    "pack_members": [
+      "pack.json",
+      "ring.agsl",
+      "ring_small.agsl",
+      "chatscene.agsl"
+    ],
+    "runtime_integrated": false
+  },
+  {
+    "id": "CharRocket",
+    "kind": "pack",
+    "title": "Rocket",
+    "author": "Eclipse Mods",
+    "licence": "Eclipse Mods original",
+    "tags": [
+      "character",
+      "space"
+    ],
+    "min_module": "1.0.0",
+    "params": {},
+    "files": {
+      "main": "main.zip",
+      "preview": "preview.webp"
+    },
+    "source_files": {
+      "main": {
+        "file": "main.zip",
+        "sha256": "ea874c6c4fff1022671fef3fe28d571cbcd959c29bded5c2ae9d09f5da47f07b",
+        "bytes": 8210
+      },
+      "preview": {
+        "file": "preview.webp",
+        "sha256": "4662dee55246285d400d308dff231b409f3dc3cb24d7c8c55699cb19c143ba97",
+        "bytes": 10738
+      }
+    },
+    "pack_members": [
+      "pack.json",
+      "ring.agsl",
+      "ring_small.agsl",
+      "chatscene.agsl"
+    ],
+    "runtime_integrated": false
+  },
+  {
+    "id": "CharSeaFriend",
+    "kind": "pack",
+    "title": "Sea friend",
+    "author": "Eclipse Mods",
+    "licence": "Eclipse Mods original",
+    "tags": [
+      "character",
+      "water"
+    ],
+    "min_module": "1.0.0",
+    "params": {},
+    "files": {
+      "main": "main.zip",
+      "preview": "preview.webp"
+    },
+    "source_files": {
+      "main": {
+        "file": "main.zip",
+        "sha256": "16b2248d5652e512b518d3f9d66377a686c3d039a570175b706ec65dc59dba55",
+        "bytes": 8576
+      },
+      "preview": {
+        "file": "preview.webp",
+        "sha256": "73111e2c5a988ddbb91eeb3ce9aba65756690dd965d4dd237501d8f1238c9962",
+        "bytes": 10178
+      }
+    },
+    "pack_members": [
+      "pack.json",
+      "ring.agsl",
+      "ring_small.agsl",
+      "chatscene.agsl"
+    ],
+    "runtime_integrated": false
+  },
+  {
+    "id": "CharSnail",
+    "kind": "pack",
+    "title": "Snail",
+    "author": "Eclipse Mods",
+    "licence": "Eclipse Mods original",
+    "tags": [
+      "character",
+      "nature"
+    ],
+    "min_module": "1.0.0",
+    "params": {},
+    "files": {
+      "main": "main.zip",
+      "preview": "preview.webp"
+    },
+    "source_files": {
+      "main": {
+        "file": "main.zip",
+        "sha256": "cbe9250edb789de472e5502a89da334d25c6606f7ae2dc43f31ffc1e8a96b232",
+        "bytes": 8593
+      },
+      "preview": {
+        "file": "preview.webp",
+        "sha256": "b2524501adb2630f6f235f0a77207f77cff2ac32a67d917322808ec43c0218f8",
+        "bytes": 10408
+      }
+    },
+    "pack_members": [
+      "pack.json",
+      "ring.agsl",
+      "ring_small.agsl",
+      "chatscene.agsl"
+    ],
+    "runtime_integrated": false
+  },
+  {
+    "id": "CharStretch",
+    "kind": "pack",
+    "title": "Stretchy label",
+    "author": "Eclipse Mods",
+    "licence": "Eclipse Mods original",
+    "tags": [
+      "character",
+      "fun"
+    ],
+    "min_module": "1.0.0",
+    "params": {},
+    "files": {
+      "main": "main.zip",
+      "preview": "preview.webp"
+    },
+    "source_files": {
+      "main": {
+        "file": "main.zip",
+        "sha256": "6ae165d5078a305d2f303a1d03262aa5ac123b93c45cb3078d1aeb45f3cae53e",
+        "bytes": 8363
+      },
+      "preview": {
+        "file": "preview.webp",
+        "sha256": "5a95fdcb16ccf3e22edad08455b7f9de5ba49fdda56bc50bd197a726ea4c8b7a",
+        "bytes": 9816
+      }
+    },
+    "pack_members": [
+      "pack.json",
+      "ring.agsl",
+      "ring_small.agsl",
+      "chatscene.agsl"
+    ],
+    "runtime_integrated": false
+  },
+  {
+    "id": "CharThread",
+    "kind": "pack",
+    "title": "Needle and thread",
+    "author": "Eclipse Mods",
+    "licence": "Eclipse Mods original",
+    "tags": [
+      "character",
+      "craft"
+    ],
+    "min_module": "1.0.0",
+    "params": {},
+    "files": {
+      "main": "main.zip",
+      "preview": "preview.webp"
+    },
+    "source_files": {
+      "main": {
+        "file": "main.zip",
+        "sha256": "bf2d7037b1257ef787797d4086f2a342bd67a77b3fe13adfa1d29a9ef4a6fb0a",
+        "bytes": 8892
+      },
+      "preview": {
+        "file": "preview.webp",
+        "sha256": "f146b31939a28edd3fbe8104dbf84bf3ab11e29162fbaf2e424d1a2b5a617c6f",
+        "bytes": 12864
+      }
+    },
+    "pack_members": [
+      "pack.json",
+      "ring.agsl",
+      "ring_small.agsl",
+      "chatscene.agsl"
+    ],
+    "runtime_integrated": false
+  },
+  {
+    "id": "CharWeb",
+    "kind": "pack",
+    "title": "Web",
+    "author": "Eclipse Mods",
+    "licence": "Eclipse Mods original",
+    "tags": [
+      "character",
+      "dark"
+    ],
+    "min_module": "1.0.0",
+    "params": {},
+    "files": {
+      "main": "main.zip",
+      "preview": "preview.webp"
+    },
+    "source_files": {
+      "main": {
+        "file": "main.zip",
+        "sha256": "ebeaf7a9321e58424fe434536d8f8566bbd8373633ed03922cb738d7772ed9f0",
+        "bytes": 9234
+      },
+      "preview": {
+        "file": "preview.webp",
+        "sha256": "164e4eb18d7904587edabb52bdad3f83ba4c6bd8f08149e488e40ac6d0b6cdba",
+        "bytes": 11528
+      }
+    },
+    "pack_members": [
+      "pack.json",
+      "ring.agsl",
+      "ring_small.agsl",
+      "chatscene.agsl"
+    ],
+    "runtime_integrated": false
+  },
+  {
+    "id": "Coderain",
+    "kind": "wallpaper.live",
+    "title": "Code rain",
+    "author": "Eclipse Mods",
+    "licence": "Eclipse Mods original",
+    "tags": [
+      "tech",
+      "dark"
+    ],
+    "min_module": "1.0.0",
+    "params": {
+      "fps": 20,
+      "uniforms": {}
+    },
+    "files": {
+      "main": "main.agsl",
+      "preview": "preview.webp"
+    },
+    "source_files": {
+      "main": {
+        "file": "main.agsl",
+        "sha256": "65fcd406586b240232c5864c964311fd8729cc2daa488139f98f74f279a32d98",
+        "bytes": 2762
+      },
+      "preview": {
+        "file": "preview.webp",
+        "sha256": "a5e7da3a08badee535c913d98f7a8e8bdac43bb5e51c5d0802665a0e00136fae",
+        "bytes": 15266
+      }
+    },
+    "runtime_integrated": false
+  },
+  {
+    "id": "Dunes",
+    "kind": "wallpaper.live",
+    "title": "Dunes",
+    "author": "Eclipse Mods",
+    "licence": "Eclipse Mods original",
+    "tags": [
+      "warm",
+      "desert"
+    ],
+    "min_module": "1.0.0",
+    "params": {
+      "fps": 20,
+      "uniforms": {}
+    },
+    "files": {
+      "main": "main.agsl",
+      "preview": "preview.webp"
+    },
+    "source_files": {
+      "main": {
+        "file": "main.agsl",
+        "sha256": "ed50aaf881600bc9fa5bdcca9ef7924dd0e4c1ce2f60aba3f9c75d4265b79fc1",
+        "bytes": 2446
+      },
+      "preview": {
+        "file": "preview.webp",
+        "sha256": "76e90864ed252aaef48163dfa23c83f70866ad33a8915c1daecd056807a9ea15",
+        "bytes": 1034
+      }
+    },
+    "runtime_integrated": false
+  },
+  {
+    "id": "Embers",
+    "kind": "wallpaper.live",
+    "title": "Embers",
+    "author": "Eclipse Mods",
+    "licence": "Eclipse Mods original",
+    "tags": [
+      "warm",
+      "fire"
+    ],
+    "min_module": "1.0.0",
+    "params": {
+      "fps": 20,
+      "uniforms": {}
+    },
+    "files": {
+      "main": "main.agsl",
+      "preview": "preview.webp"
+    },
+    "source_files": {
+      "main": {
+        "file": "main.agsl",
+        "sha256": "9b5fc0ae526105921ebb5c5c6fc5d00132b1a620904373757fd339712414ebb5",
+        "bytes": 2337
+      },
+      "preview": {
+        "file": "preview.webp",
+        "sha256": "09e21ee92bf4608c9cd0fa8d2cf9b2efec812837f9c3513711fd174c962a8ed6",
+        "bytes": 1892
+      }
+    },
+    "runtime_integrated": false
+  },
+  {
+    "id": "ExampleRing",
+    "example": true,
+    "kind": "ring",
+    "title": "Example ring",
+    "author": "Eclipse Mods",
+    "licence": "Eclipse Mods original",
+    "tags": [
+      "example",
+      "accent"
+    ],
+    "min_module": "1.0.0",
+    "params": {
+      "fps": 20,
+      "uniforms": {
+        "iImage0": {
+          "file": "texture.png"
+        }
+      },
+      "small": "small.agsl"
+    },
+    "files": {
+      "main": "main.agsl",
+      "preview": "preview.webp",
+      "small": "small.agsl",
+      "texture": "texture.png"
+    },
+    "source_files": {
+      "main": {
+        "file": "main.agsl",
+        "sha256": "c48508c0f69fe7343d509c978400839a9833296dcc96bbaadbe12a083bb15274",
+        "bytes": 1169
+      },
+      "preview": {
+        "file": "preview.webp",
+        "sha256": "7478cb2dca06800cb55eef175924aded9243109f60b0165d77d0cc3b619a45e5",
+        "bytes": 6300
+      },
+      "small": {
+        "file": "small.agsl",
+        "sha256": "13453b0ba8a3d742ec8b945362faa59278b40f0c79845c5798e934d5f7be996f",
+        "bytes": 829
+      },
+      "texture": {
+        "file": "texture.png",
+        "sha256": "e1012d1cdaaa1629f77319c2b6f87c99b8f2b9b4c12f19ae497dfb54708c8e2f",
+        "bytes": 7894
+      }
+    },
+    "runtime_integrated": false
+  },
+  {
+    "id": "Fireflies",
+    "kind": "wallpaper.live",
+    "title": "Fireflies",
+    "author": "Eclipse Mods",
+    "licence": "Eclipse Mods original",
+    "tags": [
+      "night",
+      "nature"
+    ],
+    "min_module": "1.0.0",
+    "params": {
+      "fps": 20,
+      "uniforms": {}
+    },
+    "files": {
+      "main": "main.agsl",
+      "preview": "preview.webp"
+    },
+    "source_files": {
+      "main": {
+        "file": "main.agsl",
+        "sha256": "a872d42d5f466d57bce83b8f6e84e3f041668c563170c4f041202f7e9e74fe9c",
+        "bytes": 2559
+      },
+      "preview": {
+        "file": "preview.webp",
+        "sha256": "8c7b2b12dd0f16a659cd203afc792fdec08451d557e4acd64eb212ae2a38dd86",
+        "bytes": 1344
+      }
+    },
+    "runtime_integrated": false
+  },
+  {
+    "id": "Geodrift",
+    "kind": "wallpaper.live",
+    "title": "Geometric drift",
+    "author": "Eclipse Mods",
+    "licence": "Eclipse Mods original",
+    "tags": [
+      "shapes",
+      "calm"
+    ],
+    "min_module": "1.0.0",
+    "params": {
+      "fps": 20,
+      "uniforms": {}
+    },
+    "files": {
+      "main": "main.agsl",
+      "preview": "preview.webp"
+    },
+    "source_files": {
+      "main": {
+        "file": "main.agsl",
+        "sha256": "cd839c27f16a51a5dfedebd817c13e275ee85ecc6e3fbb688b93442b35448404",
+        "bytes": 2239
+      },
+      "preview": {
+        "file": "preview.webp",
+        "sha256": "e8324807b62dcc330d8f86d9ec622a9511a299383d36d593b0c24070ecb0c795",
+        "bytes": 2184
+      }
+    },
+    "runtime_integrated": false
+  },
+  {
+    "id": "Horizon",
+    "kind": "wallpaper.live",
+    "title": "Retro horizon",
+    "author": "Eclipse Mods",
+    "licence": "Eclipse Mods original",
+    "tags": [
+      "retro",
+      "neon"
+    ],
+    "min_module": "1.0.0",
+    "params": {
+      "fps": 20,
+      "uniforms": {}
+    },
+    "files": {
+      "main": "main.agsl",
+      "preview": "preview.webp"
+    },
+    "source_files": {
+      "main": {
+        "file": "main.agsl",
+        "sha256": "14da27a8a82d167fab4bdc0f000e685ae40e46798df4a286d286502ec41f385a",
+        "bytes": 2617
+      },
+      "preview": {
+        "file": "preview.webp",
+        "sha256": "4787b1e58b8b2ad8fa924c2f84759ccbf439ebc25b64f94722580915cf578b90",
+        "bytes": 5224
+      }
+    },
+    "runtime_integrated": false
+  },
+  {
+    "id": "Ink",
+    "kind": "wallpaper.live",
+    "title": "Ink in water",
+    "author": "Eclipse Mods",
+    "licence": "Eclipse Mods original",
+    "tags": [
+      "water",
+      "calm"
+    ],
+    "min_module": "1.0.0",
+    "params": {
+      "fps": 20,
+      "uniforms": {}
+    },
+    "files": {
+      "main": "main.agsl",
+      "preview": "preview.webp"
+    },
+    "source_files": {
+      "main": {
+        "file": "main.agsl",
+        "sha256": "431ff7d132943068edd52d41a1a7f46088ad52db2b6472d371bff70fd3b45690",
+        "bytes": 1882
+      },
+      "preview": {
+        "file": "preview.webp",
+        "sha256": "752b784b8186b66b82a9a398b71f66f684ef9817e6d1b7cc0169faf4993bc9e5",
+        "bytes": 1752
+      }
+    },
+    "runtime_integrated": false
+  },
+  {
+    "id": "Lava",
+    "kind": "wallpaper.live",
+    "title": "Lava lamp",
+    "author": "Eclipse Mods",
+    "licence": "Eclipse Mods original",
+    "tags": [
+      "warm",
+      "retro"
+    ],
+    "min_module": "1.0.0",
+    "params": {
+      "fps": 20,
+      "uniforms": {}
+    },
+    "files": {
+      "main": "main.agsl",
+      "preview": "preview.webp"
+    },
+    "source_files": {
+      "main": {
+        "file": "main.agsl",
+        "sha256": "b3223d10abd552f4cdffde3a14227e3295c012a1df29d4fa9b62992031ce45ac",
+        "bytes": 2425
+      },
+      "preview": {
+        "file": "preview.webp",
+        "sha256": "1f9fc9ec5fe8835fb9a6091906bd704b775b611950852883c7ce3d1e45d2065b",
+        "bytes": 2696
+      }
+    },
+    "runtime_integrated": false
+  },
+  {
+    "id": "Liquid",
+    "kind": "wallpaper.live",
+    "title": "Liquid gradient",
+    "author": "Eclipse Mods",
+    "licence": "Eclipse Mods original",
+    "tags": [
+      "calm",
+      "colourful"
+    ],
+    "min_module": "1.0.0",
+    "params": {
+      "fps": 20,
+      "uniforms": {}
+    },
+    "files": {
+      "main": "main.agsl",
+      "preview": "preview.webp"
+    },
+    "source_files": {
+      "main": {
+        "file": "main.agsl",
+        "sha256": "091cb44993dcb7e40a38f1d11d16a31c116f4f88c6d4f70abff0742413686ec7",
+        "bytes": 1866
+      },
+      "preview": {
+        "file": "preview.webp",
+        "sha256": "cd40ee935db0daa02fa85a348f0c8844df50afd428b8e0e8db1ee84a86cd1284",
+        "bytes": 1252
+      }
+    },
+    "runtime_integrated": false
+  },
+  {
+    "id": "Meteors",
+    "kind": "wallpaper.live",
+    "title": "Meteor shower",
+    "author": "Eclipse Mods",
+    "licence": "Eclipse Mods original",
+    "tags": [
+      "space",
+      "night"
+    ],
+    "min_module": "1.0.0",
+    "params": {
+      "fps": 20,
+      "uniforms": {}
+    },
+    "files": {
+      "main": "main.agsl",
+      "preview": "preview.webp"
+    },
+    "source_files": {
+      "main": {
+        "file": "main.agsl",
+        "sha256": "9e2cf4c717f18739ad420bf80dd5324a5d86eefc9934444da27cc8bab9c5ff88",
+        "bytes": 2384
+      },
+      "preview": {
+        "file": "preview.webp",
+        "sha256": "af5545c3fa49cbcf943f15b69d8baf16ba479353742efe7f170f913bd9e65af7",
+        "bytes": 3202
+      }
+    },
+    "runtime_integrated": false
+  },
+  {
+    "id": "Nebula",
+    "kind": "wallpaper.live",
+    "title": "Nebula",
+    "author": "Eclipse Mods",
+    "licence": "Eclipse Mods original",
+    "tags": [
+      "space",
+      "colourful"
+    ],
+    "min_module": "1.0.0",
+    "params": {
+      "fps": 20,
+      "uniforms": {}
+    },
+    "files": {
+      "main": "main.agsl",
+      "preview": "preview.webp"
+    },
+    "source_files": {
+      "main": {
+        "file": "main.agsl",
+        "sha256": "8b5d2dfc821d2e2a9061c82b2d5050b97db0c48e0ca0b393f3837cf501f69aba",
+        "bytes": 2068
+      },
+      "preview": {
+        "file": "preview.webp",
+        "sha256": "308c5bdbe5cae504587aa1bec9f8c640c64ca977481bf5c64161ad78157e538c",
+        "bytes": 4370
+      }
+    },
+    "runtime_integrated": false
+  },
+  {
+    "id": "Northern",
+    "kind": "wallpaper.live",
+    "title": "Northern lights",
+    "author": "Eclipse Mods",
+    "licence": "Eclipse Mods original",
+    "tags": [
+      "sky",
+      "night"
+    ],
+    "min_module": "1.0.0",
+    "params": {
+      "fps": 20,
+      "uniforms": {}
+    },
+    "files": {
+      "main": "main.agsl",
+      "preview": "preview.webp"
+    },
+    "source_files": {
+      "main": {
+        "file": "main.agsl",
+        "sha256": "6d2e8f3f21337452fbcf59b600ab86f653474fb20af3ce07ce9364f356838f15",
+        "bytes": 2724
+      },
+      "preview": {
+        "file": "preview.webp",
+        "sha256": "699394de751d2a141ab144a9512f140882d77b4a7f454d86e7ed85f794a65850",
+        "bytes": 1076
+      }
+    },
+    "runtime_integrated": false
+  },
+  {
+    "id": "Rain",
+    "kind": "wallpaper.live",
+    "title": "Rain on glass",
+    "author": "Eclipse Mods",
+    "licence": "Eclipse Mods original",
+    "tags": [
+      "water",
+      "calm"
+    ],
+    "min_module": "1.0.0",
+    "params": {
+      "fps": 20,
+      "uniforms": {}
+    },
+    "files": {
+      "main": "main.agsl",
+      "preview": "preview.webp"
+    },
+    "source_files": {
+      "main": {
+        "file": "main.agsl",
+        "sha256": "32fbe39d79a9b5dc11d3a9f055312d84b40e0015cbe51bb1524ab43be115e858",
+        "bytes": 3845
+      },
+      "preview": {
+        "file": "preview.webp",
+        "sha256": "98658a3ddbb23631e287d57de8c790e2ac1d3c978956a31a27316ac629f90524",
+        "bytes": 3560
+      }
+    },
+    "runtime_integrated": false
+  },
+  {
+    "id": "Sakura",
+    "kind": "wallpaper.live",
+    "title": "Sakura",
+    "author": "Eclipse Mods",
+    "licence": "Eclipse Mods original",
+    "tags": [
+      "nature",
+      "spring"
+    ],
+    "min_module": "1.0.0",
+    "params": {
+      "fps": 20,
+      "uniforms": {}
+    },
+    "files": {
+      "main": "main.agsl",
+      "preview": "preview.webp"
+    },
+    "source_files": {
+      "main": {
+        "file": "main.agsl",
+        "sha256": "7cf12df79097340792a30e11eedab8d5388bcffbc8afb93abf183224d76b2658",
+        "bytes": 2497
+      },
+      "preview": {
+        "file": "preview.webp",
+        "sha256": "d78cdadadcd0ae6b503c0a9de437b5532cf7f064e912b8b40b89ec6e3419ab5c",
+        "bytes": 3516
+      }
+    },
+    "runtime_integrated": false
+  },
+  {
+    "id": "Silk",
+    "kind": "wallpaper.live",
+    "title": "Silk",
+    "author": "Eclipse Mods",
+    "licence": "Eclipse Mods original",
+    "tags": [
+      "soft",
+      "calm"
+    ],
+    "min_module": "1.0.0",
+    "params": {
+      "fps": 20,
+      "uniforms": {}
+    },
+    "files": {
+      "main": "main.agsl",
+      "preview": "preview.webp"
+    },
+    "source_files": {
+      "main": {
+        "file": "main.agsl",
+        "sha256": "b7daaddbb3df26a854c7dbe67390b08352a570eb9ee050472d5ae78a70c963c8",
+        "bytes": 1909
+      },
+      "preview": {
+        "file": "preview.webp",
+        "sha256": "5b7be8ce04dd02a73900bfb1f27957e1c34fdacbe8f756c5250625ff995b804a",
+        "bytes": 1612
+      }
+    },
+    "runtime_integrated": false
+  },
+  {
+    "id": "Snow",
+    "kind": "wallpaper.live",
+    "title": "Snow",
+    "author": "Eclipse Mods",
+    "licence": "Eclipse Mods original",
+    "tags": [
+      "winter",
+      "calm"
+    ],
+    "min_module": "1.0.0",
+    "params": {
+      "fps": 20,
+      "uniforms": {}
+    },
+    "files": {
+      "main": "main.agsl",
+      "preview": "preview.webp"
+    },
+    "source_files": {
+      "main": {
+        "file": "main.agsl",
+        "sha256": "b38c729fc682511ef24faff50f895cb15299268844c2f3b77146b463cf4732c0",
+        "bytes": 2047
+      },
+      "preview": {
+        "file": "preview.webp",
+        "sha256": "9f0464dd0c6053f6c34134ed4839145b53d910aaf4d1806ff839f0a72d23f026",
+        "bytes": 7634
+      }
+    },
+    "runtime_integrated": false
+  },
+  {
+    "id": "Starfield",
+    "kind": "wallpaper.live",
+    "title": "Starfield",
+    "author": "Eclipse Mods",
+    "licence": "Eclipse Mods original",
+    "tags": [
+      "space",
+      "dark",
+      "calm"
+    ],
+    "min_module": "1.0.0",
+    "params": {
+      "fps": 20,
+      "uniforms": {}
+    },
+    "files": {
+      "main": "main.agsl",
+      "preview": "preview.webp"
+    },
+    "source_files": {
+      "main": {
+        "file": "main.agsl",
+        "sha256": "bddd3debc8959d04fbca976edc011da6999960fe910ff8251670e5f32be8b039",
+        "bytes": 2355
+      },
+      "preview": {
+        "file": "preview.webp",
+        "sha256": "2141d1f677a2ec4ff4b31d9e335a15ecccc502b847ebfaa6d5233514798b17fc",
+        "bytes": 7244
+      }
+    },
+    "runtime_integrated": false
+  },
+  {
+    "id": "Sunset",
+    "kind": "wallpaper.live",
+    "title": "Sunset clouds",
+    "author": "Eclipse Mods",
+    "licence": "Eclipse Mods original",
+    "tags": [
+      "warm",
+      "sky"
+    ],
+    "min_module": "1.0.0",
+    "params": {
+      "fps": 20,
+      "uniforms": {}
+    },
+    "files": {
+      "main": "main.agsl",
+      "preview": "preview.webp"
+    },
+    "source_files": {
+      "main": {
+        "file": "main.agsl",
+        "sha256": "758555c1cecfdb9763d1cd5146df9bbd5f4c424829b3495f3bc7ffe2d1a230f4",
+        "bytes": 2040
+      },
+      "preview": {
+        "file": "preview.webp",
+        "sha256": "a2c5cc1368dfdb2715ddc65a35f77e8fdbf8a1cadb621bdc865990ace6b007e6",
+        "bytes": 1030
+      }
+    },
+    "runtime_integrated": false
+  },
+  {
+    "id": "Topo",
+    "kind": "wallpaper.live",
+    "title": "Topographic",
+    "author": "Eclipse Mods",
+    "licence": "Eclipse Mods original",
+    "tags": [
+      "lines",
+      "calm"
+    ],
+    "min_module": "1.0.0",
+    "params": {
+      "fps": 20,
+      "uniforms": {}
+    },
+    "files": {
+      "main": "main.agsl",
+      "preview": "preview.webp"
+    },
+    "source_files": {
+      "main": {
+        "file": "main.agsl",
+        "sha256": "7426bf84ff075078ec0ea7874798190ec68d23df680b43d5b13fabd56ee745d2",
+        "bytes": 2117
+      },
+      "preview": {
+        "file": "preview.webp",
+        "sha256": "f9ded4bf2e77fa79d297b7875d5cf55cffbd211752bb57212025924446b1c7a2",
+        "bytes": 8024
+      }
+    },
+    "runtime_integrated": false
+  },
+  {
+    "id": "VibeBlackRose",
+    "kind": "pack",
+    "title": "Black Rose",
+    "author": "Eclipse Mods",
+    "licence": "Eclipse Mods original",
+    "tags": [
+      "vibes",
+      "music"
+    ],
+    "min_module": "1.0.0",
+    "params": {},
+    "files": {
+      "main": "main.zip",
+      "preview": "preview.webp"
+    },
+    "source_files": {
+      "main": {
+        "file": "main.zip",
+        "sha256": "be5d3eaae71ab838baf2a753483109f149513114e05ef62ae02ba72fe33cc832",
+        "bytes": 9883
+      },
+      "preview": {
+        "file": "preview.webp",
+        "sha256": "3f8444c814ad9a8e6a5e26795eac4674f93569bcb73c080f842b7aaac3ee71af",
+        "bytes": 8716
+      }
+    },
+    "pack_members": [
+      "pack.json",
+      "ring.agsl",
+      "ring_small.agsl",
+      "chatscene.agsl"
+    ],
+    "runtime_integrated": false
+  },
+  {
+    "id": "VibeCairoRock",
+    "kind": "pack",
+    "title": "Cairo Rock",
+    "author": "Eclipse Mods",
+    "licence": "Eclipse Mods original",
+    "tags": [
+      "vibes",
+      "music"
+    ],
+    "min_module": "1.0.0",
+    "params": {},
+    "files": {
+      "main": "main.zip",
+      "preview": "preview.webp"
+    },
+    "source_files": {
+      "main": {
+        "file": "main.zip",
+        "sha256": "01680207e1b2b9b9df2394946dff5a0f84533bac2ea44cf68fa108ba25b05f4b",
+        "bytes": 10662
+      },
+      "preview": {
+        "file": "preview.webp",
+        "sha256": "252bec240f393394ebc888dc27d8aa87f67a57acdb2d1f9b045c6a7ab4c71a89",
+        "bytes": 15238
+      }
+    },
+    "pack_members": [
+      "pack.json",
+      "ring.agsl",
+      "ring_small.agsl",
+      "chatscene.agsl"
+    ],
+    "runtime_integrated": false
+  },
+  {
+    "id": "VibeLowrider",
+    "kind": "pack",
+    "title": "Lowrider",
+    "author": "Eclipse Mods",
+    "licence": "Eclipse Mods original",
+    "tags": [
+      "vibes",
+      "music"
+    ],
+    "min_module": "1.0.0",
+    "params": {},
+    "files": {
+      "main": "main.zip",
+      "preview": "preview.webp"
+    },
+    "source_files": {
+      "main": {
+        "file": "main.zip",
+        "sha256": "6d49be136ab1eb8e3abc158f50312a23500b76787140ef22fb703b52ab40d034",
+        "bytes": 10714
+      },
+      "preview": {
+        "file": "preview.webp",
+        "sha256": "904397b6dc6cfb41bc4bac179566504f2c7cb35b1e3c600406ce9c9c875682e5",
+        "bytes": 11822
+      }
+    },
+    "pack_members": [
+      "pack.json",
+      "ring.agsl",
+      "ring_small.agsl",
+      "chatscene.agsl"
+    ],
+    "runtime_integrated": false
+  },
+  {
+    "id": "VibeMicDrop",
+    "kind": "pack",
+    "title": "Mic Drop",
+    "author": "Eclipse Mods",
+    "licence": "Eclipse Mods original",
+    "tags": [
+      "vibes",
+      "music"
+    ],
+    "min_module": "1.0.0",
+    "params": {},
+    "files": {
+      "main": "main.zip",
+      "preview": "preview.webp"
+    },
+    "source_files": {
+      "main": {
+        "file": "main.zip",
+        "sha256": "0078719b74f29d384e1dba4e96963fef2aa8530ff3095dc49efef1fe367e8bfe",
+        "bytes": 10817
+      },
+      "preview": {
+        "file": "preview.webp",
+        "sha256": "428db61fb55d7ee4b8543ec6e2b0218b0f160c47eef46b3b0566a8f963962a5f",
+        "bytes": 10324
+      }
+    },
+    "pack_members": [
+      "pack.json",
+      "ring.agsl",
+      "ring_small.agsl",
+      "chatscene.agsl"
+    ],
+    "runtime_integrated": false
+  },
+  {
+    "id": "VibeOrbit",
+    "kind": "pack",
+    "title": "Orbit",
+    "author": "Eclipse Mods",
+    "licence": "Eclipse Mods original",
+    "tags": [
+      "vibes",
+      "music"
+    ],
+    "min_module": "1.0.0",
+    "params": {},
+    "files": {
+      "main": "main.zip",
+      "preview": "preview.webp"
+    },
+    "source_files": {
+      "main": {
+        "file": "main.zip",
+        "sha256": "563def8b2d2000437a1f48109457efc1227979b5345151fe01ce2d7c9cde38b8",
+        "bytes": 9512
+      },
+      "preview": {
+        "file": "preview.webp",
+        "sha256": "134f35e2a26eb80d04a2260b3d1a0b854030936ea728e6780eff9889e829ac3d",
+        "bytes": 10246
+      }
+    },
+    "pack_members": [
+      "pack.json",
+      "ring.agsl",
+      "ring_small.agsl",
+      "chatscene.agsl"
+    ],
+    "runtime_integrated": false
+  },
+  {
+    "id": "VibePaperPlane",
+    "kind": "pack",
+    "title": "Paper Plane",
+    "author": "Eclipse Mods",
+    "licence": "Eclipse Mods original",
+    "tags": [
+      "vibes",
+      "music"
+    ],
+    "min_module": "1.0.0",
+    "params": {},
+    "files": {
+      "main": "main.zip",
+      "preview": "preview.webp"
+    },
+    "source_files": {
+      "main": {
+        "file": "main.zip",
+        "sha256": "2b0bea79d3255768dbc8ecf5aa614890a2d98d01968735f92bc44050d382a0c8",
+        "bytes": 10255
+      },
+      "preview": {
+        "file": "preview.webp",
+        "sha256": "c2a2429ba2120b767460031eb7bf3fd060f0629e24f1f9c381c266bcabf69c87",
+        "bytes": 8882
+      }
+    },
+    "pack_members": [
+      "pack.json",
+      "ring.agsl",
+      "ring_small.agsl",
+      "chatscene.agsl"
+    ],
+    "runtime_integrated": false
+  },
+  {
+    "id": "VibePhoenix",
+    "kind": "pack",
+    "title": "Phoenix",
+    "author": "Eclipse Mods",
+    "licence": "Eclipse Mods original",
+    "tags": [
+      "vibes",
+      "music"
+    ],
+    "min_module": "1.0.0",
+    "params": {},
+    "files": {
+      "main": "main.zip",
+      "preview": "preview.webp"
+    },
+    "source_files": {
+      "main": {
+        "file": "main.zip",
+        "sha256": "9986d60d528a399b1571fb202296532a5959bd9e860fbdd709717e26a259a16e",
+        "bytes": 9987
+      },
+      "preview": {
+        "file": "preview.webp",
+        "sha256": "2ad9cb5b90a93523c87a79f7852ca7eed482f676184a4b2894182576d9a4b218",
+        "bytes": 8198
+      }
+    },
+    "pack_members": [
+      "pack.json",
+      "ring.agsl",
+      "ring_small.agsl",
+      "chatscene.agsl"
+    ],
+    "runtime_integrated": false
+  },
+  {
+    "id": "VibeStormKeys",
+    "kind": "pack",
+    "title": "Storm Keys",
+    "author": "Eclipse Mods",
+    "licence": "Eclipse Mods original",
+    "tags": [
+      "vibes",
+      "music"
+    ],
+    "min_module": "1.0.0",
+    "params": {},
+    "files": {
+      "main": "main.zip",
+      "preview": "preview.webp"
+    },
+    "source_files": {
+      "main": {
+        "file": "main.zip",
+        "sha256": "c809992aa5bb2e56b39c20c3277460df824209e07010c1c15f16135542fc167b",
+        "bytes": 9691
+      },
+      "preview": {
+        "file": "preview.webp",
+        "sha256": "3a4142b5a0d2515b2352076754a272e1f17a88d957e2e44f5f5f3d63bc98f504",
+        "bytes": 9756
+      }
+    },
+    "pack_members": [
+      "pack.json",
+      "ring.agsl",
+      "ring_small.agsl",
+      "chatscene.agsl"
+    ],
+    "runtime_integrated": false
+  },
+  {
+    "id": "Waves",
+    "kind": "wallpaper.live",
+    "title": "Waves",
+    "author": "Eclipse Mods",
+    "licence": "Eclipse Mods original",
+    "tags": [
+      "water",
+      "calm"
+    ],
+    "min_module": "1.0.0",
+    "params": {
+      "fps": 20,
+      "uniforms": {}
+    },
+    "files": {
+      "main": "main.agsl",
+      "preview": "preview.webp"
+    },
+    "source_files": {
+      "main": {
+        "file": "main.agsl",
+        "sha256": "fc59c236c7213dcbe6c9248f36b6c4210f090dfc2854b8ae5749034e615ed1b8",
+        "bytes": 2147
+      },
+      "preview": {
+        "file": "preview.webp",
+        "sha256": "153555c80ae4a9ecc426bfef1d507c1699b5429509bcc35a0cd9f4f18b648983",
+        "bytes": 1774
+      }
+    },
+    "runtime_integrated": false
+  }
+]

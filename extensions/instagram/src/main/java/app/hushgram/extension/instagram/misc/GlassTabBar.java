@@ -2727,16 +2727,11 @@ public final class GlassTabBar {
             this.holdLens = liquid && Settings.GLASS_TAB_BAR_HOLD_LENS.get();
             this.refract = Settings.GLASS_TAB_BAR_REFRACT.get();
             boolean hideOnScroll = Settings.GLASS_TAB_BAR_HIDE_ON_SCROLL.get();
-            // The liquid look shrinks the bar as a list scrolls down, unless a scroll is to take it away altogether
-            // or the pill is to keep its full size (#256). Without the look, the pill only shrinks when asked to (#638).
-            boolean shrinkOnScroll = !hideOnScroll && (liquid
-                    ? !Settings.GLASS_TAB_BAR_KEEP_SIZE.get() : Settings.GLASS_TAB_BAR_SHRINK_ON_SCROLL.get());
-            this.scales = !liquid && shrinkOnScroll;
-            GlassReelsHide hideOnReels = Settings.GLASS_TAB_BAR_REELS_HIDE.get();
-            long reelsMillis = hideOnReels == null ? 0L : hideOnReels.millis;
-            this.scrollHide = hideOnScroll || shrinkOnScroll || reelsMillis > 0
-                    ? new GlassScrollHide(bar, () -> !HushgramPause.isPaused(), hideOnScroll || shrinkOnScroll, reelsMillis,
-                            shrinkOnScroll ? this : null) : null;
+            // Keep the complete row, even when an older backup requested a compact pill.
+            // A Feed scroll may translate the bar, but never changes its size or tab hit boxes.
+            this.scales = false;
+            this.scrollHide = hideOnScroll
+                    ? new GlassScrollHide(bar, () -> !HushgramPause.isPaused(), true, 0L, null) : null;
             this.slide = new GlassTabSlide(bar, this, () -> !HushgramPause.isPaused(), Settings.GLASS_TAB_BAR_SLIDE.get());
             this.base = baseColor(bar.getBackground());
             this.originalLeft = bar.getPaddingLeft();
@@ -2899,46 +2894,11 @@ public final class GlassTabBar {
             return onTheStrip(strip, bar, x, y) ? strip : null;
         }
 
-        /**
-         * Shrinks the liquid bar to its compact row as a list scrolls down, or grows it back (#65), sliding over
-         * {@link #COMPACT_MS} unless [now] or the phone's animations are off. It won't shrink while paused, with no
-         * tab marked selected or with Search selected in its own circle, which leaves no tab to shrink to. Search
-         * kept in the pill (#875) shrinks like any other tab. Without the look it scales the standard pill instead,
-         * and only when that was asked for (#638).
-         */
+        /** Compact mode is disabled for both glass looks. */
         @Override public boolean shrink(boolean on, boolean now) {
-            if (!liquid) return scale(on, now);
-            if (on) {
-                if (!liquidNow()) return false;
-                View selected = selectedTab();
-                if (selected == null || (selected == searchTab() && searchApart())) return false;
-            }
-            float target = on ? 1f : 0f;
-            ValueAnimator running = compacting;
-            compacting = null;
-            if (running != null) running.cancel();
-            if (now || !animationsOn() || compact == target) {
-                compact = target;
-                bar.invalidate();
-                return true;
-            }
-            ValueAnimator animator = ValueAnimator.ofFloat(compact, target);
-            animator.setDuration(COMPACT_MS);
-            animator.setInterpolator(new DecelerateInterpolator());
-            animator.addUpdateListener(step -> {
-                compact = (float) step.getAnimatedValue();
-                bar.invalidate();
-            });
-            compacting = animator;
-            animator.start();
-            return true;
+            return false;
         }
 
-        /**
-         * The standard pill's shrink (#638): the whole bar scales down to {@link #SHRUNK_SCALE} toward the pill's
-         * bottom edge as a list scrolls down, or back to full size, over {@link #COMPACT_MS} unless [now] or the
-         * phone's animations are off. Every tab stays, smaller. It won't shrink with the switch off or while paused.
-         */
         private boolean scale(boolean on, boolean now) {
             if (on && (!scales || HushgramPause.isPaused())) return false;
             float target = on ? SHRUNK_SCALE : 1f;
@@ -3687,7 +3647,7 @@ public final class GlassTabBar {
             // pill's top there too, not at the bar's: that room was a band of black over the pill (#1019).
             int slot = reelsMargin(barHeightPx(height, originalBarHeight, density) + lift - emptyAbove);
             boolean behind = reelsRunBehind(Settings.GLASS_TAB_BAR_REELS_BEHIND.get(),
-                    Settings.GLASS_TAB_BAR_REELS_HIDE.get());
+                    app.hushgram.extension.instagram.misc.GlassReelsHide.NEVER);
             int wanted = reelsViewerMargin(keep, behind, slot);
             if (wanted == reelsWanted && keep == reelsKept && behind == reelsBehind && slot == reelsSlot
                     && now - reelsLookedAt < REELS_LOOK_MS) {
@@ -3711,7 +3671,7 @@ public final class GlassTabBar {
             }
             // Run Reels behind the tab bar keeps a short reel centred on the whole screen; only an auto-hide lifts it (#843).
             boolean lifts = behind && reelsMediaLifted(Settings.GLASS_TAB_BAR_REELS_BEHIND.get(),
-                    Settings.GLASS_TAB_BAR_REELS_HIDE.get());
+                    app.hushgram.extension.instagram.misc.GlassReelsHide.NEVER);
             for (View view : media) {
                 if (placeReelMedia(view, keep, lifts, slot, mediaMargins)) {
                     reelsMoved = true;

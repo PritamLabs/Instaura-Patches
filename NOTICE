@@ -1,3 +1,7 @@
+Instaura V1 — modified by Pritam Shil (PritamLabs), 2026.
+https://github.com/PritamLabs/Instaura-Patches
+Derived from HushGram by SysAdminDoc with Cosmetics adapted from InstaEclipse by ReSo7200 and contributors. Original notices follow.
+
 HushGram NOTICE
 ===============
 
@@ -447,3 +451,12 @@ Original outlined icons, embedded as PNG images.
    WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
    See the License for the specific language governing permissions and
    limitations under the License.
+
+InstaEclipse Cosmetics Edition adaptation
+---------------------------------------
+Seek bar renderer and shader sources derived from InstaEclipse v1.0.0,
+Copyright 2024-2026 ReSo7200 and InstaEclipse contributors, GPL-3.0-only.
+Original source notices: docs/instaeclipse-NOTICE.txt.
+
+V1.1: original scene, ring, typing, refresh and waveform rendering source adapted for local Morphe hooks.
+Character pack and live wallpaper AGSL programs: Eclipse Mods original, authors and item licences preserved in cosmetics-upstream/items/*/item.json. See cosmetics-upstream/LICENSE and NOTICE.

@@ -130,9 +130,7 @@ final class LiquidGlassCategory {
         glass.addPreference(outline);
         // The sample shows Search in its own circle as each of these two changes.
         Preference liquid = toggle(context, Settings.GLASS_TAB_BAR_LIQUID, L10n.t("Liquid glass look"),
-                slowsOlderPhones(L10n.t("Rounds the pill and its highlight and puts Search in a glass circle of its own. Scrolling "
-                        + "a list down shrinks the bar to the tab you're on and Search, unless Hide the tab bar as "
-                        + "you scroll is on. Restart Instagram after changing it.")));
+                slowsOlderPhones("Keeps every tab full size. Search follows your existing layout. Restart Instagram after changing the look."));
         preview.redrawOn(liquid);
         glass.addPreference(liquid);
         glass.addPreference(toggle(context, Settings.GLASS_TAB_BAR_STRETCH, L10n.t("Stretch between tabs"),
@@ -142,9 +140,6 @@ final class LiquidGlassCategory {
                 slowsOlderPhones(L10n.t("The pill's rim bends what's behind it like real glass, so what passes under the "
                         + "edge shows upside down. Android 13 and newer. Restart Instagram after changing it."))));
         glass.addPreference(glassRefractRow(context));
-        glass.addPreference(toggle(context, Settings.GLASS_TAB_BAR_KEEP_SIZE, L10n.t("Keep the pill full size"),
-                L10n.t("Scrolling a list down leaves the liquid pill as it is, every tab in place. Restart "
-                        + "Instagram after changing it.")));
         glass.addPreference(toggle(context, Settings.GLASS_TAB_BAR_HOLD_LENS, L10n.t("Glass lens under your finger"),
                 slowsOlderPhones(L10n.t("Hold a finger on the liquid pill's bubble, or slide it across the tabs, and "
                         + "the bubble swells and bends what's behind it harder, like glass under a fingertip. It "
@@ -156,10 +151,6 @@ final class LiquidGlassCategory {
                         + "glass circle of its own. Restart Instagram after changing it."));
         preview.redrawOn(searchInPill);
         glass.addPreference(searchInPill);
-        glass.addPreference(toggle(context, Settings.GLASS_TAB_BAR_SHRINK_ON_SCROLL, L10n.t("Shrink the pill as you scroll"),
-                L10n.t("With Liquid glass look off, scrolling a list down makes the pill smaller, and scrolling up "
-                        + "or changing tab brings it back to full size. Hide the tab bar as you scroll takes over "
-                        + "when it's on. Restart Instagram after changing it.")));
         Preference material = toggle(context, Settings.GLASS_TAB_BAR_MATERIAL, L10n.t("Material look"),
                 L10n.t("With Liquid glass look off, the pill looks like Android's own Material 3 bars. It's solid, "
                         + "with no blur, in your phone's colors on Android 12 and newer, and a round marker sits on "

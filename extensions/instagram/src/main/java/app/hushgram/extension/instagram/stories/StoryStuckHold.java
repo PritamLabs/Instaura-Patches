@@ -135,7 +135,7 @@ public final class StoryStuckHold {
     /** Whether any story switch that pauses, seeks or zooms a story is on, HushGram not paused, the settings read. */
     static boolean wanted() {
         return Utils.settingsReady() && (Settings.STORY_SEEK_BAR.get() || Settings.STORY_MIDDLE_TAP_PAUSE.get()
-                || Settings.STORY_REEL_SHARE_PAUSE.get() || Settings.STORY_DOUBLE_TAP_SKIP.get()
+                || Settings.STORY_REEL_SHARE_PAUSE.get()
                 || Settings.KEEP_STORIES_PLAYING_ON_ZOOM.get());
     }
 

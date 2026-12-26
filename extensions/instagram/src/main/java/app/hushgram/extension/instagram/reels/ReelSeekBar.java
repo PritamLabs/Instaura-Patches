@@ -286,7 +286,7 @@ public final class ReelSeekBar {
      * it with no seek bar switch on (#689). It gives no reel a bar Instagram wouldn't.
      */
     static boolean shaped() {
-        return Utils.settingsReady() && SeekShapes.changed();
+        return Utils.settingsReady() && (SeekShapes.changed() || SeekShapes.character(true).available());
     }
 
     /**

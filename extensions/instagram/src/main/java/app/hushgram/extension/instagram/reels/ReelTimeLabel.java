@@ -414,7 +414,8 @@ final class ReelTimeLabel {
             int max = bar.getMax();
             // In this order round the handle: each gets Instagram's drawables back from the other before it keeps them.
             SeekShape shape = ReelSeekBar.shaped() ? SeekShapes.wanted() : SeekShape.STANDARD;
-            if (shape == SeekShape.STANDARD) SeekShapes.restore(bar);
+            boolean character = SeekShapes.character(true).available();
+            if (shape == SeekShape.STANDARD && !character) SeekShapes.restore(bar);
             boolean labelOn = on.getAsBoolean() || ReelSeekBar.photoShown(reelOf(bar));
             boolean thumbOn = ReelSeekBar.thumbOn() && max > 0 && bar.isAttachedToWindow();
             if (tracker == null && thumbOn) tracker = track(bar, on);
@@ -427,8 +428,8 @@ final class ReelTimeLabel {
             }
             // After the bigger bar takes its track or gives Instagram's back, before a shape keeps Instagram's.
             ReelSeekLineUp.apply(bar, ReelSeekLineUp.on(),
-                    shape == SeekShape.STANDARD && !(thumbOn && ReelSeekBar.bigOn()));
-            if (shape != SeekShape.STANDARD) SeekShapes.apply(bar, shape, OverlayLook.SOLID, true);
+                    !character && shape == SeekShape.STANDARD && !(thumbOn && ReelSeekBar.bigOn()));
+            if (character || shape != SeekShape.STANDARD) SeekShapes.applyCharacter(bar, shape, OverlayLook.SOLID, true, true);
             if (bar.isPressed() && SeekPreview.on()) {
                 SeekPreview.dragged(bar, progress, SeekSheet.ofMedia(ReelSeekBar.mediaOf(reelOf(bar))), ReelSpeed.playing(), FamilyNames.REEL_SEEK_BAR);
             }

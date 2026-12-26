@@ -1,8 +1,8 @@
 blank_issues_enabled: false
 contact_links:
-  - name: Ask a question
-    url: https://github.com/SysAdminDoc/HushGram/discussions
-    about: Setup help, how a switch works, whether an Instagram version works. Answers there help the next person too.
-  - name: Chat with other users
-    url: https://github.com/SysAdminDoc/HushGram/discussions/categories/general
-    about: HushGram's community lives in Discussions. There's no Telegram or Discord group.
+  - name: Instaura downloads and release notes
+    url: https://github.com/PritamLabs/Instaura-Patches/releases
+    about: Check the version, known limitations and matching source files.
+  - name: Instaura announcements
+    url: https://t.me/insta_aura
+    about: Follow the official Telegram channel for updates.

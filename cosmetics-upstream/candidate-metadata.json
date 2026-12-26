@@ -1,0 +1,20 @@
+{
+  "project": "HushGram Cosmetics Edition V1.1",
+  "status": "source-candidate-not-compiled",
+  "base": "HushGram 0.0.25",
+  "upstream": "InstaEclipse 1.0.0",
+  "package": "com.instagram.android",
+  "target_version": "458.0.0.58.163",
+  "target_version_code": 386421780,
+  "gradle": "9.9.4",
+  "morphe_gradle_plugin": "2.3.0",
+  "base_patcher_dependency": "2.9.0",
+  "target_patcher": "2.9.1",
+  "device": "RMX3392 Android 14 / Dimensity 920",
+  "local_build": "blocked at plugin resolution",
+  "target_apk_tested": false,
+  "device_tested": false,
+  "hosted_packs": 25,
+  "live_wallpapers": 23,
+  "embedded_programs": 98
+}

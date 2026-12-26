@@ -1,6 +1,19 @@
-# Changelog
+# Instaura changelog
 
-Every HushGram release, newest first.
+## [1.0.1-rc.1](https://github.com/PritamLabs/Instaura-Patches/releases/tag/v1.0.1-rc.1) · 26 December 2026
+
+- Added a lavender camera at startup on Android 13 and later. Existing launcher choices remain available and Instagram is still the default.
+- Updated the settings row, shortcut and header. Custom names remain intact.
+- Verified 217 patch declarations and the compiled splash resource locally. On-device testing remains open.
+
+## [1.0.0-rc.1](https://github.com/PritamLabs/Instaura-Patches/releases/tag/v1.0.0-rc.1) · 26 December 2026
+
+- Introduced Instaura for Instagram 460.0.0.45.74 with 17 Cosmetics controls, previews, 25 character packs and 23 wallpapers.
+- Kept the full navigation row on Reels and retained the original backup format.
+
+## HushGram history
+
+The entries below describe upstream development. They are preserved for attribution and historical reference.
 
 ## Unreleased
 

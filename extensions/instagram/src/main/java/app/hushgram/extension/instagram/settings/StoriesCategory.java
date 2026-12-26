@@ -26,7 +26,6 @@ import static app.hushgram.extension.instagram.settings.HushgramPreferenceFragme
 import static app.hushgram.extension.instagram.settings.HushgramPreferenceFragment.storyRingThicknessRow;
 import static app.hushgram.extension.instagram.settings.HushgramPreferenceFragment.storySeekBarLookRow;
 import static app.hushgram.extension.instagram.settings.HushgramPreferenceFragment.storySeekBarPositionRow;
-import static app.hushgram.extension.instagram.settings.HushgramPreferenceFragment.storySkipLengthRow;
 import static app.hushgram.extension.instagram.settings.HushgramPreferenceFragment.storyTimeModeRow;
 import static app.hushgram.extension.instagram.settings.HushgramPreferenceFragment.uploadBitrateRow;
 import static app.hushgram.extension.instagram.settings.HushgramPreferenceFragment.uploadFrameRateRow;
@@ -253,11 +252,6 @@ final class StoriesCategory {
                 stories.add(toggle(context, Settings.STORY_REEL_SHARE_PAUSE, L10n.t("Tap a shared reel to pause"),
                         L10n.t("A tap on a reel shared in a story pauses the story instead of opening the reel, and "
                                 + "another tap plays it on. Watch full reel still opens the reel.")));
-                stories.add(toggle(context, Settings.STORY_DOUBLE_TAP_SKIP, L10n.t("Double tap to skip on stories"),
-                        L10n.t("A double tap on the left of a video story goes back and on the right goes ahead, as "
-                                + "far as Skip length says. A single tap there waits a moment before it moves to "
-                                + "another story.")));
-                stories.add(storySkipLengthRow(context));
                 stories.add(toggle(context, Settings.STORY_MOVE_BUTTONS, L10n.t("Previous and next story buttons"),
                         L10n.t("Puts a button on the left and right edges of a story that moves to the story before "
                                 + "or after. They work with Stop story side taps on too.")));

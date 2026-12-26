@@ -697,12 +697,12 @@ group = "app.morphe"
 
 patches {
     about {
-        name = "HushGram"
-        description = "HushGram patches for the Instagram app, built for Morphe. Hides ads, cleans tracking keys off the links you share, keeps usage events on your phone, and keeps a patched build from locking you out."
-        source = "https://github.com/SysAdminDoc/HushGram"
-        author = "SysAdminDoc"
-        contact = "https://github.com/SysAdminDoc/HushGram/issues"
-        website = "https://github.com/SysAdminDoc/HushGram"
+        name = "Instaura"
+        description = "Scroll Less. Live More. Instagram customization and Cosmetics for Morphe."
+        source = "https://github.com/PritamLabs/Instaura-Patches"
+        author = "Pritam Shil (PritamLabs)"
+        contact = "https://github.com/PritamLabs/Instaura-Patches/issues"
+        website = "https://github.com/PritamLabs/Instaura-Patches"
         license = "GNU General Public License v3.0, with additional GPL section 7 requirements"
     }
 }

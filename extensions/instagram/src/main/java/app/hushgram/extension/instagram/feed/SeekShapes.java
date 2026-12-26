@@ -180,6 +180,35 @@ public final class SeekShapes {
     }
 
     /** Draws [bar] in [shape] with [look]'s colours, along its bottom edge when [flush]. {@link SeekShape#STANDARD} gives back what it had. */
+    public static app.hushgram.extension.instagram.cosmetics.CharacterStyle character(boolean reel) {
+        return Utils.settingsReady() ? (reel || Settings.COSMETIC_SYNC.get() ? Settings.COSMETIC_REELS.get() : Settings.COSMETIC_FEED.get())
+                : app.hushgram.extension.instagram.cosmetics.CharacterStyle.OFF;
+    }
+
+    public static void applyCharacter(SeekBar bar, SeekShape fallback, OverlayLook look, boolean flush, boolean reel) {
+        app.hushgram.extension.instagram.cosmetics.CharacterStyle choice = character(reel);
+        if (!choice.available()) {
+            if (bar.getProgressDrawable() instanceof CharacterSeekDrawable) restore(bar);
+            apply(bar, fallback, look, flush);
+            return;
+        }
+        Drawable now = bar.getProgressDrawable();
+        int played = GlassSeekBar.progress(look), rest = GlassSeekBar.track(look);
+        if (now instanceof CharacterSeekDrawable && ((CharacterSeekDrawable) now).character == choice
+                && ((CharacterSeekDrawable) now).draws(fallback, flush)) {
+            ((CharacterSeekDrawable) now).colors(played, rest);
+            makeRoom(bar, (CharacterSeekDrawable)now);
+            return;
+        }
+        if (!STOCK.containsKey(bar)) STOCK.put(bar, new Stock(bar));
+        CharacterSeekDrawable drawn = new CharacterSeekDrawable(bar, choice, fallback, flush,
+                bar.getResources().getDisplayMetrics().density, played, rest, reel);
+        bar.setProgressDrawable(drawn);
+        if (!(bar.getThumb() instanceof NoHandle)) bar.setThumb(new NoHandle());
+        bar.setThumbOffset(0);
+        makeRoom(bar, drawn);
+    }
+
     public static void apply(SeekBar bar, SeekShape shape, OverlayLook look, boolean flush) {
         if (shape == SeekShape.STANDARD) {
             restore(bar);
@@ -188,7 +217,7 @@ public final class SeekShapes {
         int played = GlassSeekBar.progress(look);
         int rest = GlassSeekBar.track(look);
         Drawable now = bar.getProgressDrawable();
-        if (now instanceof SeekShapeDrawable && ((SeekShapeDrawable) now).draws(shape, flush)) {
+        if (now instanceof SeekShapeDrawable && !(now instanceof CharacterSeekDrawable) && ((SeekShapeDrawable) now).draws(shape, flush)) {
             ((SeekShapeDrawable) now).colors(played, rest);
             makeRoom(bar, (SeekShapeDrawable) now);
             return;
@@ -330,11 +359,12 @@ public final class SeekShapes {
             SeekShape shape = wanted();
             storyDensity = bar.getResources().getDisplayMetrics().density;
             storyStretch = shape == SeekShape.STANDARD ? 1f : StoryProgressBar.stretchOf(bar);
-            storyShape = shape;
+            boolean cosmetic = app.hushgram.extension.instagram.cosmetics.StoryCharacters.begin(bar);
+            storyShape = cosmetic ? SeekShape.STANDARD : shape;
             ViewParent parent = bar.getParent();
             if (!(parent instanceof ViewGroup)) return;
             ViewGroup header = (ViewGroup) parent;
-            if (shape == SeekShape.STANDARD) {
+            if (shape == SeekShape.STANDARD && !cosmetic) {
                 Boolean clipped = UNCLIPPED.remove(header);
                 if (clipped != null && clipped != header.getClipChildren()) header.setClipChildren(clipped);
             } else if (!UNCLIPPED.containsKey(header)) {
@@ -354,6 +384,7 @@ public final class SeekShapes {
      * playing segment's track back until its played part comes (#796).
      */
     public static void storySegment(Canvas canvas, RectF rect, float rx, float ry, Paint paint) {
+        if (app.hushgram.extension.instagram.cosmetics.StoryCharacters.segment(canvas, rect, rx, ry, paint)) return;
         SeekShape shape = storyShape;
         if (shape != SeekShape.STANDARD) {
             try {
@@ -375,6 +406,7 @@ public final class SeekShapes {
      */
     public static void storyBarDrawn(Canvas canvas) {
         barEndHooked = true;
+        app.hushgram.extension.instagram.cosmetics.StoryCharacters.end(canvas);
         if (held == 0) return;
         try {
             drawHeld(canvas, null);

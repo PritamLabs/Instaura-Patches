@@ -403,6 +403,14 @@ public final class FullScreenBars {
         return bars == null ? HiddenBars.BOTH : bars;
     }
 
+    /** Remove only the status bit. A null result means there is no bar left to hide. */
+    @Nullable
+    static HiddenBars effectiveHide(boolean wanted, HiddenBars chosen, boolean clear) {
+        if (!wanted) return null;
+        if (!clear) return chosen;
+        return chosen.navigation() ? HiddenBars.NAVIGATION_BAR : null;
+    }
+
     /** The immersive flags that hide [bars] on Android 9 and 10. */
     @SuppressWarnings("deprecation")
     static int immersiveFlags(HiddenBars bars) {
@@ -1108,6 +1116,95 @@ public final class FullScreenBars {
         private final ReelGap gap = new ReelGap();
         /** Whether this window's screens run up behind the status bar, which still shows (#919). */
         private boolean seeThrough;
+        private boolean clearActive;
+        private int priorStatusColor;
+        private boolean priorContrast;
+
+        private int priorTopUi;
+        private int priorCutout;
+        private boolean changedCutout;
+        private boolean hadDarkIcons;
+        private boolean appearanceKnown;
+
+        // Scope the layout change to the top. Do not change the bottom fit policy, IME
+        // resize mode or the navigation icon appearance owned by Liquid Glass.
+        @SuppressWarnings("deprecation")
+        private void reelEdge(Window w, boolean enable, boolean entering) {
+            View decor = w.getDecorView();
+            int before = decor.getSystemUiVisibility();
+            int layout = View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN;
+            int mask = layout | View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR;
+            if (Build.VERSION.SDK_INT < 30) mask |= View.SYSTEM_UI_FLAG_FULLSCREEN;
+            if (entering) {
+                priorTopUi = before & mask;
+                priorCutout = w.getAttributes().layoutInDisplayCutoutMode;
+                appearanceKnown = false;
+            }
+            int after = (before & ~mask) | (enable ? layout : priorTopUi);
+            // The light-status-bar bit requests DARK glyphs. Clear it for white text over video.
+            if (Build.VERSION.SDK_INT >= 30) {
+                WindowInsetsController ctl = w.getInsetsController();
+                if (ctl != null) {
+                    int light = WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS;
+                    boolean dark = (ctl.getSystemBarsAppearance() & light) != 0;
+                    if (enable && !appearanceKnown) {
+                        hadDarkIcons = dark;
+                        appearanceKnown = true;
+                    }
+                    boolean restoreDark = !enable && hadDarkIcons;
+                    if (appearanceKnown && dark != restoreDark)
+                        ctl.setSystemBarsAppearance(restoreDark ? light : 0, light);
+                }
+            }
+            if (before != after) decor.setSystemUiVisibility(after);
+            android.view.WindowManager.LayoutParams attrs = w.getAttributes();
+            int edge = android.view.WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES;
+            boolean portrait = decor.getWidth() > 0 && decor.getHeight() > decor.getWidth();
+            if (enable && portrait && !changedCutout &&
+                    attrs.layoutInDisplayCutoutMode == android.view.WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_DEFAULT) {
+                attrs.layoutInDisplayCutoutMode = edge;
+                changedCutout = true;
+                w.setAttributes(attrs);
+            } else if ((!enable || !portrait) && changedCutout) {
+                changedCutout = false;
+                if (attrs.layoutInDisplayCutoutMode == edge) {
+                    attrs.layoutInDisplayCutoutMode = priorCutout;
+                    w.setAttributes(attrs);
+                }
+            }
+        }
+
+        /** Use the real Android status bar over a Reel. */
+        @SuppressWarnings("deprecation")
+        private void clearStatus(Window w, boolean enabled) {
+            if (!enabled) {
+                if (!clearActive) return;
+                clearActive = false;
+                reelEdge(w, false, false);
+                if (w.getStatusBarColor() == android.graphics.Color.TRANSPARENT && priorStatusColor != 0)
+                    w.setStatusBarColor(priorStatusColor);
+                if (Build.VERSION.SDK_INT >= 29 && priorContrast && !w.isStatusBarContrastEnforced())
+                    w.setStatusBarContrastEnforced(true);
+                return;
+            }
+            boolean entering = !clearActive;
+            if (entering) {
+                priorStatusColor = w.getStatusBarColor();
+                priorContrast = Build.VERSION.SDK_INT >= 29 && w.isStatusBarContrastEnforced();
+                clearActive = true;
+            }
+            reelEdge(w, true, entering);
+            if (w.getStatusBarColor() != android.graphics.Color.TRANSPARENT)
+                w.setStatusBarColor(android.graphics.Color.TRANSPARENT);
+            if (Build.VERSION.SDK_INT >= 29 && w.isStatusBarContrastEnforced())
+                w.setStatusBarContrastEnforced(false);
+            if (Build.VERSION.SDK_INT >= 30) {
+                WindowInsetsController controller = w.getInsetsController();
+                WindowInsets insets = w.getDecorView().getRootWindowInsets();
+                if (controller != null && (entering || (insets != null && !insets.isVisible(WindowInsets.Type.statusBars()))))
+                    controller.show(WindowInsets.Type.statusBars());
+            }
+        }
         /** The top bars lowered below the clock while they do. */
         private final StatusBarRoom room = new StatusBarRoom();
         /** The shade behind the clock while a reel runs up behind it, and the window it's on (discussion #1078). */
@@ -1179,6 +1276,7 @@ public final class FullScreenBars {
             cutout.putBack();
             dropShade();
             show();
+            if (found != null && clearActive) clearStatus(found.getWindow(), false);
         }
 
         @Override public boolean onPreDraw() {
@@ -1247,9 +1345,10 @@ public final class FullScreenBars {
                 Screen screen = screenOf(decor);
                 boolean want = wanted(screen);
                 boolean behind = runsBehind(screen, decor);
-                // A Bars to hide choice changed while hidden takes over at the next look.
-                if (want && (!hidden || bars != chosenBars())) hide(found.getWindow(), decor);
-                else if (!want && hidden) {
+                boolean clear = screen == Screen.REELS && behind && Settings.CLEAR_REELS_STATUS.get();
+                HiddenBars target = effectiveHide(want, chosenBars(), clear);
+                if (target != null && (!hidden || bars != target)) hide(found.getWindow(), decor, target);
+                else if (target == null && hidden) {
                     show();
                     // Running behind the status bar here, its 0 stays: only the navigation bar's comes back.
                     seeThrough = behind;
@@ -1264,7 +1363,8 @@ public final class FullScreenBars {
                 int status = statusOffered > 0 ? statusOffered : StatusBarRoom.statusBar(decor);
                 cutout.follow(decor, statusGone || reelBehind,
                         statusGone ? (cutoutTop >= 0 ? cutoutTop : ReelsBarCutout.safeTop(decor)) : status);
-                followShade(decor, reelBehind, status);
+                followShade(decor, reelBehind && !clear, status);
+                clearStatus(found.getWindow(), clear);
                 sheets.follow(decor, hidden, keyboardShows());
             } catch (Throwable failure) {
                 HookStatus.threw(FamilyNames.FULL_SCREEN_BARS, "check", failure);
@@ -1345,8 +1445,7 @@ public final class FullScreenBars {
         }
 
         @SuppressWarnings("deprecation")
-        private void hide(Window window, View decor) {
-            HiddenBars chosen = chosenBars();
+        private void hide(Window window, View decor, HiddenBars chosen) {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
                 WindowInsetsController controller = window.getInsetsController();
                 if (controller == null) return;

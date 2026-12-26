@@ -83,6 +83,7 @@ public final class ProcessHistory {
         final long time;
         final int pid;
         final int reason;
+        String frame;
         final int importance;
         /** "main" for the main process, else the part of its name after the colon, as ":mqtt". */
         final String process;
@@ -446,6 +447,7 @@ public final class ProcessHistory {
                 End end = ends.get(i);
                 StringBuilder line = new StringBuilder("  ").append(format.format(new Date(end.time))).append(", ")
                         .append(end.process).append(", ").append(exitReason(end.reason));
+                if (i < 5 && end.frame != null) line.append(", main thread at ").append(end.frame);
                 String state = importance(end.importance);
                 if (state != null) line.append(", ").append(state);
                 long start = startOf(end, starts, notes);
@@ -739,6 +741,30 @@ public final class ProcessHistory {
             return Build.VERSION.SDK_INT >= 30 ? endsSince30() : new ArrayList<>();
         }
 
+        // Read at most 64 KiB of a text trace off the UI thread. Include a method name only.
+        static String mainFrame(java.io.InputStream input) throws java.io.IOException {
+            byte[] data = new byte[65536];
+            int used = 0;
+            while (used < data.length) {
+                int n = input.read(data,used,data.length-used);
+                if(n<=0)break;
+                used+=n;
+            }
+            String trace = new String(data,0,used,java.nio.charset.StandardCharsets.UTF_8);
+            int start = trace.indexOf("\"main\"");
+            if(start<0 || trace.indexOf('\0')>=0)return null;
+            for(String line : trace.substring(start).split("\\n",50)) {
+                String trimmed = line.trim();
+                if(trimmed.startsWith("\"") && !trimmed.startsWith("\"main\""))break;
+                if(!trimmed.startsWith("at "))continue;
+                int end=trimmed.indexOf('(');
+                if(end<5 || end>180)continue;
+                String method=trimmed.substring(3,end);
+                if(method.matches("[a-zA-Z0-9_.$<>]+"))return method;
+            }
+            return null;
+        }
+
         @RequiresApi(30)
         private static List<End> endsSince30() {
             List<End> ends = new ArrayList<>();
@@ -750,7 +776,17 @@ public final class ProcessHistory {
                 String name = info.getProcessName();
                 String process = name == null || name.equals(packageName) ? "main"
                         : name.startsWith(packageName + ":") ? name.substring(packageName.length()) : "other";
-                ends.add(new End(info.getTimestamp(), info.getPid(), info.getReason(), info.getImportance(), process));
+                End end = new End(info.getTimestamp(), info.getPid(), info.getReason(), info.getImportance(), process);
+                if (ends.size()<5 && (end.reason == ApplicationExitInfo.REASON_ANR
+                        || end.reason == ApplicationExitInfo.REASON_CRASH)
+                        && android.os.Looper.myLooper()!=android.os.Looper.getMainLooper()) {
+                    try (java.io.InputStream trace=info.getTraceInputStream()) {
+                        if(trace!=null)end.frame=mainFrame(trace);
+                    } catch(java.io.IOException | RuntimeException unavailable) {
+                        // Android may have already discarded the trace.
+                    }
+                }
+                ends.add(end);
             }
             return ends;
         }

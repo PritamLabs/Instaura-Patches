@@ -73,6 +73,16 @@ public final class GlassSeekBar extends SeekBar {
         SeekShapes.apply(this, wanted, look, flush);
     }
 
+    public void feedCharacter(SeekShape wanted, boolean flush) {
+        if (!SeekShapes.character(false).available()) {
+            shape(wanted, flush);
+            return;
+        }
+        backdrop.release();
+        shape = SeekShape.ROUNDED; // prevent the standard frosted capsule underneath the character
+        SeekShapes.applyCharacter(this, wanted, look, flush, false);
+    }
+
     /** The colour of the part played with [look]. */
     static int progress(OverlayLook look) {
         return look == OverlayLook.SEE_THROUGH ? SEE_THROUGH_PROGRESS : Color.WHITE;

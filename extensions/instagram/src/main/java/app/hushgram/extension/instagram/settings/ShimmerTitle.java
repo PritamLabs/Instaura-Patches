@@ -46,7 +46,7 @@ public final class ShimmerTitle implements Runnable, View.OnAttachStateChangeLis
      * Instagram's gradient, yellow through orange, pink and purple to blue, each stop lightened
      * where needed so it reads at 7:1 or better on the black bar.
      */
-    static final int[] COLORS = {0xFFFEDA75, 0xFFFA7E1E, 0xFFFF5C9A, 0xFFC77DFF, 0xFF85A1FF};
+    static final int[] COLORS = {0xFFE5B5FF, 0xFFF0DAFF, 0xFFC8ABFF, 0xFFE5B5FF, 0xFFD7C4FF};
     /**
      * The same gradient on the light look's page (#762), orange through raspberry and purple to
      * blue, each stop darkened to 7:1 or better on its light grey (#970). Yellow can't read on

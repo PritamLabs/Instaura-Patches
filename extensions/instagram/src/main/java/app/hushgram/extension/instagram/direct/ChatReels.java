@@ -1107,6 +1107,11 @@ public final class ChatReels {
     }
 
     /** Counts a tap on media in a chat that goes on to open, for tests and {@link #open(Object, View)}. */
+    static boolean openingNow() {
+        long age = SystemClock.uptimeMillis() - openedAt;
+        return opening != null && age >= 0 && age < OPENING_MS;
+    }
+
     static void tapped() {
         taps++;
     }

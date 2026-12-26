@@ -122,7 +122,7 @@ final class PlainReelRoom implements ViewTreeObserver.OnPreDrawListener, View.On
     static boolean wantsBehind() {
         return Utils.settingsReady() && !HushgramPause.isPaused() && !Settings.GLASS_TAB_BAR.get()
                 && Settings.TAB_BAR_LAYOUT.get() == TabBarLayoutChoice.INSTAGRAM
-                && GlassTabBar.reelsRunBehind(Settings.GLASS_TAB_BAR_REELS_BEHIND.get(), Settings.GLASS_TAB_BAR_REELS_HIDE.get());
+                && GlassTabBar.reelsRunBehind(Settings.GLASS_TAB_BAR_REELS_BEHIND.get(), app.hushgram.extension.instagram.misc.GlassReelsHide.NEVER);
     }
 
     /** Whether [bar] is Instagram's own, watched here, and has the reels run behind it now. */
@@ -234,7 +234,7 @@ final class PlainReelRoom implements ViewTreeObserver.OnPreDrawListener, View.On
     static int wanted(View bar) {
         if (!Utils.settingsReady() || HushgramPause.isPaused()) return 0;
         if (Settings.TAB_BAR_LAYOUT.get() != TabBarLayoutChoice.CLASSIC || GlassTabBar.wearsGlass(bar)) return 0;
-        if (GlassTabBar.reelsRunBehind(false, Settings.GLASS_TAB_BAR_REELS_HIDE.get())) return 0;
+        if (GlassTabBar.reelsRunBehind(false, app.hushgram.extension.instagram.misc.GlassReelsHide.NEVER)) return 0;
         if (!GlassTabBar.reelsKeepTheSlot(bar, GlassTabBar.id(bar.getContext(), GlassTabBar.REELS_TAB))) return 0;
         return cover(bar);
     }

@@ -125,17 +125,7 @@ internal const val FEED_COUNTDOWN = "$FEED_SEEK_BAR->countdown(I)Z"
 @Suppress("unused")
 val feedSeekBarPatch = bytecodePatch(
     name = "Seek bar on feed videos",
-    description = "Shows a bar along the bottom of the video playing in your feed that you can drag to jump to any " +
-        "point in it. Starts off. Turn it on in HushGram settings > Feed. Another switch there adds a small button " +
-        "on the video that shows or hides the bar, and a choice under it makes the bar see-through or puts it on " +
-        "frosted glass. Another puts the bar right on the video's bottom edge, where a scroll is less likely to catch " +
-        "it. One more lets a double tap on the left or right side of the video go back or ahead 10 seconds, " +
-        "while the middle still likes the post, and the arrows it flashes can be turned off. Two more choose a " +
-        "shape for every seek bar, story progress segments " +
-        "and videos in chats included, and show a preview above your finger while you drag one. Feed videos can " +
-        "also get a shape of their own, and the time over the bar, which a tap flips to the time left. The time " +
-        "can sit in the video's top corner instead, under Instagram's countdown, and Instagram's countdown can " +
-        "be hidden. Photo posts that play a song can be left without a bar.",
+    description = "Shows a bar along the bottom of the video playing in your feed that you can drag to jump to any point in it. Starts off. Turn it on in Instaura settings > Feed. Another switch there adds a small button on the video that shows or hides the bar, and a choice under it makes the bar see-through or puts it on frosted glass. Another puts the bar right on the video's bottom edge, where a scroll is less likely to catch it. Two more choose a shape for every seek bar, story progress segments and videos in chats included, and show a preview above your finger while you drag one. Feed videos can also get a shape of their own, and the time over the bar, which a tap flips to the time left. The time can sit in the video's top corner instead, under Instagram's countdown, and Instagram's countdown can be hidden. Photo posts that play a song can be left without a bar.",
 ) {
     category("Playback")
     dependsOn(settingsPatch, instagramExtensionPatch, stopTabSwipingPatch)
@@ -144,17 +134,20 @@ val feedSeekBarPatch = bytecodePatch(
     execute {
         requireStatusMethod("feedSeekBar")
         val seek = findFeedSeek()
-        val tap = findFeedDoubleTap()
         val sheet = findFeedSeekSheet(seek)
         val storyBar = findStoryBarShape()
         val chatVideo = findChatVideoShape()
         val countdown = findFeedCountdownOrWarn()
         hookFeedSeek(seek)
         hookFeedSeekSheet(seek, sheet)
-        hookFeedDoubleTap(tap)
-        storyBar?.let { hookStoryBarShape(it) }
+        storyBar?.let {
+            if (it.ends) requireStatusMethod("cosmeticStoryProgress")
+            hookStoryBarShape(it)
+            if (it.ends) enableStatus("cosmeticStoryProgress")
+        }
         chatVideo?.let { hookChatVideoShape(it) }
         countdown?.let { hookFeedCountdown(it) }
+        hookAdditionalCosmetics()
         enableStatus("feedSeekBar")
     }
 }

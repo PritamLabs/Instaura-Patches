@@ -25,7 +25,7 @@ import androidx.annotation.VisibleForTesting;
  * any SeekBar without touching its touches or listeners. Held down it springs thicker (#592) and
  * eases back when let go.
  */
-final class SeekShapeDrawable extends Drawable {
+class SeekShapeDrawable extends Drawable {
     /** A level at the end of the bar. */
     static final int LEVEL_MAX = 10000;
 

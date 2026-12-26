@@ -252,123 +252,18 @@ public class StoryTapsTest {
         assertTrue(StoryTaps.markForTests().pause);
     }
 
-    /** A double tap on the right of a video skips ahead by Skip length, flashes the arrows there and never moves the story. */
-    @Test
-    public void aDoubleTapOnTheRightSkipsAheadAndNeverMoves() {
-        Settings.STORY_DOUBLE_TAP_SKIP.save(true);
-        assertFalse("held", tap(RIGHT));
-        idle(100);
-        assertFalse(tap(RIGHT));
-        assertEquals(List.of("pause " + StoryTaps.PAUSE_REASON, "seek 14000", "resume"), stand.calls);
-        FeedDoubleTapSkip.Flash arrows = FeedDoubleTapSkip.flashForTests();
-        assertNotNull(arrows);
-        assertEquals(1, arrows.side);
-        assertEquals(10, arrows.seconds);
-        idle(StoryTaps.DOUBLE_TAP_MS * 3);
-        assertFalse("no move after a double tap: " + stand.calls, stand.calls.contains("forward"));
-        assertTrue(report(), report().contains(StoryTaps.COUNT_SKIPS));
-    }
 
-    /** Every quick tap after a double tap skips again, and a skip back stays inside the video. */
-    @Test
-    public void quickTapsKeepSkippingInsideTheVideo() {
+    @Test public void oldBackupDoesNotDelayOrSkip() {
         Settings.STORY_DOUBLE_TAP_SKIP.save(true);
-        Settings.STORY_DOUBLE_TAP_SKIP_SECONDS.save(2);
-        stand.position = 3_000;
-        assertFalse(tap(LEFT));
-        later(100);
-        assertFalse(tap(LEFT));
-        later(200);
-        assertFalse(tap(LEFT));
-        assertEquals(List.of("pause " + StoryTaps.PAUSE_REASON, "seek 1000", "resume",
-                "pause " + StoryTaps.PAUSE_REASON, "seek 0", "resume"), stand.calls);
-        assertEquals("the arrows add up", 4, FeedDoubleTapSkip.flashForTests().seconds);
-        idle(StoryTaps.DOUBLE_TAP_MS * 3);
-        assertFalse(stand.calls.contains("back"));
-        assertEquals(0, StoryTaps.target(500, -1, 15_000, 2_000));
-        assertEquals(14_999, StoryTaps.target(14_000, 1, 15_000, 10_000));
-    }
-
-    /** A single side tap on a video waits, then moves through the viewer's own handler, once. */
-    @Test
-    public void aSingleSideTapMovesOnceTheWaitIsOver() {
-        Settings.STORY_DOUBLE_TAP_SKIP.save(true);
-        assertFalse(tap(RIGHT));
-        assertTrue("nothing yet", stand.calls.isEmpty());
-        idle(StoryTaps.DOUBLE_TAP_MS);
-        assertEquals(List.of("forward"), stand.calls);
-        assertFalse(tap(LEFT));
-        idle(StoryTaps.DOUBLE_TAP_MS);
-        assertEquals(List.of("forward", "back"), stand.calls);
-    }
-
-    /** Taps on two sides are two single taps: the first moves before the second is held. */
-    @Test
-    public void aTapOnTheOtherSideLetsTheFirstGo() {
-        Settings.STORY_DOUBLE_TAP_SKIP.save(true);
-        assertFalse(tap(RIGHT));
-        idle(100);
-        assertFalse(tap(LEFT));
-        assertEquals(List.of("forward"), stand.calls);
-        idle(StoryTaps.DOUBLE_TAP_MS);
-        assertEquals(List.of("forward", "back"), stand.calls);
-    }
-
-    /** A photo has nothing to skip, so its side taps move at once. */
-    @Test
-    public void aPhotoMovesAtOnce() {
-        Settings.STORY_DOUBLE_TAP_SKIP.save(true);
-        stand.duration = -1;
         assertTrue(tap(RIGHT));
-        assertTrue(stand.calls.isEmpty());
-    }
-
-    /** With side taps stopped a held tap never moves, and a double tap still skips. */
-    @Test
-    public void stoppedSideTapsStillSkip() {
+        assertTrue(tap(RIGHT));
         Settings.STOP_STORY_SIDE_TAPS.save(true);
-        Settings.STORY_DOUBLE_TAP_SKIP.save(true);
         assertFalse(tap(RIGHT));
-        idle(StoryTaps.DOUBLE_TAP_MS * 2);
-        assertTrue("kept: " + stand.calls, stand.calls.isEmpty());
         assertFalse(tap(RIGHT));
-        idle(100);
-        assertFalse(tap(RIGHT));
-        assertTrue(stand.calls.toString(), stand.calls.contains("seek 14000"));
+        idle(900);
+        assertTrue(stand.calls.isEmpty());
+        org.junit.Assert.assertNull(FeedDoubleTapSkip.flashForTests());
     }
-
-    /** A story that ended while the tap was held isn't moved past as well. */
-    @Test
-    public void aStoryThatMovedOnMeanwhileIsntMovedAgain() {
-        Settings.STORY_DOUBLE_TAP_SKIP.save(true);
-        stand.position = 14_800;
-        assertFalse(tap(RIGHT));
-        stand.position = 0;
-        stand.duration = 9_000;
-        idle(StoryTaps.DOUBLE_TAP_MS);
-        assertTrue(stand.calls.toString(), stand.calls.isEmpty());
-    }
-
-    /** A held tap lets go before a middle tap pauses, so the taps act in order. */
-    @Test
-    public void aMiddleTapLetsAHeldTapGoFirst() {
-        Settings.STORY_DOUBLE_TAP_SKIP.save(true);
-        Settings.STORY_MIDDLE_TAP_PAUSE.save(true);
-        assertFalse(tap(RIGHT));
-        assertFalse(tap(MIDDLE));
-        assertEquals(List.of("forward", "pause " + StoryTaps.PAUSE_REASON), stand.calls);
-    }
-
-    /** The viewer going drops a held tap and the pause, so nothing moves a viewer that's gone. */
-    @Test
-    public void theViewerGoingDropsAHeldTap() {
-        Settings.STORY_DOUBLE_TAP_SKIP.save(true);
-        assertFalse(tap(RIGHT));
-        StoryTaps.viewerPaused(viewer);
-        idle(StoryTaps.DOUBLE_TAP_MS * 2);
-        assertTrue(stand.calls.toString(), stand.calls.isEmpty());
-    }
-
     /** A move the extension makes itself goes through the handler as Instagram's would. */
     @Test
     public void ownMovesGoThroughEvenWithSideTapsStopped() {

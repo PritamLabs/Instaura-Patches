@@ -28,7 +28,7 @@ import com.android.tools.smali.dexlib2.iface.instruction.ReferenceInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.WideLiteralInstruction
 import com.android.tools.smali.dexlib2.iface.reference.FieldReference
 
-private const val PATCH = "Double tap to skip on Reels"
+private const val PATCH = "Disable side double-tap seeking on Reels"
 internal const val REEL_SKIP = "$EXTENSION_PACKAGE/reels/ReelSkip;"
 internal const val SKIP = "$REEL_SKIP->skip(I)Z"
 internal const val SECONDS = "$REEL_SKIP->seconds(F)F"
@@ -90,10 +90,8 @@ internal class SkipTurns(val type: String, val name: String, val parameters: Lis
  */
 @Suppress("unused")
 val doubleTapSkipReelsPatch = bytecodePatch(
-    name = "Double tap to skip on Reels",
-    description = "A double tap on the left side of a reel goes back 10 seconds and on the right side goes ahead " +
-        "10 seconds, with Instagram's own skip. A double tap in the middle still likes it. Starts off. " +
-        "Turn it on in HushGram settings > Reels.",
+    name = "Disable side double-tap seeking on Reels",
+    description = "Disable side double-tap seeking on Reels. Manual seeking and the existing like settings remain available.",
 ) {
     category("Reels")
     dependsOn(settingsPatch, instagramExtensionPatch)
@@ -101,10 +99,10 @@ val doubleTapSkipReelsPatch = bytecodePatch(
 
     execute {
         requireStatusMethod("reelDoubleTapSkip")
-        val turns = findSkipTurns()
-        skipReels()
-        showSkipTurns(turns)
-        skipShortReels(turns)
+        // Only the boolean feature gate is needed. No arrow, timing or gesture-area hooks.
+        val reads = findFlagLoads(PATCH, SKIP_FLAG, "Z")
+        if (reads.isEmpty()) refuse("missing Reels skip gate")
+        answerFlagLoads(reads.map { it to SKIP })
         enableStatus("reelDoubleTapSkip")
     }
 }

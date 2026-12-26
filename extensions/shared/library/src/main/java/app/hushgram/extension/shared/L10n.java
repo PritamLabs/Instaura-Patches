@@ -108,7 +108,11 @@ public final class L10n {
         if (english == null || english.isEmpty()) {
             return english;
         }
-        return lookUp(tags(context), english);
+        // Keep existing translation keys and apply the fork name only to display strings.
+        String value = lookUp(tags(context), english);
+        if (value == null || !value.contains("HushGram") || english.contains("HushGram launch screen")
+                || english.contains("HushGram badge") || english.contains("HushGram's logo")) return value;
+        return value.replace("HushGram", "Instaura");
     }
 
     /** {@link String#format} over the translated form of {@code english}. */
