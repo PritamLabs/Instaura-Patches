@@ -48,6 +48,26 @@ All credit for the original features and code belongs to their respective author
 
 The Cosmetics integration is still in development. The exact source revision and code-level attribution for the planned port are pending verification.
 
+## Contributors & acknowledgments
+
+Instaura builds on the work of a wider open-source community. Thank you to everyone who made that possible.
+
+| Contributor | Contribution |
+| --- | --- |
+| @PritamLabs (Pritam Shil) | Instaura maintainer; project direction, focus-first concept, branding and target-device compatibility feedback. |
+| @SysAdminDoc and HushGram contributors | Original Morphe patch foundation and inherited Instagram features. |
+| [ReSo7200](https://git.eclipsemods.com/ReSo7200) | Creator and owner of InstaEclipse. |
+| b4lol | Extras, security and performance work, as credited by InstaEclipse. |
+| @izadiegizabal | Own-story downloads, as credited by InstaEclipse. |
+| @somilkhan, @swakwork, @isma3iloiso, @Placeholder6, @frknkrc44, @brianml31, @silvzr, @oct888, @halfmanbear, @ar5to, particle-box, [rsr](https://t.me/rsr1337), @akifakif32, @HackZy01, @Xiddoc, @GlitchDaBest, @NicKz101, @HcNguyen111, @Lxchoooo, @EscapeA, @Figim, @oka1da, uurcan7, @zarzet, @xxOrdulu52xx, @dpwbusr, @d9k6s, @DaUnknow1 and Luka Gejak | Contributors acknowledged by InstaEclipse; individual feature ownership is not specified in its README. |
+| @JhouHank | HushGram Traditional Chinese translation. |
+| @MangaThatsFine | HushGram Thai translation. |
+| @hamedhani1998 | HushGram Arabic translation. |
+| @MANCrimSon | HushGram Russian and Ukrainian translations. |
+| [Morphe](https://github.com/MorpheApp) and [ReVanced](https://gitlab.com/ReVanced/revanced-patches) contributors | Patching ecosystem and inherited tooling foundations. |
+
+See the [HushGram contributors](https://github.com/SysAdminDoc/HushGram/graphs/contributors) and [InstaEclipse acknowledgments](https://github.com/Ndrag3476/InstaEclipse/blob/b1fcafa677c0a873208adc52b00eb062e95da410/README.md#contributors) for upstream recognition. These credits distinguish upstream work from direct Instaura contributions; they do not imply that upstream developers maintain or endorse this fork.
+
 ## Upstream HushGram reference documentation
 
 The following inherited documentation describes HushGram, including its original features, releases, installation links, warnings and contributor credits. It is retained for reference and does not establish Instaura release readiness.
