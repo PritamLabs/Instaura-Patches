@@ -10,6 +10,10 @@ Instaura is an independent, focus-first fork of [HushGram](https://github.com/Sy
 
 Our goal is to reduce unnecessary distractions while preserving useful connections, customization and user choice.
 
+[![Telegram](https://img.shields.io/badge/Telegram-Instaura-E5B5FF?style=flat-square&logo=telegram&logoColor=white)](https://t.me/insta_aura)
+
+Join our [official Telegram channel](https://t.me/insta_aura) for Instaura updates and announcements.
+
 ## Cosmetics
 
 Inspired by InstaEclipse, Cosmetics is a key focus of Instaura's development.
