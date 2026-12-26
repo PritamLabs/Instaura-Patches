@@ -1,16 +1,17 @@
 {
   "name": "Instaura",
-  "version": "1.0.1",
-  "artifact": "Instaura-Patches-V1.0.1.mpp",
-  "sha256": "53ea75ffd6da038268e9e954d3a8d2853096650f814473bf773ec682984d5926",
+  "version": "1.0.2",
+  "artifact": "Instaura-Patches-V1.0.2.mpp",
+  "sha256": null,
   "source": "https://github.com/PritamLabs/Instaura-Patches",
   "channel": "https://t.me/insta_aura",
   "target": "460.0.0.45.74",
   "arm64-v8a": 386614099,
-  "release_tag": "v1.0.1-rc.1",
-  "published": true,
+  "release_tag": null,
+  "published": false,
   "prerelease": true,
-  "published_at": "2026-12-26T05:08:34Z",
-  "release_url": "https://github.com/PritamLabs/Instaura-Patches/releases/tag/v1.0.1-rc.1",
-  "download_url": "https://github.com/PritamLabs/Instaura-Patches/releases/download/v1.0.1-rc.1/Instaura-Patches-V1.0.1.mpp"
+  "published_at": null,
+  "release_url": null,
+  "download_url": null,
+  "status": "source-candidate"
 }

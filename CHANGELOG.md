@@ -1,5 +1,13 @@
 # Instaura changelog
 
+## 1.0.2 · Security & Stability (unreleased)
+
+- Redact recognized session, contact and message fields before storing new diagnostic events and crash reports. Limit shader error details and keep sanitized error toast keys.
+- Cancel covered like and follow taps when an enabled confirmation dialog cannot be shown. Disabled settings and unsupported gestures keep their previous behavior.
+- Restrict package credentials to Gradle steps, disable persisted checkout credentials and require extension tests before uploading the MPP. Check the bundle name, version and 217-entry catalog before packaging.
+
+The [security review](docs/instaura-security-review.md) lists remaining checks. Build, Android testing and publication are pending. The remote source still serves 1.0.1.
+
 ## [1.0.1-rc.1](https://github.com/PritamLabs/Instaura-Patches/releases/tag/v1.0.1-rc.1) · 26 December 2026
 
 - Added a lavender camera at startup on Android 13 and later. Existing launcher choices remain available and Instagram is still the default.

@@ -2,6 +2,7 @@
 
 **Scroll Less. Live More.**
 
+[![Development](https://img.shields.io/badge/1.0.2-source%20candidate-E5B5FF?labelColor=100D19)](docs/cosmetics-port/V1.0.2.md)
 [![Pre-release](https://img.shields.io/badge/1.0.1-pre--release-E5B5FF?labelColor=100D19)](https://github.com/PritamLabs/Instaura-Patches/releases/tag/v1.0.1-rc.1)
 ![License](https://img.shields.io/badge/license-GPL--3.0-E5B5FF?labelColor=100D19)
 ![Instagram](https://img.shields.io/badge/Instagram-460.0.0.45.74-E5B5FF?labelColor=100D19)
@@ -14,7 +15,11 @@ Our goal is to reduce unnecessary distractions while preserving useful connectio
 
 Join our [official Telegram channel](https://t.me/insta_aura) for Instaura updates and announcements.
 
-## Get Instaura 1.0.1
+## Instaura 1.0.2 · Security & Stability
+
+The [1.0.2 source candidate](docs/cosmetics-port/V1.0.2.md) protects new diagnostic records and cancels covered taps when an enabled like or follow confirmation cannot open. Android build and device checks are pending. The download and Morphe feed below still install 1.0.1.
+
+## Get Instaura 1.0.1 (published pre-release)
 
 **[Download the MPP](https://github.com/PritamLabs/Instaura-Patches/releases/download/v1.0.1-rc.1/Instaura-Patches-V1.0.1.mpp)** · [Release notes](https://github.com/PritamLabs/Instaura-Patches/releases/tag/v1.0.1-rc.1) · [Checksums](https://github.com/PritamLabs/Instaura-Patches/releases/download/v1.0.1-rc.1/Instaura-V1.0.1-SHA256SUMS.txt) · [Changelog](CHANGELOG.md)
 
@@ -64,7 +69,7 @@ The lavender camera appears only at startup. Android 13+ applies the theme after
 
 ## Development status
 
-**Instaura V1.0.1** is a locally compiled development candidate. The bundle and 217 patch declarations passed host checks. Exact APK patching, recording and playback effects, device performance and hardware shader rendering still need testing.
+The published **Instaura V1.0.1** is a locally compiled development candidate. The bundle and 217 patch declarations passed host checks. Exact APK patching, recording and playback effects, device performance and hardware shader rendering still need testing.
 
 When moving from Cosmetics 1.3.0, import manually if Manager considers the new fork version older.
 

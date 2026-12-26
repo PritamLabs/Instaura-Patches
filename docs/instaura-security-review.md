@@ -1,6 +1,6 @@
-# Instaura security review — development candidate
+# Instaura security review — 1.0.2 source candidate
 
-This branch extends the 1.0.1 candidate. The published RC and remote feed still refer to the previous binary. It is not an account enforcement bypass.
+Instaura 1.0.2 builds on 1.0.1. The published RC and remote feed still refer to the previous binary. It is not an account enforcement bypass.
 
 ## Opt-in confirmation behavior
 
