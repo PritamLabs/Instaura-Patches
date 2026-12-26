@@ -20,9 +20,13 @@ Join our [official Telegram channel](https://t.me/insta_aura) for Instaura updat
 
 This is a pre-release. Back up your settings before updating.
 
-1. In Morphe Manager, import the MPP or add the [Instaura source index](https://raw.githubusercontent.com/PritamLabs/Instaura-Patches/main/patches-bundle.json). Use one Instaura source at a time. Deselect HushGram and previous Cosmetics sources.
+**[Add Instaura to Morphe](https://morphe.software/add-source?github=PritamLabs%2FInstaura-Patches&name=Instaura)**
+
+1. In Morphe Manager, open **Sources → + → Remote** and paste `github.com/PritamLabs/Instaura-Patches` if the link above doesn't open the app. The main feed carries this candidate. Leave **Pre-release patches** off. Select only one Instaura source for Instagram and deselect HushGram and earlier Cosmetics sources.
 2. Choose an unmodified [Instagram 460 bundle](https://www.apkmirror.com/apk/instagram/instagram-instagram/instagram-460-0-0-45-74-release/). For ARM64, look for **386614099** and 320–640 dpi. Avoid patching a previously patched APK.
 3. Keep **Instaura settings** and **Instaura launch screen** selected. Patch the app and open it once. Check the next cold launch.
+
+**If the source shows Unnamed or 0 patches**, tap its red warning and replace the URL with the [main feed](https://raw.githubusercontent.com/PritamLabs/Instaura-Patches/refs/heads/main/patches-bundle.json). Tap **Update**. For this build, expect **1.0.1** and **217 patches**. If the download still fails, disable that source and import the downloaded MPP through **Sources → + → Local**. Keep the MPP download link out of the Remote field.
 
 For the code behind this build, download [Instaura-Patches-V1.0.1-source.zip](https://github.com/PritamLabs/Instaura-Patches/releases/download/v1.0.1-rc.1/Instaura-Patches-V1.0.1-source.zip). GitHub generated the automatic tag archives before the source sync. See the [validation report](https://github.com/PritamLabs/Instaura-Patches/releases/download/v1.0.1-rc.1/Instaura-V1.0.1-Validation.md) and [build evidence](https://github.com/PritamLabs/Instaura-Patches/releases/download/v1.0.1-rc.1/Instaura-Patches-V1.0.1-build-evidence.zip) for test coverage.
 
