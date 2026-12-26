@@ -10,6 +10,12 @@ Instaura is an independent, focus-first fork of [HushGram](https://github.com/Sy
 
 Our goal is to reduce unnecessary distractions while preserving useful connections, customization and user choice.
 
+## Cosmetics — a key focus of Instaura
+
+Inspired by InstaEclipse, our planned Cosmetics integration aims to bring richer personalization, voice effects and refined appearance controls to the Morphe patch experience, alongside HushGram's existing features.
+
+**Status:** In development. Integration, settings fixes and device validation are pending. Original Cosmetics authors receive full credit in the [Contributors](#contributors) section.
+
 ## Project identity
 
 | Item | Value |
