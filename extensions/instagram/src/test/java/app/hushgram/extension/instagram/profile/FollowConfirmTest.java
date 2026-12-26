@@ -101,6 +101,26 @@ public class FollowConfirmTest {
         Shadows.shadowOf(Looper.getMainLooper()).idle();
     }
 
+    @Test public void recycledTargetCannotReceiveAnEarlierConfirmation() {
+        Settings.ASK_BEFORE_FOLLOW.save(true);
+        AtomicReference<String> target = new AtomicReference<>("first");
+        assertTrue(FollowConfirm.hold(() -> activity, () -> Status.FOLLOWSTATUSNOTFOLLOWING,
+                target::get, () -> follows++));
+        target.set("second");
+        tap(shown(), AlertDialog.BUTTON_POSITIVE);
+        assertEquals(0, follows);
+    }
+
+    @Test public void rapidConfirmationOnlyFollowsOnce() {
+        Settings.ASK_BEFORE_FOLLOW.save(true);
+        assertTrue(tapFollow(activity, new AtomicReference<>(Status.FOLLOWSTATUSNOTFOLLOWING), "someone"));
+        AlertDialog dialog = shown();
+        dialog.getButton(AlertDialog.BUTTON_POSITIVE).performClick();
+        dialog.getButton(AlertDialog.BUTTON_POSITIVE).performClick();
+        Shadows.shadowOf(Looper.getMainLooper()).idle();
+        assertEquals(1, follows);
+    }
+
     @Test public void offTheFollowGoesThroughUnasked() {
         assertFalse(Settings.ASK_BEFORE_FOLLOW.get());
         assertFalse(tapFollow(activity, new AtomicReference<>(Status.FOLLOWSTATUSNOTFOLLOWING), "someone"));

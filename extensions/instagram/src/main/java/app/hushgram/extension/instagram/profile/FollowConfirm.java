@@ -149,8 +149,9 @@ public final class FollowConfirm {
             if (ConfirmDialog.up(up, context)) return true;
             // A question left on another screen, or one that went with its screen, can't be answered here.
             ConfirmDialog.drop(up);
-            Dialog question = ConfirmDialog.ask(context, question(username.get()), L10n.t("Follow"),
-                    () -> again(status, again), null, FollowConfirm::forget);
+            String target = username.get();
+            Dialog question = ConfirmDialog.ask(context, question(target), L10n.t("Follow"),
+                    () -> again(() -> java.util.Objects.equals(target, username.get()) ? status.get() : null, again), null, FollowConfirm::forget);
             if (question == null) return true;
             open = new WeakReference<>(question);
             HookStatus.counted(FamilyNames.ASK_BEFORE_FOLLOW, ASKED);

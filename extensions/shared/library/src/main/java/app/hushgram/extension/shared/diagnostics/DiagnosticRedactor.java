@@ -278,8 +278,14 @@ public final class DiagnosticRedactor {
     private static final Pattern HEADER_RULE = Pattern.compile(HEADER);
     private static final Pattern BARE_SCHEME_RULE = Pattern.compile(BARE_SCHEME);
     // Drop the entire unquoted payload, including spaces, but keep the next stack frame.
+    private static final Pattern PRIVATE_QUOTE = Pattern.compile(
+            "(?i)" + EDGE + "(" + MESSAGE_FIELDS + "|phone_number|mobile_number|otp|verification_code)"
+                    + SEPARATOR + "([\"'])");
+    private static final Pattern GROUPED_NUMBER = Pattern.compile(
+            "(?i)" + EDGE + "(phone_number|mobile_number|otp|verification_code)" + SEPARATOR
+                    + "(?=[+(0-9])[+()0-9. \\t-]*[0-9)](?![a-z0-9])");
     private static final Pattern MESSAGE_RULE = Pattern.compile(
-            "(?i)" + EDGE + "(" + MESSAGE_FIELDS + ")" + SEPARATOR + "(?:" + QUOTED + "|[^\\r\\n]*)");
+            "(?i)" + EDGE + "(" + MESSAGE_FIELDS + ")" + SEPARATOR + "(?:\\[omitted\\]|" + QUOTED + "|[^\\r\\n]*)");
     private static final Pattern PASSWORD_RULE = Pattern.compile(
             "(?i)" + EDGE + "(" + PASSWORD_NAMES + ")" + SEPARATOR + "(?:" + QUOTED + "|[^\\r\\n]*)");
     private static final Pattern CREDENTIAL_RULE = Pattern.compile("(?i)" + EDGE + "(" + CREDENTIAL_NAMES + ")" + SEPARATOR
@@ -316,8 +322,29 @@ public final class DiagnosticRedactor {
     }
 
     /** Every rule, in order. */
+    // Scan literal quotes once. Line breaks are data inside quoted fields.
+    // An unclosed quote has no trustworthy boundary, so omit its entire tail.
+    private static String hidePrivateQuotes(String text) {
+        Matcher m = PRIVATE_QUOTE.matcher(text);
+        StringBuilder out = null;
+        int from = 0;
+        while (from < text.length() && m.find(from)) {
+            if (out == null) out = new StringBuilder(text.length());
+            out.append(text, from, m.start()).append(m.group(1)).append("=[omitted]");
+            char quote = text.charAt(m.end() - 1);
+            from = m.end();
+            while (from < text.length()) {
+                char ch = text.charAt(from++);
+                if (ch == quote) break;
+                if (ch == '\\' && from < text.length()) from++;
+            }
+        }
+        return out == null ? text : out.append(text, from, text.length()).toString();
+    }
+
     private static String withoutPrivateValues(String text) {
-        String passed = text;
+        String passed = hidePrivateQuotes(text);
+        passed = GROUPED_NUMBER.matcher(passed).replaceAll("$1=[omitted]");
         passed = ISOLATED_NAME_RULE.matcher(passed).replaceAll("[name omitted]");
         passed = HANDLE_RULE.matcher(passed).replaceAll("[handle omitted]");
         passed = URL_RULE.matcher(passed).replaceAll("[url omitted]");

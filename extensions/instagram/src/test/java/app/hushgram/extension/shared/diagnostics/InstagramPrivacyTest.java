@@ -5,6 +5,19 @@ import static org.junit.Assert.assertFalse;
 import org.junit.Test;
 
 public class InstagramPrivacyTest {
+    @Test public void groupedNumbersAndMultilineQuotes() {
+        for (String value : new String[]{"phone_number=+91 1234 567890", "otp=123 456",
+                "mobile_number=(123) 456-7890", "verification_code=12 34"}) {
+            assertEquals(value.split("=")[0] + "=[omitted] status=ok",
+                    DiagnosticRedactor.forStorage(value + " status=ok", 512));
+        }
+        String line = "message_text=\"first\\\" line\nprivate line\" retry=1\n  at Foo.run()";
+        String expected = "message_text=[omitted] retry=1\n  at Foo.run()";
+        assertEquals(expected, DiagnosticRedactor.redact(line));
+        assertEquals(expected, DiagnosticRedactor.redact(expected));
+        assertEquals("dm_body=[omitted]", DiagnosticRedactor.redact("dm_body='first\nprivate"));
+    }
+
     @Test public void incompleteFieldIsNeverRetained() {
         assertEquals("ok\n[cut]", DiagnosticRedactor.forStorage("ok\nsessionid=hidden", 10));
         assertEquals("", DiagnosticRedactor.forStorage(null, 32));
