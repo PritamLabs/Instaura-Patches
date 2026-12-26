@@ -43,7 +43,7 @@ Full credit to InstaEclipse and its [contributors](#contributors).
 
 ## Development status
 
-**Latest development build (maintainer-reported):** `HushGram-Cosmetics-V1.3.0.mpp`. Build contents, compatibility and runtime validation have not yet been independently reviewed. This is not an official Instaura release.
+**Latest development version:** Instaura v1.3.0. Build contents, compatibility and runtime validation are pending independent review. No official release has been published.
 
 - December 26, 2026: fork branding and documentation initialized.
 - The maintainer reports the recommended Instagram ARM64 variant works with the existing Manager setup. This is not validation of a new Instaura build.
