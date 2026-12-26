@@ -153,13 +153,22 @@ public final class LogBufferManager {
             String level,
             String message
     ) {
+        recordEvent(category, source, level, message);
+    }
+
+    /** Return the sanitized body so normal logcat writes can reuse the same pass. */
+    public static String recordEvent(
+            app.hushgram.extension.shared.diagnostics.DiagnosticCategory category,
+            String source, String level, String message
+    ) {
+        String body = DiagnosticRedactor.forStorage(message, 16_000);
         DiagnosticEvent event = new DiagnosticEvent(
                 category,
                 System.currentTimeMillis(),
-                Thread.currentThread().getName(),
-                safe(source),
-                safe(level),
-                safe(message)
+                DiagnosticRedactor.forStorage(Thread.currentThread().getName(), 512),
+                DiagnosticRedactor.forStorage(source, 512),
+                DiagnosticRedactor.forStorage(level, 64),
+                body
         );
         int eventSize = event.format().length();
         synchronized (CLEAR_UNDO_LOCK) {
@@ -168,10 +177,11 @@ public final class LogBufferManager {
 
             while (newSize > BUFFER_MAX_CHARS || logBuffer.size() > BUFFER_MAX_SIZE) {
                 DiagnosticEvent removed = logBuffer.pollFirst();
-                if (removed == null) return;
+                if (removed == null) break;
                 newSize = logBufferCharSize.addAndGet(-removed.format().length());
             }
         }
+        return body;
     }
 
     /**
@@ -782,11 +792,15 @@ public final class LogBufferManager {
     /** Writes while the diagnostic generation lock is already held. */
     private static void persistCrashReportLocked(Context context, String fileName, String report)
             throws Exception {
-        byte[] bytes = safe(report).getBytes(StandardCharsets.UTF_8);
+        String cleaned = DiagnosticRedactor.forStorage(report, CRASH_MAX_BYTES);
+        if (report != null && report.length() > CRASH_MAX_BYTES) {
+            cleaned = cleaned.replaceFirst("(?m)^complete: true$", "complete: false") + CRASH_TRUNCATED_MARKER;
+        }
+        byte[] bytes = cleaned.getBytes(StandardCharsets.UTF_8);
         if (bytes.length > CRASH_MAX_BYTES) {
             // The header's own claim goes with the cut. The marker at the end said the report
             // was cut while its first lines still said it was complete.
-            bytes = safe(report).replaceFirst("(?m)^complete: true$", "complete: false")
+            bytes = cleaned.replaceFirst("(?m)^complete: true$", "complete: false")
                     .getBytes(StandardCharsets.UTF_8);
         }
         int length = Math.min(bytes.length, CRASH_MAX_BYTES);
@@ -980,10 +994,6 @@ public final class LogBufferManager {
             new AtomicFile(new File(context.getFilesDir(), CRASH_FILE)).delete();
             new AtomicFile(new File(context.getFilesDir(), NPTH_CRASH_FILE)).delete();
         }
-    }
-
-    private static String safe(String value) {
-        return value == null ? "" : value;
     }
 
     private static String utcNow() {

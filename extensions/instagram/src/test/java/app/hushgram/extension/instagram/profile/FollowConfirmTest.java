@@ -232,8 +232,8 @@ public class FollowConfirmTest {
         assertNull(ShadowDialog.getLatestDialog());
     }
 
-    /** No name to show asks a plain question; no screen to ask on lets the tap through. */
-    @Test public void noNameAsksPlainlyAndNoScreenLetsItThrough() {
+    /** No name to show asks a plain question; no screen to ask on cancels the tap. */
+    @Test public void noNameAsksPlainlyAndNoScreenCancels() {
         Settings.ASK_BEFORE_FOLLOW.save(true);
         AtomicReference<Object> status = new AtomicReference<>(Status.FOLLOWSTATUSNOTFOLLOWING);
         assertTrue(tapFollow(activity, status, null));
@@ -242,7 +242,10 @@ public class FollowConfirmTest {
         tap(question, AlertDialog.BUTTON_NEGATIVE);
 
         ShadowDialog.reset();
-        assertFalse("no screen", tapFollow(null, status, "someone"));
+        assertTrue("no screen", tapFollow(null, status, "someone"));
+        assertTrue("screen lookup failed", FollowConfirm.hold(
+                () -> { throw new IllegalStateException("missing screen"); },
+                status::get, () -> "someone", () -> follows++));
         assertNull(ShadowDialog.getLatestDialog());
         assertEquals(0, follows);
     }

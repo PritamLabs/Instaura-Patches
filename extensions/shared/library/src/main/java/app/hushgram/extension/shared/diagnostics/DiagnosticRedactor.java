@@ -87,7 +87,8 @@ public final class DiagnosticRedactor {
                     + "|machine[_-]?id|advertiser[_-]?id|advertising[_-]?id"
                     + "|adid)[a-z0-9_-]*"
                     + "|(?!" + ORDINARY_WORDS + "(?![a-z0-9_]|-(?!>)))[a-z0-9_-]*(?:sid|uid|iid|auth)[a-z0-9_-]*"
-                    + "|xs|fr|sb|pwd|mid|rur|shbid|shbts|x-csrf|ig_direct_region_hint|x-ig-set-www-claim"
+                    + "|xs|fr|sb|pwd|mid|rur|shbid|shbts|csrf|lsd|x-fb-lsd|x-csrf|ig_direct_region_hint|x-ig-set-www-claim"
+                    + "|email|email_address|phone_number|mobile_number|verification_code|otp"
                     + "|" + MESSAGE_FIELDS;
     /** Names whose unquoted value can hold spaces and semicolons, so it runs to the end of its line. */
     private static final String PASSWORD_NAMES = "[a-z0-9_-]*(?:password|passwd|passphrase|passcode)[a-z0-9_-]*|pwd";
@@ -173,7 +174,7 @@ public final class DiagnosticRedactor {
     /** Where a credential's or an id's object or list starts: its name, the separator, then { or [. */
     private static final Pattern BLOCK_START = Pattern.compile("(?i)" + EDGE + "(" + CREDENTIAL_NAMES + "|"
             + USER_ID_NAMES + "|" + CONTENT_ID_NAMES + ")" + SEPARATOR + "(?=[\\[{])");
-    /** How far an object or list is followed before it's cut at the end of its first line. */
+    /** How far to follow an object or list before omitting the remaining input. */
     private static final int BLOCK_MAX_CHARS = 8_192;
     /**
      * Ids are printed in comma separated lists, and the value pattern the credential rule uses
@@ -301,6 +302,19 @@ public final class DiagnosticRedactor {
         return plain == once ? once : withoutPrivateValues(plain);
     }
 
+    /** Never retain raw text if a platform regex fails. Discard any partial last line. */
+    public static String forStorage(String text, int limit) {
+        if (text == null || text.isEmpty()) return "";
+        if (limit <= 0) return "[cut]";
+        try {
+            if (text.length() <= limit) return redact(text);
+            int end = Math.max(0, text.lastIndexOf('\n', limit - 1));
+            return redact(text.substring(0, end)) + "\n[cut]";
+        } catch (RuntimeException | StackOverflowError unavailable) {
+            return "[diagnostic omitted]";
+        }
+    }
+
     /** Every rule, in order. */
     private static String withoutPrivateValues(String text) {
         String passed = text;
@@ -384,7 +398,7 @@ public final class DiagnosticRedactor {
     }
 
     /**
-     * Just past the bracket that closes the one at [open], or the end of its line when none does
+     * Just past the bracket that closes the one at [open], or the end of the input when none does
      * within {@link #BLOCK_MAX_CHARS}. A text that ends first, such as a log line cut to a length,
      * ends inside the block, so all of what's left is the block. A quote opens or closes a string
      * when it's escaped the way the object's first quote is, so JSON inside a JSON string is read
@@ -410,9 +424,7 @@ public final class DiagnosticRedactor {
                 }
             }
         }
-        if (limit == text.length() && depth > 0) return limit;
-        int line = open;
-        while (line < text.length() && text.charAt(line) != '\n' && text.charAt(line) != '\r') line++;
-        return line;
+        // No verified closing bracket. A later line can still contain the private payload.
+        return text.length();
     }
 }

@@ -40,8 +40,8 @@ import app.hushgram.extension.shared.diagnostics.HookStatus;
  * asks about itself. The status is read again when Follow is tapped, so an account followed some
  * other way while the question was up isn't unfollowed by the second run.
  *
- * <p>The hook fails open: with the switch off, HushGram paused, the settings not read yet, no
- * screen to ask on or anything thrown, the tap goes through as it always did.
+ * <p>Once a tap requires confirmation, a missing screen or failed dialog cancels it.
+ * Disabled, paused and uninitialized settings retain Instagram's normal behavior.
  */
 public final class FollowConfirm {
     /** The step a failure is reported under. */
@@ -138,10 +138,12 @@ public final class FollowConfirm {
     }
 
     static boolean hold(Supplier<Context> screen, Supplier<Object> status, Supplier<String> username, Runnable again) {
+        boolean needsConfirmation = false;
         try {
             HookStatus.invoked(FamilyNames.ASK_BEFORE_FOLLOW);
             if (replaying || !Utils.settingsReady() || !Settings.ASK_BEFORE_FOLLOW.get()) return false;
             if (!wouldFollow(status.get())) return false;
+            needsConfirmation = true;
             Context context = screen.get();
             Dialog up = open();
             if (ConfirmDialog.up(up, context)) return true;
@@ -149,13 +151,13 @@ public final class FollowConfirm {
             ConfirmDialog.drop(up);
             Dialog question = ConfirmDialog.ask(context, question(username.get()), L10n.t("Follow"),
                     () -> again(status, again), null, FollowConfirm::forget);
-            if (question == null) return false;
+            if (question == null) return true;
             open = new WeakReference<>(question);
             HookStatus.counted(FamilyNames.ASK_BEFORE_FOLLOW, ASKED);
             return true;
         } catch (Throwable failure) {
             HookStatus.threw(FamilyNames.ASK_BEFORE_FOLLOW, ASK, failure);
-            return false;
+            return needsConfirmation;
         }
     }
 

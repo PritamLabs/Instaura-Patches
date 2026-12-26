@@ -39,8 +39,8 @@ import app.hushgram.extension.shared.diagnostics.HookStatus;
  * <p>The question shows over the screen the handler belongs to, found through {@link #contextOf},
  * which the patch fills with its fragment's context.
  *
- * <p>The hook fails open: with the switch off, HushGram paused, the settings not read yet, no
- * screen to ask on or anything thrown, the tap goes through as it always did.
+ * <p>Once a tap requires confirmation, a missing screen or failed dialog cancels it.
+ * Disabled, paused and uninitialized settings retain Instagram's normal behavior.
  */
 public final class LikeConfirm {
     /** The step a failure is reported under. */
@@ -124,9 +124,11 @@ public final class LikeConfirm {
     }
 
     private static boolean hold(Supplier<Context> screen, Runnable again, Supplier<String> ask) {
+        boolean needsConfirmation = false;
         try {
             HookStatus.invoked(FamilyNames.ASK_BEFORE_LIKE);
             if (replaying || !Utils.settingsReady() || !Settings.ASK_BEFORE_LIKE.get()) return false;
+            needsConfirmation = true;
             Context context = screen.get();
             Dialog up = open();
             if (ConfirmDialog.up(up, context)) return true;
@@ -134,13 +136,13 @@ public final class LikeConfirm {
             ConfirmDialog.drop(up);
             Dialog question = ConfirmDialog.ask(context, ask.get(), L10n.t("Continue"),
                     () -> again(again), null, LikeConfirm::forget);
-            if (question == null) return false;
+            if (question == null) return true;
             open = new WeakReference<>(question);
             HookStatus.counted(FamilyNames.ASK_BEFORE_LIKE, ASKED);
             return true;
         } catch (Throwable failure) {
             HookStatus.threw(FamilyNames.ASK_BEFORE_LIKE, ASK, failure);
-            return false;
+            return needsConfirmation;
         }
     }
 

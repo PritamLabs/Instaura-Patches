@@ -55,7 +55,7 @@ final class SolidGpu {
     static synchronized void failed(boolean bar, Throwable t) {
         if (bar) tubeFailed = true;
         else dotsFailed = true;
-        android.util.Log.w("HushGram Cosmetics", TAG + "⚠️ " + (bar ? "story bar" : "typing dots") + " draw failed, using the Canvas look: " + t);
+        android.util.Log.w("HushGram Cosmetics", TAG + "⚠️ " + (bar ? "story bar" : "typing dots") + " draw failed, using the Canvas look: " + t.getClass().getSimpleName());
     }
 
     @Nullable
@@ -64,7 +64,7 @@ final class SolidGpu {
         try {
             return new RuntimeShader(src);
         } catch (Throwable t) {
-            android.util.Log.w("HushGram Cosmetics", TAG + "⚠️ " + name + " did not compile, using the Canvas look: " + t.getMessage());
+            android.util.Log.w("HushGram Cosmetics", TAG + "⚠️ " + name + " did not compile, using the Canvas look: " + t.getClass().getSimpleName());
             return null;
         }
     }

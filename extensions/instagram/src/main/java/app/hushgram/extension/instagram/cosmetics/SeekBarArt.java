@@ -133,7 +133,7 @@ public final class SeekBarArt {
             } catch (Throwable e) { // a driver that rejects the shader still gets the drawn version
                 gpuFailed = true;
                 gpu = null;
-                android.util.Log.w("InstaEclipse", "seek bar shader " + style + " failed: " + e);
+                android.util.Log.w("InstaEclipse", "seek bar shader " + style + " failed: " + e.getClass().getSimpleName());
             }
         }
         if (style >= GPU_ONLY) return false;

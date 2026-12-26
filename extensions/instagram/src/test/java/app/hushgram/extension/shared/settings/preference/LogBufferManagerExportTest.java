@@ -242,6 +242,25 @@ public class LogBufferManagerExportTest {
         assertEquals("Full report saved to " + app.hushgram.extension.shared.L10n.isolate(saved), toast);
     }
 
+    @Test public void storageIsRedactedBeforeExport() throws Exception {
+        Context context = RuntimeEnvironment.getApplication();
+        LogBufferManager.clearLogBuffer();
+        try {
+            String probe = "mid=probe123\nmessage_text=private words\n  at Foo.run(Foo.java:4)";
+            LogBufferManager.appendToLogBuffer(probe);
+            LogBufferManager.persistCrashReport(context, probe);
+            LogBufferManager.persistNpthCrashReport(context, probe);
+            for (String text : new String[]{LogBufferManager.snapshotForCrash(4096),
+                    LogBufferManager.readCrashReport(context), LogBufferManager.readNpthCrashReport(context)}) {
+                assertFalse(text.contains("probe123"));
+                assertFalse(text.contains("private words"));
+                assertTrue(text.contains("Foo.run"));
+            }
+        } finally {
+            LogBufferManager.clearLogBuffer();
+        }
+    }
+
     /**
      * Both exports end to end, with the redactor's credential corpus in every place a report takes
      * text from: buffered events, the saved crash and a section the bundle registers. No synthetic

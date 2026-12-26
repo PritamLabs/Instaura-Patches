@@ -5,8 +5,21 @@ import static org.junit.Assert.assertFalse;
 import org.junit.Test;
 
 public class InstagramPrivacyTest {
+    @Test public void incompleteFieldIsNeverRetained() {
+        assertEquals("ok\n[cut]", DiagnosticRedactor.forStorage("ok\nsessionid=hidden", 10));
+        assertEquals("", DiagnosticRedactor.forStorage(null, 32));
+        assertEquals("mid=[omitted]", DiagnosticRedactor.forStorage("mid=sample123", 32));
+    }
+
+    @Test public void oversizedUnclosedBlockCannotExposeLaterLines() {
+        String input = "message_body={\n\"text\":\"" + new String(new char[8500]).replace('\0', 'x')
+                + "\",\n\"more\":\"private words\"}";
+        assertFalse(DiagnosticRedactor.forStorage(input, 16000).contains("private words"));
+    }
+
     @Test public void standaloneSessionFieldsAreHidden() {
         for (String key : new String[]{"mid", "RUR", "shbid", "shbts", "X-CSRF",
+                "lsd", "X-FB-LSD", "csrf", "email", "phone_number", "otp", "verification_code",
                 "ig_direct_region_hint", "X-IG-Set-WWW-Claim"}) {
             assertEquals(key + "=[omitted] status=ok",
                     DiagnosticRedactor.redact(key + "=sample123 status=ok"));
