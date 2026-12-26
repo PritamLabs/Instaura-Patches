@@ -8,11 +8,10 @@ jobs:
   build:
     runs-on: ubuntu-latest
     timeout-minutes: 90
-    env:
-      GITHUB_ACTOR: ${{ github.actor }}
-      GITHUB_TOKEN: ${{ secrets.MORPHE_PACKAGES_TOKEN || github.token }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
       - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4
         with:
           distribution: temurin
@@ -25,13 +24,24 @@ jobs:
           sdkmanager "platform-tools" "platforms;android-35" "platforms;android-37" "build-tools;35.0.0"
       - name: Verify embedded source assets and hook declarations
         run: python3 scripts/verify-cosmetics.py
+      - name: Check wrapper integrity configuration
+        run: |
+          set -eu
+          grep -Eq '^distributionSha256Sum=[0-9a-f]{64}$' gradle/wrapper/gradle-wrapper.properties
+          test -s gradle/verification-metadata.xml
       - name: Check build tools
         run: |
           chmod +x gradlew
           ./gradlew --version
       - name: Generate patch list, compile and verify bundle
+        env:
+          GITHUB_TOKEN: ${{ secrets.MORPHE_PACKAGES_TOKEN || github.token }}
         run: |
-          ./gradlew :patches:generatePatchesList :patches:buildAndroid :patches:releaseSbom --no-daemon --stacktrace
+          ./gradlew --dependency-verification strict :patches:generatePatchesList :patches:buildAndroid :patches:releaseSbom --no-daemon --stacktrace
+      - name: Run extension unit tests (no APK fixtures)
+        env:
+          GITHUB_TOKEN: ${{ secrets.MORPHE_PACKAGES_TOKEN || github.token }}
+        run: ./gradlew --dependency-verification strict :extensions:instagram:testDebugUnitTest --no-daemon --stacktrace
       - name: Validate new MPP and collect outputs
         shell: bash
         run: |
@@ -41,12 +51,13 @@ jobs:
           test -s "$bundle"
           original_sha='d34fba058dc200eb5cee07bf5e20acefa46864867e57947db66fc2579cdb7d98'
           test "$(sha256sum "$bundle" | cut -d' ' -f1)" != "$original_sha"
-          python3 - "$bundle" <<'PY'
+          python3 -I - "$bundle" <<'PY'
           import sys, zipfile
           with zipfile.ZipFile(sys.argv[1]) as z:
               assert z.testzip() is None, "archive CRC failed"
               for n in ("classes.dex","extensions/instagram.mpe","extensions/shared.mpe"):
                   assert z.read(n).startswith(b"dex\n"), f"Missing DEX magic: {n}"
+              assert len(z.namelist()) == len(set(z.namelist())), "Duplicate ZIP entries"
               dex=z.read("extensions/instagram.mpe")
               for cls in ("SeekBarArt","CharacterStyle","StoryCharacters","CharacterLikes","EmbeddedPackShaders","CharacterSceneGpu","RingCharacters","CharacterChatBackground","RefreshCharacters","VoiceCharacters","TypingCharacters"):
                   descriptor=("Lapp/hushgram/extension/instagram/cosmetics/"+cls+";").encode()
@@ -64,8 +75,6 @@ jobs:
           name: Instaura-Patches-V1.0.1
           path: cosmetics-dist/
           if-no-files-found: error
-      - name: Run extension unit tests (no APK fixtures)
-        run: ./gradlew :extensions:instagram:testDebugUnitTest --no-daemon --stacktrace
       - name: Upload test results
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
