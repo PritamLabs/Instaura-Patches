@@ -30,7 +30,9 @@ public final class VoiceCharacters {
     private static int bars,opacity,signature;
     private static final java.util.WeakHashMap<android.view.View,Motion> STATES=new java.util.WeakHashMap<>();
     private static Motion active;
-    private static float played, phaseHead;
+    private static float played, phaseHead, boundary, priorX;
+    private static int firstColor, secondColor;
+    private static boolean ordered;
     private static final class Motion extends java.lang.ref.WeakReference<android.view.View> {
         int signature;
         long until;
@@ -76,6 +78,36 @@ public final class VoiceCharacters {
         } catch(RuntimeException|LinkageError ignored) { frame=null; report(ignored); }
     }
 
+    // Only treat narrow filled bars in the current waveform draw as samples.
+    // Keep backgrounds, outlines, gradients and other canvases on the native path.
+    private static boolean bar(Canvas c,float l,float top,float r,float bottom,Paint p) {
+        if(android.os.Looper.myLooper()!=android.os.Looper.getMainLooper() || frame==null || frame.get()!=c) return false;
+        float w=r-l, h=bottom-top;
+        if(!(w>=.5f*dp && w<=5*dp && h>=w && h<=64*dp) ||
+                p.getStyle()!=Paint.Style.FILL || p.getShader()!=null || p.getMaskFilter()!=null ||
+                p.getColorFilter()!=null || p.getXfermode()!=null || p.getAlpha()==0) return false;
+        float x=l+w*.5f;
+        BAR.reset();
+        BAR.setColor(p.getColor());
+        BAR.setAlpha(p.getAlpha());
+        BAR.setStrokeWidth(w);
+        line(c,x,top+w*.5f,x,bottom-w*.5f,BAR);
+        return true;
+    }
+    private static final Paint BAR=new Paint(Paint.ANTI_ALIAS_FLAG);
+    public static void rect(Canvas c,float l,float t,float r,float b,Paint p) {
+        if(!bar(c,l,t,r,b,p)) c.drawRect(l,t,r,b,p);
+    }
+    public static void rect(Canvas c,android.graphics.RectF a,Paint p) {
+        rect(c,a.left,a.top,a.right,a.bottom,p);
+    }
+    public static void rounded(Canvas c,float l,float t,float r,float b,float rx,float ry,Paint p) {
+        if(!bar(c,l,t,r,b,p)) c.drawRoundRect(l,t,r,b,rx,ry,p);
+    }
+    public static void rounded(Canvas c,android.graphics.RectF a,float rx,float ry,Paint p) {
+        rounded(c,a.left,a.top,a.right,a.bottom,rx,ry,p);
+    }
+
     public static void line(Canvas c,float x0,float y0,float x1,float y1,Paint original){
         try{
             if(android.os.Looper.myLooper()==android.os.Looper.getMainLooper() && frame!=null && frame.get()==c){
@@ -89,6 +121,18 @@ public final class VoiceCharacters {
                         bars++;
                         signature=31*signature+Math.round((y1-y0)*4f);
                         signature=31*signature+Math.round(x0*4f);
+                        // Some playback views advance by changing bar tint instead of clipping.
+                        int color=original.getColor();
+                        signature=31*signature+color;
+                        if (bars==1) { firstColor=color; boundary=Float.NaN; ordered=true; }
+                        else if (x0<=priorX) ordered=false;
+                        else if (Float.isFinite(boundary)) {
+                            if (color!=secondColor) ordered=false;
+                        } else if (color!=firstColor) {
+                            secondColor=color;
+                            boundary=(priorX+x0)*.5f;
+                        }
+                        priorX=x0;
                         android.view.View host=active.get();
                         if(host!=null && clip.left<=1 && clip.right>0 && clip.right<host.getWidth()-1)
                             played=clip.right;
@@ -160,6 +204,7 @@ public final class VoiceCharacters {
                 if(!v.getClass().getName().equals("com.facebook.xapp.messaging.feature.audiomessage.waveforms.VoiceVisualizer"))return;
                 head=v.getWidth()-7*dp;mid=v.getHeight()/2f;width=2*dp;
             }else if(Float.isFinite(played))head=played;
+            else if(ordered && Float.isFinite(boundary))head=boundary;
             head=Math.max(6*dp,Math.min(head,v.getWidth()-6*dp));
             signature=31*signature+Math.round(head*4);
             if(!Float.isFinite(state.lastHead) || state.signature!=signature)state.until=now+450;
@@ -178,18 +223,20 @@ public final class VoiceCharacters {
     }
 
     // Independent preview. Never set the active recording frame, status or selection.
-    static void sample(Canvas c, Paint p, int[] colors, float x, float step, float y, float[] wave, float density, float time) {
+    static void sample(Canvas c, Paint p, int[] colors, float x, float step, float y, float[] wave, int count, float cursor, float density, float time) {
         float w=2.6f*density;
         p.setStyle(Paint.Style.STROKE); p.setStrokeCap(Paint.Cap.ROUND); p.setStrokeWidth(w);
-        for(int i=0;i<wave.length;i++){
+        for(int i=0;i<count;i++){
             float cx=x+i*step;
             p.setColor(blend(colors[0],colors[1],.5f+.5f*(float)Math.sin(cx/(16*density)-time*4)));
+            if(i>cursor)p.setAlpha(100);
             c.drawLine(cx,y-wave[i],cx,y+wave[i],p);
             MATRIX.setScale(w,1); MATRIX.postTranslate(cx-w/2,0); SHADE.setLocalMatrix(MATRIX);
             p.setShader(SHADE); c.drawLine(cx,y-wave[i],cx,y+wave[i],p); p.setShader(null);
         }
         p.setStyle(Paint.Style.FILL);
-        drawPearl(c,x+(wave.length-1)*step,y,w,density,colors,1,time);
+        p.setAlpha(255);
+        drawPearl(c,x+cursor*step,y,w,density,colors,1,time);
     }
 
     private static int blend(int a,int b,float f){

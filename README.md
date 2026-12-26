@@ -2,8 +2,8 @@
 
 **Scroll Less. Live More.**
 
-[![Development](https://img.shields.io/badge/1.0.2-source%20candidate-E5B5FF?labelColor=100D19)](docs/cosmetics-port/V1.0.2.md)
-[![Pre-release](https://img.shields.io/badge/1.0.1-pre--release-E5B5FF?labelColor=100D19)](https://github.com/PritamLabs/Instaura-Patches/releases/tag/v1.0.1-rc.1)
+[![Development](https://img.shields.io/badge/1.0.3-source%20candidate-E5B5FF?labelColor=100D19)](docs/cosmetics-port/V1.0.3.md)
+[![Pre-release](https://img.shields.io/badge/1.0.2-pre--release-E5B5FF?labelColor=100D19)](https://github.com/PritamLabs/Instaura-Patches/releases/tag/v1.0.2-rc.1)
 ![License](https://img.shields.io/badge/license-GPL--3.0-E5B5FF?labelColor=100D19)
 ![Instagram](https://img.shields.io/badge/Instagram-460.0.0.45.74-E5B5FF?labelColor=100D19)
 
@@ -15,25 +15,19 @@ Our goal is to reduce unnecessary distractions while preserving useful connectio
 
 Join our [official Telegram channel](https://t.me/insta_aura) for Instaura updates and announcements.
 
-## Instaura 1.0.2 · Security & Stability
+## Instaura 1.0.3 · Performance candidate
 
-The [1.0.2 source candidate](docs/cosmetics-port/V1.0.2.md) protects new diagnostic records and cancels covered taps when an enabled like or follow confirmation cannot open. Android build and device checks are pending. The download and Morphe feed below still install 1.0.1.
+[Development notes](docs/cosmetics-port/V1.0.3.md) cover the voice rendering changes, recording and playback preview, and shader reuse. Device validation is pending.
 
-## Get Instaura 1.0.1 (published pre-release)
+## Get Instaura 1.0.2 (published pre-release)
 
-**[Download the MPP](https://github.com/PritamLabs/Instaura-Patches/releases/download/v1.0.1-rc.1/Instaura-Patches-V1.0.1.mpp)** · [Release notes](https://github.com/PritamLabs/Instaura-Patches/releases/tag/v1.0.1-rc.1) · [Checksums](https://github.com/PritamLabs/Instaura-Patches/releases/download/v1.0.1-rc.1/Instaura-V1.0.1-SHA256SUMS.txt) · [Changelog](CHANGELOG.md)
+[Release notes and files](https://github.com/PritamLabs/Instaura-Patches/releases/tag/v1.0.2-rc.1)
 
-This is a pre-release. Back up your settings before updating.
-
-**[Add Instaura to Morphe](https://morphe.software/add-source?github=PritamLabs%2FInstaura-Patches&name=Instaura)**
-
-1. In Morphe Manager, open **Sources → + → Remote** and paste `github.com/PritamLabs/Instaura-Patches` if the link above doesn't open the app. The main feed carries this candidate. Leave **Pre-release patches** off. Select only one Instaura source for Instagram and deselect HushGram and earlier Cosmetics sources.
+1. In Morphe Manager, open **Sources → + → Remote** and paste `https://raw.githubusercontent.com/PritamLabs/Instaura-Patches/morphe-feed/patches-bundle.json`. Use only one Instaura source for Instagram. Deselect HushGram and other Cosmetics sources.
 2. Choose an unmodified [Instagram 460 bundle](https://www.apkmirror.com/apk/instagram/instagram-instagram/instagram-460-0-0-45-74-release/). For ARM64, look for **386614099** and 320–640 dpi. Avoid patching a previously patched APK.
 3. Keep **Instaura settings** and **Instaura launch screen** selected. Patch the app and open it once. Check the next cold launch.
 
-**If the source shows Unnamed or 0 patches**, tap its red warning and replace the URL with the [main feed](https://raw.githubusercontent.com/PritamLabs/Instaura-Patches/refs/heads/main/patches-bundle.json). Tap **Update**. For this build, expect **1.0.1** and **217 patches**. If the download still fails, disable that source and import the downloaded MPP through **Sources → + → Local**. Keep the MPP download link out of the Remote field.
-
-For the code behind this build, download [Instaura-Patches-V1.0.1-source.zip](https://github.com/PritamLabs/Instaura-Patches/releases/download/v1.0.1-rc.1/Instaura-Patches-V1.0.1-source.zip). GitHub generated the automatic tag archives before the source sync. See the [validation report](https://github.com/PritamLabs/Instaura-Patches/releases/download/v1.0.1-rc.1/Instaura-V1.0.1-Validation.md) and [build evidence](https://github.com/PritamLabs/Instaura-Patches/releases/download/v1.0.1-rc.1/Instaura-Patches-V1.0.1-build-evidence.zip) for test coverage.
+If the download fails, disable the remote source and import the release MPP through **Sources → + → Local**. Keep the MPP download link out of the Remote field.
 
 ## Cosmetics
 
@@ -49,7 +43,7 @@ Inspired by InstaEclipse, Cosmetics is a key focus of Instaura's development.
 | Interactions | Pull-to-refresh animation, double-tap like effects, use Reels character for likes, likes follow character selection |
 | Personalization | Sync characters across supported surfaces |
 
-The V1 source contains 98 embedded shader programs. Effects depend on Android hardware and available hooks. See [validation notes](docs/cosmetics-port/V1.0.1.md) for limits and remaining tests.
+The V1 source contains 98 embedded shader programs. Effects depend on Android hardware and available hooks. See [validation notes](docs/cosmetics-port/V1.0.3.md) for limits and remaining tests.
 
 Full credit to InstaEclipse and its [contributors](#contributors).
 
@@ -69,7 +63,7 @@ The lavender camera appears only at startup. Android 13+ applies the theme after
 
 ## Development status
 
-The published **Instaura V1.0.1** is a locally compiled development candidate. The bundle and 217 patch declarations passed host checks. Exact APK patching, recording and playback effects, device performance and hardware shader rendering still need testing.
+The published **Instaura V1.0.2** is a pre-release. Keep it available for rollback when testing a local build.
 
 When moving from Cosmetics 1.3.0, import manually if Manager considers the new fork version older.
 

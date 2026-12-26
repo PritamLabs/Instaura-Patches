@@ -22,7 +22,7 @@ When the behavior is unclear, compare the original Meta-signed Instagram build w
 
 ## Building and checking
 
-See [the upstream build guide](UPSTREAM.md#building-from-source) and [the 1.0.2 build checklist](docs/cosmetics-port/V1.0.2.md). For 1.0.1 see [the hotfix build record](docs/cosmetics-port/V1.0.1.md). Run `python3 scripts/verify-cosmetics.py` before compilation. Gradle needs `GITHUB_ACTOR` and `GITHUB_TOKEN` (a token with `read:packages`) to fetch the Morphe patcher. Run `:patches:generatePatchesList` before `:patches:buildAndroid`.
+See [the upstream build guide](UPSTREAM.md#building-from-source) and [the 1.0.3 build checklist](docs/cosmetics-port/V1.0.3.md). For 1.0.1 see [the hotfix build record](docs/cosmetics-port/V1.0.1.md). Run `python3 scripts/verify-cosmetics.py` before compilation. Gradle needs `GITHUB_ACTOR` and `GITHUB_TOKEN` (a token with `read:packages`) to fetch the Morphe patcher. Run `:patches:generatePatchesList` before `:patches:buildAndroid`.
 
 Before a change goes in:
 

@@ -1,12 +1,18 @@
 # Instaura changelog
 
-## 1.0.2 · Security & Stability (unreleased)
+## 1.0.3 · Performance (development)
+
+- Recognize narrow filled rectangles and rounded bars in supported voice views. Track a two-colour playback boundary when no clipped progress is available.
+- Show recording and playback phases in the voice preview. Reuse the sample buffer across frames.
+- Share compatible seek-bar programs with like effects. Keep scene programs separate.
+
+## 1.0.2 · Security & Stability (pre-release)
 
 - Redact recognized session, contact and message fields before storing new diagnostic events and crash reports. Limit shader error details and keep sanitized error toast keys.
 - Cancel covered like and follow taps when an enabled confirmation dialog cannot be shown. Disabled settings and unsupported gestures keep their previous behavior.
 - Restrict package credentials to Gradle steps, disable persisted checkout credentials and require extension tests before uploading the MPP. Check the bundle name, version and 217-entry catalog before packaging.
 
-The [security review](docs/instaura-security-review.md) lists remaining checks. Build, Android testing and publication are pending. The remote source still serves 1.0.1.
+The [security review](docs/instaura-security-review.md) lists remaining checks. The remote source serves 1.0.2. Device validation is still pending.
 
 ## [1.0.1-rc.1](https://github.com/PritamLabs/Instaura-Patches/releases/tag/v1.0.1-rc.1) · 26 December 2026
 
