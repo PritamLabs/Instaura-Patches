@@ -34,39 +34,23 @@ Instaura is derived from HushGram by SysAdminDoc and its contributors. Original 
 
 ---
 
-## Credits to InstaEclipse
+## Contributors
 
-A big thank you to the [InstaEclipse](https://github.com/Ndrag3476/InstaEclipse) developers and everyone who has contributed to the project. Their work on Cosmetics and customization is a major inspiration for Instaura, and we hope to bring parts of that experience, including voice effects, to our fork.
-
-Special thanks to [ReSo7200](https://git.eclipsemods.com/ReSo7200), the creator and owner of InstaEclipse, and to everyone credited in its upstream README:
-
-@somilkhan, @SysAdminDoc, @swakwork, @isma3iloiso, @Placeholder6, @frknkrc44, @brianml31 (BrianML), @silvzr, @oct888 (oct), @halfmanbear, @ar5to, particle-box, [rsr](https://t.me/rsr1337), @akifakif32, @HackZy01, @Xiddoc, @GlitchDaBest, @NicKz101, @HcNguyen111, @Lxchoooo, @EscapeA, @Figim, @oka1da, uurcan7, @zarzet, @xxOrdulu52xx, @dpwbusr, @d9k6s, @izadiegizabal, b4lol, @DaUnknow1 and Luka Gejak.
-
-Thanks also to every translator, tester and community member who helped make InstaEclipse what it is. You can find the original acknowledgments [here](https://github.com/Ndrag3476/InstaEclipse/blob/b1fcafa677c0a873208adc52b00eb062e95da410/README.md#contributors).
-
-All credit for the original features and code belongs to their respective authors. We will retain their copyright notices and [GPL-3.0 license](https://github.com/Ndrag3476/InstaEclipse/blob/b1fcafa677c0a873208adc52b00eb062e95da410/LICENSE), and document the source revisions and changes when the integration is ready. The linked repository is a mirror recorded in our [source ledger](sources/instagram-sources.json).
-
-The Cosmetics integration is still in development. The exact source revision and code-level attribution for the planned port are pending verification.
-
-## Contributors & acknowledgments
-
-Instaura builds on the work of a wider open-source community. Thank you to everyone who made that possible.
-
-| Contributor | Contribution |
+| Contributor | Role |
 | --- | --- |
-| @PritamLabs (Pritam Shil) | Instaura maintainer; project direction, focus-first concept, branding and target-device compatibility feedback. |
-| @SysAdminDoc and HushGram contributors | Original Morphe patch foundation and inherited Instagram features. |
-| [ReSo7200](https://git.eclipsemods.com/ReSo7200) | Creator and owner of InstaEclipse. |
-| b4lol | Extras, security and performance work, as credited by InstaEclipse. |
-| @izadiegizabal | Own-story downloads, as credited by InstaEclipse. |
-| @somilkhan, @swakwork, @isma3iloiso, @Placeholder6, @frknkrc44, @brianml31, @silvzr, @oct888, @halfmanbear, @ar5to, particle-box, [rsr](https://t.me/rsr1337), @akifakif32, @HackZy01, @Xiddoc, @GlitchDaBest, @NicKz101, @HcNguyen111, @Lxchoooo, @EscapeA, @Figim, @oka1da, uurcan7, @zarzet, @xxOrdulu52xx, @dpwbusr, @d9k6s, @DaUnknow1 and Luka Gejak | Contributors acknowledged by InstaEclipse; individual feature ownership is not specified in its README. |
-| @JhouHank | HushGram Traditional Chinese translation. |
-| @MangaThatsFine | HushGram Thai translation. |
-| @hamedhani1998 | HushGram Arabic translation. |
-| @MANCrimSon | HushGram Russian and Ukrainian translations. |
-| [Morphe](https://github.com/MorpheApp) and [ReVanced](https://gitlab.com/ReVanced/revanced-patches) contributors | Patching ecosystem and inherited tooling foundations. |
+| @PritamLabs | Instaura maintainer, project direction and branding |
+| @SysAdminDoc | HushGram foundation |
+| [ReSo7200](https://git.eclipsemods.com/ReSo7200) | InstaEclipse creator |
+| b4lol | InstaEclipse extras, security and performance |
+| @izadiegizabal | InstaEclipse own-story downloads |
 
-See the [HushGram contributors](https://github.com/SysAdminDoc/HushGram/graphs/contributors) and [InstaEclipse acknowledgments](https://github.com/Ndrag3476/InstaEclipse/blob/b1fcafa677c0a873208adc52b00eb062e95da410/README.md#contributors) for upstream recognition. These credits distinguish upstream work from direct Instaura contributions; they do not imply that upstream developers maintain or endorse this fork.
+Special thanks to the InstaEclipse contributors: @somilkhan, @swakwork, @isma3iloiso, @Placeholder6, @frknkrc44, @brianml31, @silvzr, @oct888, @halfmanbear, @ar5to, particle-box, [rsr](https://t.me/rsr1337), @akifakif32, @HackZy01, @Xiddoc, @GlitchDaBest, @NicKz101, @HcNguyen111, @Lxchoooo, @EscapeA, @Figim, @oka1da, uurcan7, @zarzet, @xxOrdulu52xx, @dpwbusr, @d9k6s, @DaUnknow1 and Luka Gejak.
+
+Thanks to @JhouHank, @MangaThatsFine, @hamedhani1998 and @MANCrimSon for HushGram translations, and to the Morphe and ReVanced communities for their tooling.
+
+InstaEclipse inspires our planned Cosmetics integration. Original authorship, copyright and GPL-3.0 notices will be retained; exact port revisions remain to be verified. Individual roles not documented upstream are not assigned here.
+
+[HushGram contributors](https://github.com/SysAdminDoc/HushGram/graphs/contributors) · [InstaEclipse credits](https://github.com/Ndrag3476/InstaEclipse/blob/b1fcafa677c0a873208adc52b00eb062e95da410/README.md#contributors) · [InstaEclipse license](https://github.com/Ndrag3476/InstaEclipse/blob/b1fcafa677c0a873208adc52b00eb062e95da410/LICENSE)
 
 ## Upstream HushGram reference documentation
 
