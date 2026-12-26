@@ -28,7 +28,7 @@ Inspired by InstaEclipse, Cosmetics is a key focus of Instaura's development.
 | Interactions | Pull-to-refresh animation, double-tap like effects, use Reels character for likes, likes follow character selection |
 | Personalization | Sync characters across supported surfaces |
 
-The V1.1.9 development candidate records all 17 settings and 98 embedded shader strings. Its original target was Instagram 458.0.0.58.163; porting to 460, compilation, settings fixes and device validation remain pending. These are development highlights, not released Instaura features. Shader effects require compatible Android 13+ hardware; asset redistribution rights must be reviewed before release.
+The earlier V1.1.9 development candidate records all 17 settings and 98 embedded shader strings. Its original target was Instagram 458.0.0.58.163; porting to 460, compilation, settings fixes and device validation remain pending. These are development highlights, not released Instaura features. Shader effects require compatible Android 13+ hardware; asset redistribution rights must be reviewed before release.
 
 Full credit to InstaEclipse and its [contributors](#contributors).
 
@@ -42,6 +42,8 @@ Full credit to InstaEclipse and its [contributors](#contributors).
 | Distribution goal | Morphe patch bundles and corresponding source |
 
 ## Development status
+
+**Latest development build (maintainer-reported):** `HushGram-Cosmetics-V1.3.0.mpp`. Build contents, compatibility and runtime validation have not yet been independently reviewed. This is not an official Instaura release.
 
 - December 26, 2026: fork branding and documentation initialized.
 - The maintainer reports the recommended Instagram ARM64 variant works with the existing Manager setup. This is not validation of a new Instaura build.
