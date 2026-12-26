@@ -1,5 +1,13 @@
 # Instaura changelog
 
+## 1.0.5 · Native Performance & Universal Optimization (development)
+
+- Reuse unchanged scene shader inputs and schedule decorative redraws through Android's animation phase.
+- Stop redundant preview redraws and avoid repeated ring class resolution and typing settings reads.
+- Read waveform clip bounds once per supported batch.
+- Defer diagnostic line formatting until needed and retain exact buffer limits.
+- See [host measurements and rollback](docs/cosmetics-port/V1.0.5.md). Device validation is pending.
+
 ## 1.0.4 · Startup stability (development)
 
 - Skip extension setup in isolated, browser sandbox and zygote warmer processes. Keep regular secondary processes supported.

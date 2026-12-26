@@ -170,7 +170,7 @@ public final class LogBufferManager {
                 DiagnosticRedactor.forStorage(level, 64),
                 body
         );
-        int eventSize = event.format().length();
+        int eventSize = event.formattedLength();
         synchronized (CLEAR_UNDO_LOCK) {
             logBuffer.addLast(event);
             int newSize = logBufferCharSize.addAndGet(eventSize);
@@ -178,7 +178,7 @@ public final class LogBufferManager {
             while (newSize > BUFFER_MAX_CHARS || logBuffer.size() > BUFFER_MAX_SIZE) {
                 DiagnosticEvent removed = logBuffer.pollFirst();
                 if (removed == null) break;
-                newSize = logBufferCharSize.addAndGet(-removed.format().length());
+                newSize = logBufferCharSize.addAndGet(-removed.formattedLength());
             }
         }
         return body;
@@ -954,7 +954,7 @@ public final class LogBufferManager {
     private static void clearLogBufferData() {
         while (!logBuffer.isEmpty()) {
             DiagnosticEvent removed = logBuffer.pollFirst();
-            if (removed != null) logBufferCharSize.addAndGet(-removed.format().length());
+            if (removed != null) logBufferCharSize.addAndGet(-removed.formattedLength());
         }
     }
 
@@ -964,12 +964,12 @@ public final class LogBufferManager {
         for (int index = saved.size() - 1; index >= 0; index--) {
             DiagnosticEvent event = saved.get(index);
             logBuffer.addFirst(event);
-            logBufferCharSize.addAndGet(event.format().length());
+            logBufferCharSize.addAndGet(event.formattedLength());
         }
         while (logBufferCharSize.get() > BUFFER_MAX_CHARS || logBuffer.size() > BUFFER_MAX_SIZE) {
             DiagnosticEvent removed = logBuffer.pollFirst();
             if (removed == null) break;
-            logBufferCharSize.addAndGet(-removed.format().length());
+            logBufferCharSize.addAndGet(-removed.formattedLength());
         }
     }
 

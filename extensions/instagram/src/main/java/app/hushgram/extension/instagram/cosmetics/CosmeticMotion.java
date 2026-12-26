@@ -46,7 +46,15 @@ public final class CosmeticMotion {
             v.removeCallbacks(f);
         }
         f.due=due;
-        if(!v.postDelayed(f,delay))f.due=0;
+        // Queue at the animation phase, leaving the actual refresh rate to the display.
+        v.postOnAnimationDelayed(f,delay);
+    }
+    static void cancel(View v) {
+        Frame f=frames.get(v);
+        if(f!=null && f.due!=0){
+            v.removeCallbacks(f);
+            f.due=0;
+        }
     }
     private static long powerUntil;
     private static boolean lowPower;

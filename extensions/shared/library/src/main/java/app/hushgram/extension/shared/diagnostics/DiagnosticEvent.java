@@ -30,19 +30,9 @@ public final class DiagnosticEvent {
     public final String level;
     public final String message;
 
-    /**
-     * The line this event reads as, built once.
-     *
-     * <p>It was built on demand, and every build was a fresh {@link SimpleDateFormat}, a time
-     * zone lookup and a pattern parse. Demand is more than one: appending an event asks for its
-     * length, and evicting one asks again, which every event pays once the buffer is full. The
-     * export, the crash snapshot and the clear and undo paths each ask again on top of that.
-     * The eviction is the one that runs inside the buffer's lock, so it is paid by whichever
-     * thread happened to be logging while every other logging thread waits behind it; the
-     * append's own call is deliberately outside the lock. Every event that is built is appended,
-     * so there is nothing to defer.
-     */
-    private final String formatted;
+    // Retain only the sanitized fields until an export or crash snapshot actually needs text.
+    private volatile String formatted;
+    private final int length;
 
     public DiagnosticEvent(
             DiagnosticCategory category,
@@ -58,11 +48,30 @@ public final class DiagnosticEvent {
         this.source = source;
         this.level = level;
         this.message = message;
-        this.formatted = category.value + " | " + TIMESTAMP.get().format(new Date(timestamp))
-                + " | " + thread + " | " + source + " | " + level + " | " + message;
+        // UTC yyyy-MM-dd'T'HH:mm:ss.SSS'Z' has 24 characters for ordinary Unix dates.
+        // Atypical years may need more digits. Compute those exactly before the buffer lock.
+        length = timestamp >= 0 && timestamp < 253402300800000L
+                ? 24 + 5 * 3 + category.value.length() + chars(thread) + chars(source) + chars(level) + chars(message)
+                : format().length();
+    }
+
+    private static int chars(String text) {
+        return text == null ? 4 : text.length();
+    }
+
+    public int formattedLength() {
+        return length;
     }
 
     public String format() {
-        return formatted;
+        String cached = formatted;
+        if (cached != null) return cached;
+        synchronized (this) {
+            if (formatted == null) {
+                formatted = category.value + " | " + TIMESTAMP.get().format(new Date(timestamp))
+                        + " | " + thread + " | " + source + " | " + level + " | " + message;
+            }
+            return formatted;
+        }
     }
 }

@@ -95,11 +95,12 @@ public final class PlacePreviewView extends View {
     public int heightPx(){return Math.round(dp*(place==CHAT?168:place==FEED||place==REFRESH||place==LIKE?128:place==STORY?78:100));}
     @Override protected void onAttachedToWindow(){super.onAttachedToWindow();born=SystemClock.uptimeMillis()-650;nextLike=born;waitingSince=0;waveCount=0;invalidate();}
     @Override protected void onDetachedFromWindow(){burst=null;staticLike=false;super.onDetachedFromWindow();}
-    @Override protected void onWindowVisibilityChanged(int v){super.onWindowVisibilityChanged(v);if(v==VISIBLE)invalidate();}
+    @Override protected void onWindowVisibilityChanged(int v){super.onWindowVisibilityChanged(v);if(v==VISIBLE)invalidate();else CosmeticMotion.cancel(this);}
     @Override protected void onDraw(Canvas c){
         int w=getWidth(),h=getHeight();
         if(w<80*dp||h==0)return;
-        c.drawColor(0xff20232d);
+        // The preview adapter already paints the opaque rounded background.
+        if(getBackground()==null)c.drawColor(0xff20232d);
         boolean focused=hasWindowFocus();
         if(!focused)waitingSince=0;
         boolean animate=focused&&CosmeticMotion.moving(this);
@@ -134,9 +135,22 @@ public final class PlacePreviewView extends View {
             c.drawText("Preview unavailable",12*dp,h*.55f,fill);return;
         }
         if(waiting && focused)CosmeticMotion.request(this,clock-waitingSince<800?100:250);
-        else if(animate && !(place==RING&&speed==0))CosmeticMotion.request(this,42);
+        else if(animate) {
+            int delay=nextFrameDelay(now);
+            if(delay>0)CosmeticMotion.request(this,delay);
+        }
     }
-    @Override public void onWindowFocusChanged(boolean focus){super.onWindowFocusChanged(focus);if(focus){waitingSince=0;invalidate();}}
+    private int nextFrameDelay(long now) {
+        if ((place==RING && (style==0 || speed==0)) || (place==CHAT && key==0)) return 0;
+        if (place==LIKE) {
+            if (style==0) {
+                long phase=(now-born)%2600L;
+                if (phase>=1000) return (int)(2600-phase);
+            } else if (burst==null && now<nextLike) return (int)(nextLike-now);
+        }
+        return 42;
+    }
+    @Override public void onWindowFocusChanged(boolean focus){super.onWindowFocusChanged(focus);if(focus){waitingSince=0;invalidate();}else CosmeticMotion.cancel(this);}
     private void stockBar(Canvas c, float l, float r, float cy, float prog, boolean grabbed) {
         float th = (grabbed ? 4f : 2f) * dp;
         line(c, l, cy - th / 2f, r, th, 0x4DFFFFFF);

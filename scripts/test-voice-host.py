@@ -27,6 +27,14 @@ class WaveTest {
   VoiceCharacters.rect(c,10,2,13,17,p);
   check(c.lines==12 && c.nativeBars==2 && p.changes==0 && c.depth==0);
   System.out.println("PASS four rectangle routes, native background, inactive fallback");
+  float[] batch=new float[384];
+  for(int i=0;i<96;i++){batch[i*4]=batch[i*4+2]=i*4;batch[i*4+1]=2;batch[i*4+3]=17;}
+  c.clips=0;c.lines=0;
+  VoiceCharacters.begin(v,c);
+  for(int i=0;i<100;i++) VoiceCharacters.lines(c,batch,p);
+  VoiceCharacters.finish();
+  System.out.println("96 bars x 100 batches clips="+c.clips+" lines="+c.lines);
+  check(c.lines==28800 && c.clips==100);
   float[] pts={1,0,1,5,2,0,2,6,3,0,3,7,4,0,4,8};
   VoiceCharacters.begin(v,c);c.lines=0;
   VoiceCharacters.lines(c,pts,p);check(c.lines==12);
@@ -89,7 +97,7 @@ class Canvas{
  int nativeBars;void drawRect(Object...p){nativeBars++;}void drawRoundRect(Object...p){nativeBars++;}
  void drawLines(float[] pts,Paint p){lines+=pts.length/4;}
  void drawLines(float[] pts,int offset,int count,Paint p){lines+=count/4;}
- int right=500,lines,circles,depth;boolean getClipBounds(Rect r){r.right=right;return true;}
+ int clips;int right=500,lines,circles,depth;boolean getClipBounds(Rect r){clips++;r.right=right;return true;}
  int save(){return ++depth;}void restore(){depth--;}void restoreToCount(int s){depth=s-1;}
  void scale(Object...o){}void drawLine(Object...o){lines++;}void drawCircle(Object...o){circles++;}void drawOval(Object...o){}
 }

@@ -30,8 +30,8 @@ def classes(data):
 required = {
     "classes.dex": ("AdditionalCosmeticSitesKt",),
     "extensions/instagram.mpe": ("feed/LikeConfirm", "profile/FollowConfirm", "feed/ConfirmDialog",
-                                 "cosmetics/VoiceCharacters", "cosmetics/CharacterStyle"),
-    "extensions/shared.mpe": ("shared/Utils$ProcessGate", "settings/HushgramPause", "diagnostics/DiagnosticRedactor", "settings/preference/LogBufferManager"),
+                                 "cosmetics/CharacterSceneGpu$Program", "cosmetics/CosmeticMotion", "cosmetics/VoiceCharacters", "cosmetics/CharacterStyle"),
+    "extensions/shared.mpe": ("shared/Utils$ProcessGate", "settings/HushgramPause", "diagnostics/DiagnosticEvent", "diagnostics/DiagnosticRedactor", "settings/preference/LogBufferManager"),
 }
 with zipfile.ZipFile(sys.argv[1]) as archive:
     for entry, names in required.items():

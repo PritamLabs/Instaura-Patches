@@ -109,12 +109,15 @@ public final class VoiceCharacters {
     }
 
     public static void line(Canvas c,float x0,float y0,float x1,float y1,Paint original){
+        drawBar(c,x0,y0,x1,y1,original,false);
+    }
+
+    private static void drawBar(Canvas c,float x0,float y0,float x1,float y1,Paint original,boolean batch){
         try{
-            if(android.os.Looper.myLooper()==android.os.Looper.getMainLooper() && frame!=null && frame.get()==c){
+            if(batch || (android.os.Looper.myLooper()==android.os.Looper.getMainLooper() && frame!=null && frame.get()==c)){
                 float w=original.getStrokeWidth();
                 if(w>=0 && w<=12*dp && Math.abs(x0-x1)<=.5f && Float.isFinite(y0)&&Float.isFinite(y1)
-                        && original.getMaskFilter()==null
-                        && original.getAlpha()>0 && c.getClipBounds(clip)){
+                        && (batch || (original.getMaskFilter()==null && original.getAlpha()>0 && c.getClipBounds(clip)))){
                     w=Math.max(1.6f*dp,w);
                     int alpha=original.getAlpha();
                     if(x0>=clip.left && x0<=clip.right){
@@ -186,7 +189,14 @@ public final class VoiceCharacters {
             c.drawLines(points,offset,count,original);
             return;
         }
-        for (int i=offset;i<offset+count;i+=4) line(c,points[i],points[i+1],points[i+2],points[i+3],original);
+        // No clip or paint mutation occurs inside a native line batch. Re-read for the next batch.
+        if (count==0) return;
+        boolean visible;
+        try { visible=c.getClipBounds(clip); }
+        catch(RuntimeException | LinkageError failure) { report(failure); visible=false; }
+        if (!visible) { c.drawLines(points,offset,count,original); return; }
+        for (int i=offset;i<offset+count;i+=4)
+            drawBar(c,points[i],points[i+1],points[i+2],points[i+3],original,true);
     }
 
     public static void finish(){
