@@ -68,7 +68,7 @@ public class ToastWidthTest {
         // able to say three.
         Map<String, String> keys = toastKeys();
         assertTrue("found only " + keys.size() + " toasts", keys.size() > 50);
-        assertEquals("EmojiFonts.java", keys.get("Couldn't load your emoji, so the phone's show."));
+        assertTrue(!keys.containsKey("Couldn't load your emoji, so the phone's show."));
         assertEquals("HushgramPreferenceFragment.java", keys.get("Emoji saved. Restart Instagram to see them."));
         assertEquals("GhostActions.java", keys.get("Share links are off in Ghost mode."));
         assertEquals("GhostActions.java", keys.get("Comments are off in Ghost mode."));

@@ -8068,6 +8068,9 @@ public final class HushgramPreferenceFragment extends AbstractPreferenceFragment
      * choice ({@link EmojiFonts#viewText}), so that sentence says some text keeps the phone's emoji.
      */
     static String emojiSummary(EmojiChoice choice, EmojiFonts.Hindrance hindrance) {
+        if (hindrance == EmojiFonts.Hindrance.UNREADABLE) {
+            return L10n.t("Using your phone's emoji. Choose the pack or file again to replace the unreadable font.");
+        }
         if (hindrance == EmojiFonts.Hindrance.NOT_KEPT) {
             return L10n.t("The emoji file isn't on this phone, so your phone's emoji show. Settings backups leave it out, "
                     + "so choose it again here.");
