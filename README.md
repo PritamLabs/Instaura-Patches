@@ -34,16 +34,13 @@ Instaura is derived from HushGram by SysAdminDoc and its contributors. Original 
 
 ---
 
-## Additional upstream credits: InstaEclipse
+## Credits to InstaEclipse
 
-Full acknowledgment goes to the **InstaEclipse project, its original developers and contributors** for the Cosmetics work that inspires Instaura's planned integration.
+A big thank you to the [InstaEclipse](https://github.com/Ndrag3476/InstaEclipse) developers and everyone who has contributed to the project. Their work on Cosmetics and customization is a major inspiration for Instaura, and we hope to bring parts of that experience, including voice effects, to our fork.
 
-- Source reference: [InstaEclipse mirror](https://github.com/Ndrag3476/InstaEclipse), identified in the inherited [source ledger](sources/instagram-sources.json).
-- Recorded license: [GPL-3.0](https://github.com/Ndrag3476/InstaEclipse/blob/b1fcafa677c0a873208adc52b00eb062e95da410/LICENSE).
-- Planned scope: Cosmetics, customization and voice effects, subject to source-level provenance and compatibility review.
-- Instaura does not claim authorship of upstream InstaEclipse features. Before distributing any ported code, retain its original copyright headers, license and notices, document modifications and exact source revisions, and provide corresponding source.
+All credit for the original features and code belongs to their respective authors. We will retain their copyright notices and [GPL-3.0 license](https://github.com/Ndrag3476/InstaEclipse/blob/b1fcafa677c0a873208adc52b00eb062e95da410/LICENSE), and document the source revisions and changes when the integration is ready. The linked repository is a mirror recorded in our [source ledger](sources/instagram-sources.json).
 
-The exact Cosmetics source revision and complete contributor attribution for the custom integration have not yet been verified; this acknowledgment does not imply that the integration has already been merged or released.
+The Cosmetics integration is still in development. The exact source revision and complete contributor attribution are pending verification.
 
 ## Upstream HushGram reference documentation
 
