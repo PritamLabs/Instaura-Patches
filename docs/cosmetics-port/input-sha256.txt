@@ -1,8 +1,0 @@
-494f636d84311d0f9799d35148d44f9d7744c210048d3c2ea2d89b0ed2be08a6  upload/HushGram-0.0.25.zip
-8859d5130c709c6a50f1eb10dc3f9dc6b0690ff297b22bf37a423d2758ed59ae  upload/InstaEclipse-v1.0.0.zip
-c835b7558039291a7e23c763af4cddc354884dddde795b8deebcc9a0d565e5a4  upload/Pritam-Backup-v1-Cat-Effects-Experimental.json
-6fc324d4c71d8a8247da08af3dbe1ed03bc039e8b4a815ffd3e57fa5b6fe48cc  upload/Pritam-Backup-v1-Feed-Sound.json
-b2e9488498a2495d12f499d55c9a16fc48b1961ef051d384e13276e333de9f9b  upload/gradle-9.9.4-bin.zip
-002469f87ec4663afad8122723e577c34e1631b0663f64219cb2b30a7c473c7d  upload/instaeclipse_settings.json
-d8d754395be3a9b724c1df9225455bb2357a09a98e9205e9fbbe71302c660749  upload/patches-0.0.25.cdx.json
-d34fba058dc200eb5cee07bf5e20acefa46864867e57947db66fc2579cdb7d98  upload/patches-0.0.25.mpp

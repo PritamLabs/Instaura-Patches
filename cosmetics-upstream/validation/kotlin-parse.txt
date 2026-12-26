@@ -1,1 +1,0 @@
-PASS: Kotlin PSI syntax parse of 3 files (no Morphe type resolution).

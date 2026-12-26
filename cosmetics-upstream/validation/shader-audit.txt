@@ -1,7 +1,0 @@
-warning: [options] system modules path not set in conjunction with -source 17
-1 warning
-warning: [options] system modules path not set in conjunction with -source 11
-1 warning
-PASS: 33 non-null original built-in ring/small/chat strings exact; 135 slots compared.
-PASS: all 98 embedded pack/wallpaper shader strings are byte-identical to the source manifests.
-PASS: original built-in and port shader-only Java classes compiled and executed on JDK 21 (source levels 17 and 11); Android GPU compilation NOT tested.

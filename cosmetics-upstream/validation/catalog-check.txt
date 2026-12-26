@@ -1,1 +1,0 @@
-PASS: 25 character packs, 23 live wallpapers, 98 exact shader bytes; 17 unique cosmetic settings and optional hook declarations.

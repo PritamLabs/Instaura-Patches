@@ -1,8 +1,0 @@
-blank_issues_enabled: false
-contact_links:
-  - name: Instaura downloads and release notes
-    url: https://github.com/PritamLabs/Instaura-Patches/releases
-    about: Check the version, known limitations and matching source files.
-  - name: Instaura announcements
-    url: https://t.me/insta_aura
-    about: Follow the official Telegram channel for updates.
