@@ -1,5 +1,12 @@
 # Instaura changelog
 
+## 1.0.4 · Startup stability (development)
+
+- Skip extension setup in isolated, browser sandbox and zygote warmer processes. Keep regular secondary processes supported.
+- Handle missing storage services and binder failures when reading the safe-mode marker. Apply saved pause decisions immediately and bound retries for unavailable storage.
+- Add startup regression tests, wrapper and DEX checks, and a release feed preflight. Align the development mirror with the 1.0.2 feed.
+- See the [audit and rollback guide](docs/cosmetics-port/V1.0.4.md) for limits and device checks.
+
 ## 1.0.3 · Performance (development)
 
 - Recognize narrow filled rectangles and rounded bars in supported voice views. Track a two-colour playback boundary when no clipped progress is available.

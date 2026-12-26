@@ -2,7 +2,7 @@
 
 **Scroll Less. Live More.**
 
-[![Development](https://img.shields.io/badge/1.0.3-source%20candidate-E5B5FF?labelColor=100D19)](docs/cosmetics-port/V1.0.3.md)
+[![Development](https://img.shields.io/badge/1.0.4-source%20candidate-E5B5FF?labelColor=100D19)](docs/cosmetics-port/V1.0.4.md)
 [![Pre-release](https://img.shields.io/badge/1.0.2-pre--release-E5B5FF?labelColor=100D19)](https://github.com/PritamLabs/Instaura-Patches/releases/tag/v1.0.2-rc.1)
 ![License](https://img.shields.io/badge/license-GPL--3.0-E5B5FF?labelColor=100D19)
 ![Instagram](https://img.shields.io/badge/Instagram-460.0.0.45.74-E5B5FF?labelColor=100D19)
@@ -15,9 +15,9 @@ Our goal is to reduce unnecessary distractions while preserving useful connectio
 
 Join our [official Telegram channel](https://t.me/insta_aura) for Instaura updates and announcements.
 
-## Instaura 1.0.3 · Performance candidate
+## Instaura 1.0.4 · Startup stability candidate
 
-[Development notes](docs/cosmetics-port/V1.0.3.md) cover the voice rendering changes, recording and playback preview, and shader reuse. Device validation is pending.
+[Development notes and rollback](docs/cosmetics-port/V1.0.4.md) cover the browser process guard, safe-mode storage fallback, validation results and remaining device checks. This candidate has not been promoted to the remote source.
 
 ## Get Instaura 1.0.2 (published pre-release)
 
@@ -43,7 +43,7 @@ Inspired by InstaEclipse, Cosmetics is a key focus of Instaura's development.
 | Interactions | Pull-to-refresh animation, double-tap like effects, use Reels character for likes, likes follow character selection |
 | Personalization | Sync characters across supported surfaces |
 
-The V1 source contains 98 embedded shader programs. Effects depend on Android hardware and available hooks. See [validation notes](docs/cosmetics-port/V1.0.3.md) for limits and remaining tests.
+The V1 source contains 98 embedded shader programs. Effects depend on Android hardware and available hooks. See [validation notes](docs/cosmetics-port/V1.0.4.md) for limits and remaining tests.
 
 Full credit to InstaEclipse and its [contributors](#contributors).
 

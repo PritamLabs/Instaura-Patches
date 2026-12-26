@@ -72,6 +72,32 @@ public class HushgramPauseTest {
         HushgramPause.onProcessStart(context);
     }
 
+    @Test public void missingStorageServiceDoesNotReadExternalFiles() {
+        Context early = new android.content.ContextWrapper(context) {
+            @Override public Object getSystemService(String key) {
+                return STORAGE_SERVICE.equals(key) ? null : super.getSystemService(key);
+            }
+            @Override public File getExternalFilesDir(String type) {
+                throw new AssertionError("storage must be checked first");
+            }
+        };
+        assertNull(HushgramPause.markerFile(early));
+        BaseSettings.PAUSED.save(true);
+        assertEquals(HushgramPause.Reason.SWITCH, HushgramPause.decide(early));
+    }
+
+    @Test public void absentStorageBinderDoesNotBreakSafeMode() {
+        Context early = new android.content.ContextWrapper(context) {
+            @Override public File getExternalFilesDir(String type) {
+                throw new NullPointerException("IStorageManager.getVolumeList");
+            }
+        };
+        BaseSettings.SAFE_MODE.save(true);
+        HushgramPause.onProcessStart(early);
+        assertTrue(Setting.isPaused());
+        assertEquals(HushgramPause.Reason.CRASH_LOOP, HushgramPause.reason());
+    }
+
     @Test public void threeStartsThatCrashedInTheirFirstMinuteTurnSafeModeOn() {
         start(null);
         assertFalse(Setting.isPaused());

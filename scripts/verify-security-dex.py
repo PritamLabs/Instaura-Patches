@@ -31,7 +31,7 @@ required = {
     "classes.dex": ("AdditionalCosmeticSitesKt",),
     "extensions/instagram.mpe": ("feed/LikeConfirm", "profile/FollowConfirm", "feed/ConfirmDialog",
                                  "cosmetics/VoiceCharacters", "cosmetics/CharacterStyle"),
-    "extensions/shared.mpe": ("diagnostics/DiagnosticRedactor", "settings/preference/LogBufferManager"),
+    "extensions/shared.mpe": ("shared/Utils$ProcessGate", "settings/HushgramPause", "diagnostics/DiagnosticRedactor", "settings/preference/LogBufferManager"),
 }
 with zipfile.ZipFile(sys.argv[1]) as archive:
     for entry, names in required.items():

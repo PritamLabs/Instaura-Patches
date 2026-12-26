@@ -447,6 +447,8 @@ public class Utils {
 
     /** Persistent preference writes are owned by the package's main process. */
     public static boolean isMainProcess() {
+        // Other injected startup callbacks also run when setContext declined the process.
+        if (skipExtensionProcess()) return false;
         Context appContext = context;
         if (appContext == null) return true;
         String packageName = appContext.getPackageName();
@@ -472,7 +474,40 @@ public class Utils {
         return cached;
     }
 
+    /** Keep host browser services on their native path, before initializing preferences or logs. */
+    public static boolean skipExtensionProcess() {
+        return ProcessGate.SKIP;
+    }
+
+    private static final class ProcessGate {
+        static final boolean SKIP = unsupported();
+        private static boolean unsupported() {
+            try {
+                if (android.os.Build.VERSION.SDK_INT >= 28 && Process.isIsolated()) return true;
+            } catch (RuntimeException | LinkageError unavailable) {
+                // A named warmer can also have a normal app UID.
+            }
+            String name = null;
+            try {
+                if (android.os.Build.VERSION.SDK_INT >= 28) name = Application.getProcessName();
+            } catch (RuntimeException | LinkageError unavailable) {
+                // Fall back to the process command line, never the package's default process.
+            }
+            if (name == null || name.isEmpty()) name = currentProcessName();
+            if (name == null) return false;
+            String lower = name.toLowerCase(java.util.Locale.ROOT);
+            int colon = lower.indexOf(':');
+            if (colon < 0) return false;
+            String service = lower.substring(colon + 1);
+            return service.equals("zygote_warmer") || service.startsWith("zygote_warmer:")
+                    || service.contains("appzygotewarmerservice")
+                    || service.startsWith("sandboxed_process")
+                    || (service.contains("helium") && service.contains("sandbox"));
+        }
+    }
+
     public static void setContext(Context appContext) {
+        if (appContext == null || skipExtensionProcess()) return;
         // Intentionally use logger before context is set,
         // to expose any bugs in the 'no context available' logger code.
         Logger.printInfo(() -> "Set context: " + appContext);
