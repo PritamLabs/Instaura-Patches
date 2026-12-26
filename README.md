@@ -1,3 +1,43 @@
+# Instaura 💜
+
+**Scroll Less. Live More.**
+
+![Development status](https://img.shields.io/badge/status-in%20development-E5B5FF?labelColor=100D19)
+![License](https://img.shields.io/badge/license-GPL--3.0-E5B5FF?labelColor=100D19)
+![Instagram](https://img.shields.io/badge/Instagram-460.0.0.45.74-E5B5FF?labelColor=100D19)
+
+Instaura is an independent, focus-first fork of [HushGram](https://github.com/SysAdminDoc/HushGram), a Morphe patch collection for Instagram on Android. Maintained by **Pritam Shil (PritamLabs)**.
+
+Our goal is to reduce unnecessary distractions while preserving useful connections, customization and user choice.
+
+## Project identity
+
+| Item | Value |
+| --- | --- |
+| Signature color | `#E5B5FF` |
+| Dark background | `#100D19` |
+| Recommended target | Instagram 460.0.0.45.74 |
+| ARM64 version code | 386614099 |
+| Architecture | arm64-v8a |
+| Distribution goal | Morphe patch bundles and corresponding source |
+
+## Development status
+
+- December 26, 2026: fork branding and documentation initialized.
+- The maintainer reports the recommended Instagram ARM64 variant works with the existing Manager setup. This is not validation of a new Instaura build.
+- Existing upstream patches are retained. Instaura-specific Cosmetics integration, runtime branding, compilation and device regression testing remain pending.
+- No independently verified Instaura patch release is announced here. The upstream release and installation links below refer to HushGram, not Instaura.
+
+## Credits and license
+
+Instaura is derived from HushGram by SysAdminDoc and its contributors. Original copyright, attribution, provenance and [GPL-3.0 license](LICENSE) and [NOTICE](NOTICE) remain intact. This is an unofficial project, not affiliated with Meta, Instagram or Morphe. Modified clients may violate Instagram's terms and carry account risks.
+
+---
+
+## Upstream HushGram reference documentation
+
+The following inherited documentation describes HushGram, including its original features, releases, installation links, warnings and contributor credits. It is retained for reference and does not establish Instaura release readiness.
+
 ![HushGram. Keep the moments. Cut the noise.](assets/readme-hero.png)
 
 <p align="center">
