@@ -38,9 +38,15 @@ Instaura is derived from HushGram by SysAdminDoc and its contributors. Original 
 
 A big thank you to the [InstaEclipse](https://github.com/Ndrag3476/InstaEclipse) developers and everyone who has contributed to the project. Their work on Cosmetics and customization is a major inspiration for Instaura, and we hope to bring parts of that experience, including voice effects, to our fork.
 
+Special thanks to [ReSo7200](https://git.eclipsemods.com/ReSo7200), the creator and owner of InstaEclipse, and to everyone credited in its upstream README:
+
+@somilkhan, @SysAdminDoc, @swakwork, @isma3iloiso, @Placeholder6, @frknkrc44, @brianml31 (BrianML), @silvzr, @oct888 (oct), @halfmanbear, @ar5to, particle-box, [rsr](https://t.me/rsr1337), @akifakif32, @HackZy01, @Xiddoc, @GlitchDaBest, @NicKz101, @HcNguyen111, @Lxchoooo, @EscapeA, @Figim, @oka1da, uurcan7, @zarzet, @xxOrdulu52xx, @dpwbusr, @d9k6s, @izadiegizabal, b4lol, @DaUnknow1 and Luka Gejak.
+
+Thanks also to every translator, tester and community member who helped make InstaEclipse what it is. You can find the original acknowledgments [here](https://github.com/Ndrag3476/InstaEclipse/blob/b1fcafa677c0a873208adc52b00eb062e95da410/README.md#contributors).
+
 All credit for the original features and code belongs to their respective authors. We will retain their copyright notices and [GPL-3.0 license](https://github.com/Ndrag3476/InstaEclipse/blob/b1fcafa677c0a873208adc52b00eb062e95da410/LICENSE), and document the source revisions and changes when the integration is ready. The linked repository is a mirror recorded in our [source ledger](sources/instagram-sources.json).
 
-The Cosmetics integration is still in development. The exact source revision and complete contributor attribution are pending verification.
+The Cosmetics integration is still in development. The exact source revision and code-level attribution for the planned port are pending verification.
 
 ## Upstream HushGram reference documentation
 
