@@ -34,6 +34,17 @@ Instaura is derived from HushGram by SysAdminDoc and its contributors. Original 
 
 ---
 
+## Additional upstream credits: InstaEclipse
+
+Full acknowledgment goes to the **InstaEclipse project, its original developers and contributors** for the Cosmetics work that inspires Instaura's planned integration.
+
+- Source reference: [InstaEclipse mirror](https://github.com/Ndrag3476/InstaEclipse), identified in the inherited [source ledger](sources/instagram-sources.json).
+- Recorded license: [GPL-3.0](https://github.com/Ndrag3476/InstaEclipse/blob/b1fcafa677c0a873208adc52b00eb062e95da410/LICENSE).
+- Planned scope: Cosmetics, customization and voice effects, subject to source-level provenance and compatibility review.
+- Instaura does not claim authorship of upstream InstaEclipse features. Before distributing any ported code, retain its original copyright headers, license and notices, document modifications and exact source revisions, and provide corresponding source.
+
+The exact Cosmetics source revision and complete contributor attribution for the custom integration have not yet been verified; this acknowledgment does not imply that the integration has already been merged or released.
+
 ## Upstream HushGram reference documentation
 
 The following inherited documentation describes HushGram, including its original features, releases, installation links, warnings and contributor credits. It is retained for reference and does not establish Instaura release readiness.
