@@ -10,11 +10,23 @@ Instaura is an independent, focus-first fork of [HushGram](https://github.com/Sy
 
 Our goal is to reduce unnecessary distractions while preserving useful connections, customization and user choice.
 
-## Cosmetics — a key focus of Instaura
+## Cosmetics
 
-Inspired by InstaEclipse, our planned Cosmetics integration aims to bring richer personalization, voice effects and refined appearance controls to the Morphe patch experience, alongside HushGram's existing features.
+Inspired by InstaEclipse, Cosmetics is a key focus of Instaura's development.
 
-**Status:** In development. Integration, settings fixes and device validation are pending. Original Cosmetics authors receive full credit in the [Contributors](#contributors) section.
+**25 character packs · 23 live wallpapers · 17 customization settings**
+
+| Area | Planned customization |
+| --- | --- |
+| Playback | Feed seek bar, Reels seek bar, matching Reel colors |
+| Stories | Story progress, story appearance, animated rings, ring speed |
+| Messages | Chat character scenes, live wallpapers, voice recording waveform, typing characters, typing appearance |
+| Interactions | Pull-to-refresh animation, double-tap like effects, use Reels character for likes, likes follow character selection |
+| Personalization | Sync characters across supported surfaces |
+
+The V1.1.9 development candidate records all 17 settings and 98 embedded shader strings. Its original target was Instagram 458.0.0.58.163; porting to 460, compilation, settings fixes and device validation remain pending. These are development highlights, not released Instaura features. Shader effects require compatible Android 13+ hardware; asset redistribution rights must be reviewed before release.
+
+Full credit to InstaEclipse and its [contributors](#contributors).
 
 ## Project identity
 
