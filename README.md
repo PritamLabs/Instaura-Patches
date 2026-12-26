@@ -32,12 +32,10 @@ The V1.1.9 development candidate records all 17 settings and 98 embedded shader 
 
 Full credit to InstaEclipse and its [contributors](#contributors).
 
-## Project identity
+## Compatibility
 
 | Item | Value |
 | --- | --- |
-| Signature color | `#E5B5FF` |
-| Dark background | `#100D19` |
 | Recommended target | Instagram 460.0.0.45.74 |
 | ARM64 version code | 386614099 |
 | Architecture | arm64-v8a |
