@@ -36,6 +36,7 @@ public final class VoiceCharacters {
     private static final class Motion extends java.lang.ref.WeakReference<android.view.View> {
         int signature;
         boolean direct;
+        java.lang.ref.WeakReference<Canvas> canvas;
         int layer=-1;
         long until;
         float lastHead=Float.NaN;
@@ -69,6 +70,19 @@ public final class VoiceCharacters {
         return v.getClass().getName().equals("com.facebook.xapp.messaging.feature.audiomessage.waveforms.VoiceVisualizer");
     }
 
+    private static void updateGradient(){
+        if(gradient==null || tintA!=palette[0] || tintB!=palette[1]){
+            gradient=new LinearGradient(0,0,1,0,new int[]{palette[0],palette[1]},null,Shader.TileMode.MIRROR);
+            tintA=palette[0];tintB=palette[1];
+            TINT.setXfermode(new android.graphics.PorterDuffXfermode(android.graphics.PorterDuff.Mode.SRC_ATOP));
+            TINT.setAlpha(224);
+        }
+        float span=50*dp;
+        FLOW.setScale(span,1);
+        FLOW.postTranslate((t%2f)*span,0);
+        gradient.setLocalMatrix(FLOW);
+    }
+
     // Only composite inside our isolated recorder layer. SRC_ATOP keeps the
     // native alpha mask, including gaps and the played/unplayed contrast.
     private static boolean closeLayer(Canvas c,Motion state,boolean tint){
@@ -77,16 +91,7 @@ public final class VoiceCharacters {
         state.layer=-1;
         try {
             if(!tint)return false;
-            if(gradient==null || tintA!=palette[0] || tintB!=palette[1]){
-                gradient=new LinearGradient(0,0,1,0,new int[]{palette[0],palette[1]},null,Shader.TileMode.MIRROR);
-                tintA=palette[0];tintB=palette[1];
-                TINT.setXfermode(new android.graphics.PorterDuffXfermode(android.graphics.PorterDuff.Mode.SRC_ATOP));
-                TINT.setAlpha(224);
-            }
-            float span=50*dp;
-            FLOW.setScale(span,1);
-            FLOW.postTranslate((t%2f)*span,0);
-            gradient.setLocalMatrix(FLOW);
+            updateGradient();
             TINT.setShader(gradient);
             c.drawPaint(TINT);
             return true;
@@ -111,7 +116,9 @@ public final class VoiceCharacters {
             phaseHead=active.lastHead;
             signature=17; opacity=0;
             bars=0; head=played=Float.NEGATIVE_INFINITY;
-            frame=new java.lang.ref.WeakReference<>(c);
+            if(active.canvas==null || active.canvas.get()!=c)
+                active.canvas=new java.lang.ref.WeakReference<>(c);
+            frame=active.canvas;
             active.layer=-1;
             if(!active.direct && recorder(v) && v.getWidth()>=16*dp && v.getHeight()>=4*dp
                     && v.getHeight()<=128*dp && v.getWidth()<=1024*dp){
@@ -217,6 +224,50 @@ public final class VoiceCharacters {
         }catch(RuntimeException|LinkageError ignored){BODY.setShader(null); report(ignored); }
         c.drawLine(x0,y0,x1,y1,original);
     }
+    // Preserve native dot geometry and stroke caps. One GPU draw per row,
+    // including clipped playback passes. Never recolour arbitrary point clouds.
+    private static final Paint DOTS=new Paint(Paint.ANTI_ALIAS_FLAG);
+    public static void points(Canvas c,float[] pts,Paint p){
+        if(pts==null || !dotRow(c,pts,0,pts.length,p)) c.drawPoints(pts,p);
+    }
+    public static void points(Canvas c,float[] pts,int start,int count,Paint p){
+        if(!dotRow(c,pts,start,count,p)) c.drawPoints(pts,start,count,p);
+    }
+    private static boolean dotRow(Canvas c,float[] pts,int start,int count,Paint p){
+        if(android.os.Looper.myLooper()!=android.os.Looper.getMainLooper() || frame==null || frame.get()!=c
+                || pts==null || start<0 || count<6 || count>1024 || (count&1)!=0 || start>pts.length-count)return false;
+        try {
+            float y=pts[start+1], last=Float.NEGATIVE_INFINITY;
+            if(!Float.isFinite(y) || p.getAlpha()==0 || p.getStrokeWidth()>6*dp ||
+                    p.getShader()!=null || p.getColorFilter()!=null || p.getMaskFilter()!=null ||
+                    p.getXfermode()!=null || !c.getClipBounds(clip))return false;
+            int visible=0;
+            for(int i=start;i<start+count;i+=2){
+                float x=pts[i];
+                if(!Float.isFinite(x) || x<=last || !(Math.abs(pts[i+1]-y)<=.5f*dp))return false;
+                last=x;
+                if(x>=clip.left && x<clip.right)visible++;
+            }
+            if(visible==0 || y<clip.top || y>=clip.bottom)return false;
+            updateGradient();
+            DOTS.set(p);
+            DOTS.setShader(gradient);
+            c.drawPoints(pts,start,count,DOTS);
+            bars+=visible;
+            signature=31*signature+visible;
+            signature=31*signature+Math.round(last*4);
+            ordered=false;
+            if(last>=head){
+                head=last;mid=y;width=Math.max(dp,p.getStrokeWidth());opacity=p.getAlpha();
+            }
+            android.view.View host=active.get();
+            if(host!=null && clip.left<=1 && clip.right>0 && clip.right<host.getWidth()-1)played=clip.right;
+            lastDraw=2;
+            return true;
+        } catch(RuntimeException|LinkageError failure){ report(failure);return false; }
+        finally { DOTS.reset(); }
+    }
+
     // Preserve the original bulk operation unless the active recording canvas matches.
     public static void lines(Canvas c,float[] points,Paint original) {
         if (points == null || android.os.Looper.myLooper()!=android.os.Looper.getMainLooper() || frame==null || frame.get()!=c || points.length%4!=0) { c.drawLines(points,original); return; }

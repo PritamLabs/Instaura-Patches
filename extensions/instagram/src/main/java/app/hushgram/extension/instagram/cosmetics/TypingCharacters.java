@@ -15,6 +15,7 @@ import app.hushgram.extension.shared.Utils;
 
 public final class TypingCharacters {
     private static Method androidView;
+    private static Class<?> modifierType;
     private static Object factory,companion;
     private static boolean broken;
     private static CharacterStyle style(){
@@ -53,10 +54,10 @@ public final class TypingCharacters {
                         default:return null;
                     }
                 });
-                found.setAccessible(true);androidView=found;
+                found.setAccessible(true);modifierType=mt;androidView=found;
             }
             Object mod=(defaults&1)!=0||modifier==null?companion:modifier;
-            if(mod==null||!androidView.getParameterTypes()[1].isInstance(mod))return false;
+            if(mod==null||!modifierType.isInstance(mod))return false;
             androidView.invoke(null,composer,mod,factory,null,0,4);
             return true;
         }catch(Exception|LinkageError failure){broken=true;return false;}

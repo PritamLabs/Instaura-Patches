@@ -122,9 +122,22 @@ public final class FollowConfirm {
      * Never throws.
      */
     public static boolean holdTap(Object listener, Object view) {
+        // A recycled row can have a new target even when both usernames are absent.
+        final Object target, session;
+        try {
+            if (replaying || !Utils.settingsReady() || !Settings.ASK_BEFORE_FOLLOW.get()) return false;
+            target=tapUserOf(listener);
+            session=tapSessionOf(listener);
+        } catch (Throwable failure) {
+            HookStatus.threw(FamilyNames.ASK_BEFORE_FOLLOW, ASK, failure);
+            return false;
+        }
         return hold(() -> view instanceof View ? ((View) view).getContext() : screenOf(tapHelperOf(listener)),
                 () -> statusOf(tapHelperOf(listener), tapSessionOf(listener), tapUserOf(listener)),
-                () -> usernameOf(tapUserOf(listener), USERNAME), () -> tapAgain(listener, view));
+                () -> usernameOf(tapUserOf(listener), USERNAME), () -> {
+                    if (target==tapUserOf(listener) && session==tapSessionOf(listener))
+                        tapAgain(listener, view);
+                });
     }
 
     /**

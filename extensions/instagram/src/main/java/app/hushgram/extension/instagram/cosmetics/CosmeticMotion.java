@@ -31,7 +31,10 @@ public final class CosmeticMotion {
         }
     }
     public static void request(View v,int delay){
-        if(!v.isAttachedToWindow() || !v.isShown() || v.getWindowVisibility()!=View.VISIBLE || v.getAlpha()<=0)return;
+        if(!shown(v)){
+            cancel(v);
+            return;
+        }
         // Slow decorative redraws only. Instagram still drives playback and touch events.
         delay = adaptiveDelay(delay, thermal);
         Frame f=frames.get(v);
@@ -81,9 +84,12 @@ public final class CosmeticMotion {
         return !lowPower;
     }
     private static final Rect VISIBLE = new Rect();
-    static boolean visible(View v) {
+    static boolean shown(View v) {
         return v.isAttachedToWindow() && v.isShown() && v.getWindowVisibility() == View.VISIBLE
-                && v.getAlpha() > 0 && v.getGlobalVisibleRect(VISIBLE);
+                && v.getAlpha() > 0;
+    }
+    static boolean visible(View v) {
+        return shown(v) && v.getGlobalVisibleRect(VISIBLE);
     }
     static boolean moving(View v) {
         return visible(v) && motionAllowed(v);

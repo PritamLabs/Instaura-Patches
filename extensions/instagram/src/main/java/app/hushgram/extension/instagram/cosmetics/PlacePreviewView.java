@@ -98,7 +98,10 @@ public final class PlacePreviewView extends View {
     @Override protected void onWindowVisibilityChanged(int v){super.onWindowVisibilityChanged(v);if(v==VISIBLE)invalidate();else CosmeticMotion.cancel(this);}
     @Override protected void onDraw(Canvas c){
         int w=getWidth(),h=getHeight();
-        if(w<80*dp||h==0)return;
+        if(w<80*dp||h==0||!CosmeticMotion.shown(this)){
+            CosmeticMotion.cancel(this);
+            return;
+        }
         // The preview adapter already paints the opaque rounded background.
         if(getBackground()==null)c.drawColor(0xff20232d);
         boolean focused=hasWindowFocus();
@@ -134,7 +137,7 @@ public final class PlacePreviewView extends View {
             fill.reset();fill.setAntiAlias(true);fill.setTextSize(13*dp);fill.setColor(0xffeeeeff);
             c.drawText("Preview unavailable",12*dp,h*.55f,fill);return;
         }
-        if(waiting && focused)CosmeticMotion.request(this,clock-waitingSince<800?100:250);
+        if(waiting && focused && (animate || CosmeticMotion.visible(this)))CosmeticMotion.request(this,clock-waitingSince<800?100:250);
         else if(animate) {
             int delay=nextFrameDelay(now);
             if(delay>0)CosmeticMotion.request(this,delay);
@@ -148,7 +151,8 @@ public final class PlacePreviewView extends View {
                 if (phase>=1000) return (int)(2600-phase);
             } else if (burst==null && now<nextLike) return (int)(nextLike-now);
         }
-        return 42;
+        // Sample the active waveform at the same cadence as the recorder.
+        return place==VOICE && style!=0 ? 33 : 42;
     }
     @Override public void onWindowFocusChanged(boolean focus){super.onWindowFocusChanged(focus);if(focus){waitingSince=0;invalidate();}else CosmeticMotion.cancel(this);}
     private void stockBar(Canvas c, float l, float r, float cy, float prog, boolean grabbed) {

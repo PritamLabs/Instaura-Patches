@@ -74,6 +74,8 @@ private fun BytecodePatchContext.installVoiceView(draw: Method): Boolean {
             ref?.name == "drawRoundRect" && params == listOf("F", "F", "F", "F", "F", "F", "Landroid/graphics/Paint;") -> "rounded(Landroid/graphics/Canvas;FFFFFFLandroid/graphics/Paint;)V" to 8
             ref?.name == "drawRect" && params == listOf("Landroid/graphics/RectF;", "Landroid/graphics/Paint;") -> "rect(Landroid/graphics/Canvas;Landroid/graphics/RectF;Landroid/graphics/Paint;)V" to 3
             ref?.name == "drawRoundRect" && params == listOf("Landroid/graphics/RectF;", "F", "F", "Landroid/graphics/Paint;") -> "rounded(Landroid/graphics/Canvas;Landroid/graphics/RectF;FFLandroid/graphics/Paint;)V" to 5
+            ref?.name == "drawPoints" && params == listOf("[F","Landroid/graphics/Paint;") -> "points(Landroid/graphics/Canvas;[FLandroid/graphics/Paint;)V" to 3
+            ref?.name == "drawPoints" && params == listOf("[F","I","I","Landroid/graphics/Paint;") -> "points(Landroid/graphics/Canvas;[FIILandroid/graphics/Paint;)V" to 5
             ref?.name == "drawLine" && params == listOf("F","F","F","F","Landroid/graphics/Paint;") -> "line(Landroid/graphics/Canvas;FFFFLandroid/graphics/Paint;)V" to 6
             ref?.name == "drawLines" && params == listOf("[F","Landroid/graphics/Paint;") -> "lines(Landroid/graphics/Canvas;[FLandroid/graphics/Paint;)V" to 3
             ref?.name == "drawLines" && params == listOf("[F","I","I","Landroid/graphics/Paint;") -> "lines(Landroid/graphics/Canvas;[FIILandroid/graphics/Paint;)V" to 5

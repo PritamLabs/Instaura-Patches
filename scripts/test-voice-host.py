@@ -77,6 +77,22 @@ class WaveTest {
     VoiceCharacters.begin(recorder,c);VoiceCharacters.lines(c,pts,p);VoiceCharacters.finish();
   }
   check(c.layers==4 && c.tints==2 && c.depth==0);
+  float[] dots={-1,-2,12,20,18,20,24,20,30,20};
+  VoiceCharacters.begin(v,c);
+  VoiceCharacters.points(c,dots,2,8,p);
+  VoiceCharacters.finish();
+  check(c.tintedDots==1 && c.pointCalls==1 && p.changes==0);
+  float prior=Matrix.translation;
+  SystemClock.now+=90;
+  c.right=23;
+  VoiceCharacters.begin(v,c);
+  VoiceCharacters.points(c,new float[]{12,20,18,20,24,20,30,20},p);
+  VoiceCharacters.points(c,dots,p);
+  VoiceCharacters.finish();
+  check(c.tintedDots==2 && c.pointCalls==3 && Matrix.translation!=prior);
+  VoiceCharacters.points(c,dots,2,8,p);
+  check(c.tintedDots==2 && c.pointCalls==4 && c.depth==0);
+  System.out.println("PASS point rows, playback clip, native fallback and single draw");
   System.out.println("PASS recorder tint, moving gradient, isolation, failure cleanup and direct path");
   System.out.println("PASS diagonal fallback, original paint isolation, balanced save/restore, repeated finish");
  }
@@ -108,12 +124,15 @@ class Paint{ void setXfermode(Object m){}
  int changes;Paint(int a){}static int ANTI_ALIAS_FLAG=1;enum Cap{ROUND}enum Style{STROKE,FILL}
  float getStrokeWidth(){return 3;}int getColor(){return -1;}int getAlpha(){return 255;}
  Object getMaskFilter(){return null;}Object getPathEffect(){return null;}
- void reset(){changes++;}void setAlpha(int a){changes++;}void setShader(Object o){changes++;}
+ void reset(){changes++;}void setAlpha(int a){changes++;}Object shader;void setShader(Object o){shader=o;changes++;}
  void setColor(int c){changes++;}void setStrokeCap(Cap c){changes++;}void setStrokeWidth(float w){changes++;}
  void setAntiAlias(boolean a){changes++;}void setStyle(Style s){changes++;}
 }
 class Log{static void w(String tag,String text){}}
 class Canvas{
+ int tintedDots,pointCalls;
+ void drawPoints(float[] a,Paint p){drawPoints(a,0,a.length,p);}
+ void drawPoints(float[] a,int start,int count,Paint p){pointCalls++;if(p.shader!=null)tintedDots++;}
  int layers,tints;boolean fail;
  int saveLayer(float l,float t,float r,float b,Paint p){layers++;return save();}
  void drawPaint(Paint p){if(depth!=1)throw new AssertionError();if(fail)throw new RuntimeException();tints++;}

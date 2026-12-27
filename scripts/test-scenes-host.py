@@ -11,7 +11,7 @@ if 'private int nextFrameDelay' in preview:
     delay=preview[a:preview.index('\n    }',a)+6]
 stub=r"""
 class Check {
-    static int RING=1,CHAT=2,LIKE=3;
+    static int RING=1,CHAT=2,LIKE=3,VOICE=7;
     int place,style,key,speed=100;
     long born,nextLike;
     Object burst;
@@ -19,6 +19,7 @@ class Check {
     public static void main(String[] args){
         Canvas c=new Canvas();
         Check v=new Check();
+        v.place=VOICE; v.style=1; if(v.nextFrameDelay(100)!=33)throw new AssertionError(); v.style=0;
         for(int place=1;place<=3;place++){
             v.place=place; int requests=0;
             for(long t=0;t<2600;){

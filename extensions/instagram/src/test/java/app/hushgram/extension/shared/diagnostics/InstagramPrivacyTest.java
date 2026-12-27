@@ -5,6 +5,13 @@ import static org.junit.Assert.assertFalse;
 import org.junit.Test;
 
 public class InstagramPrivacyTest {
+    @Test public void recoveryAndLoginCodes() {
+        for (String key : new String[]{"backup_code","recovery_code","two_factor_code","login_code"}) {
+            assertEquals(key+"=[omitted] status=ok", DiagnosticRedactor.forStorage(key+"=1234 5678 status=ok",512));
+            assertEquals(key+"=[omitted]", DiagnosticRedactor.redact(key+"='1234 5678'"));
+        }
+    }
+
     @Test public void groupedNumbersAndMultilineQuotes() {
         for (String value : new String[]{"phone_number=+91 1234 567890", "otp=123 456",
                 "mobile_number=(123) 456-7890", "verification_code=12 34"}) {

@@ -29,6 +29,9 @@ src="""class PerfTest {
  b.dispatch();check(b.invalid==1);
  CosmeticMotion.request(b,20);CosmeticMotion.cancel(b);check(b.queue.isEmpty());CosmeticMotion.request(b,20);check(b.queue.size()==1);
  b.alpha=0;b.dispatch();check(b.invalid==1);b.alpha=1;
+ CosmeticMotion.request(b,33);b.shown=false;CosmeticMotion.request(b,33);
+ check(b.queue.isEmpty());b.shown=true;
+ System.out.println("PASS hidden view cancels pending callbacks");
  for(int i=0;i<1000;i++)check(CosmeticMotion.moving(b));
  check(PowerManager.reads==1);SystemClock.t+=501;PowerManager.save=true;
  check(!CosmeticMotion.moving(b));PowerManager.save=false;SystemClock.t+=501;

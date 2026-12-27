@@ -80,6 +80,7 @@ public final class DiagnosticRedactor {
      * so a name that is wholly one of {@link #ORDINARY_WORDS} keeps its value. The list is short on
      * purpose: a name nobody thought of stays hidden.
      */
+    private static final String CODE_FIELDS = "verification_code|otp|backup_code|recovery_code|two_factor_code|login_code";
     private static final String CREDENTIAL_NAMES =
             "[a-z0-9_-]*(?:token|session|sessionid|secret|password|passwd|passphrase|passcode|signature"
                     + "|cookie|credential|api_?key|access_?key|private_?key|device[_-]?id|install[_-]?id"
@@ -88,7 +89,7 @@ public final class DiagnosticRedactor {
                     + "|adid)[a-z0-9_-]*"
                     + "|(?!" + ORDINARY_WORDS + "(?![a-z0-9_]|-(?!>)))[a-z0-9_-]*(?:sid|uid|iid|auth)[a-z0-9_-]*"
                     + "|xs|fr|sb|pwd|mid|rur|shbid|shbts|csrf|lsd|x-fb-lsd|x-csrf|ig_direct_region_hint|x-ig-set-www-claim"
-                    + "|email|email_address|phone_number|mobile_number|verification_code|otp"
+                    + "|email|email_address|phone_number|mobile_number|" + CODE_FIELDS
                     + "|" + MESSAGE_FIELDS;
     /** Names whose unquoted value can hold spaces and semicolons, so it runs to the end of its line. */
     private static final String PASSWORD_NAMES = "[a-z0-9_-]*(?:password|passwd|passphrase|passcode)[a-z0-9_-]*|pwd";
@@ -279,10 +280,10 @@ public final class DiagnosticRedactor {
     private static final Pattern BARE_SCHEME_RULE = Pattern.compile(BARE_SCHEME);
     // Drop the entire unquoted payload, including spaces, but keep the next stack frame.
     private static final Pattern PRIVATE_QUOTE = Pattern.compile(
-            "(?i)" + EDGE + "(" + MESSAGE_FIELDS + "|phone_number|mobile_number|otp|verification_code)"
+            "(?i)" + EDGE + "(" + MESSAGE_FIELDS + "|phone_number|mobile_number|" + CODE_FIELDS + ")"
                     + SEPARATOR + "([\"'])");
     private static final Pattern GROUPED_NUMBER = Pattern.compile(
-            "(?i)" + EDGE + "(phone_number|mobile_number|otp|verification_code)" + SEPARATOR
+            "(?i)" + EDGE + "(phone_number|mobile_number|" + CODE_FIELDS + ")" + SEPARATOR
                     + "(?=[+(0-9])[+()0-9. \\t-]*[0-9)](?![a-z0-9])");
     private static final Pattern MESSAGE_RULE = Pattern.compile(
             "(?i)" + EDGE + "(" + MESSAGE_FIELDS + ")" + SEPARATOR + "(?:\\[omitted\\]|" + QUOTED + "|[^\\r\\n]*)");
