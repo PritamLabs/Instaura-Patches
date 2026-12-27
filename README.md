@@ -2,7 +2,7 @@
 
 **Scroll Less. Live More.**
 
-[![Development](https://img.shields.io/badge/1.0.5-source%20candidate-E5B5FF?labelColor=100D19)](docs/cosmetics-port/V1.0.5.md)
+[![Development](https://img.shields.io/badge/1.0.6-source%20candidate-E5B5FF?labelColor=100D19)](docs/cosmetics-port/V1.0.6.md)
 [![Pre-release](https://img.shields.io/badge/1.0.2-pre--release-E5B5FF?labelColor=100D19)](https://github.com/PritamLabs/Instaura-Patches/releases/tag/v1.0.2-rc.1)
 ![License](https://img.shields.io/badge/license-GPL--3.0-E5B5FF?labelColor=100D19)
 ![Instagram](https://img.shields.io/badge/Instagram-460.0.0.45.74-E5B5FF?labelColor=100D19)
@@ -15,7 +15,11 @@ Our goal is to reduce unnecessary distractions while preserving useful connectio
 
 Join our [official Telegram channel](https://t.me/insta_aura) for Instaura updates and announcements.
 
-## Instaura 1.0.5 · Performance candidate
+## Instaura 1.0.6 · Shield candidate
+
+[Shield](docs/cosmetics-port/V1.0.6.md) protects confirmed chat calls against stale and duplicate answers, respects backup exclusions and keeps ambiguous links on their original redirect path. The existing **Messages → Ask before a call** preference controls call confirmation. Shield cannot prevent account restrictions.
+
+### Performance work from 1.0.5
 
 This development build reduces repeated work in animated previews, voice waveforms and diagnostics. No performance settings are needed. [Host benchmarks and remaining device tests](docs/cosmetics-port/V1.0.5.md) cover the limits of the evidence.
 

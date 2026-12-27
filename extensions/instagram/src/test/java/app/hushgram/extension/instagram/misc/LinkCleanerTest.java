@@ -173,6 +173,15 @@ public class LinkCleanerTest {
                 "https://L.Instagram.com/?u=https%3A%2F%2Fl.facebook.com%2Fl.php%3Fu%3Dhttps%253A%252F%252Fexample.com%252Fb"));
     }
 
+    @Test
+    public void ambiguousDestinationsStayWrapped() {
+        for (String authority : new String[]{"trusted.example@other.example", "host%40other.example",
+                "host%5cother.example", "host%0aother.example", "host%2fother.example"}) {
+            String shim = "https://l.instagram.com/?u=" + Uri.encode("https://" + authority + "/");
+            assertEquals(shim, unwrapped(shim));
+        }
+    }
+
     /** Only a shim forwarding to a web page is skipped; anything else opens as Instagram asked. */
     @Test
     public void everythingElseOpensAsItCame() {

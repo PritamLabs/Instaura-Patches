@@ -282,12 +282,27 @@ public final class LinkCleaner {
     private static Uri shimDestination(Uri uri) {
         if (uri.isOpaque() || !isWebScheme(uri.getScheme())) return null;
         String host = uri.getHost();
-        if (host == null || !SHIM_HOSTS.contains(host.toLowerCase(Locale.ROOT))) return null;
+        if (host == null || !SHIM_HOSTS.contains(host.toLowerCase(Locale.ROOT))
+                || !plainAuthority(uri)) return null;
         String wrapped = uri.getQueryParameter("u");
         if (wrapped == null) return null;
         Uri target = Uri.parse(wrapped);
         String targetHost = target.getHost();
-        return isWebScheme(target.getScheme()) && targetHost != null && !targetHost.isEmpty() ? target : null;
+        return isWebScheme(target.getScheme()) && targetHost != null && !targetHost.isEmpty()
+                && plainAuthority(target) ? target : null;
+    }
+
+    // Leave ambiguous destinations on Instagram's original redirect path.
+    private static boolean plainAuthority(Uri uri) {
+        String authority = uri.getAuthority();
+        if (authority == null || authority.isEmpty()) return false;
+        for (int i = 0; i < authority.length(); i++) {
+            char ch = authority.charAt(i);
+            if (ch == '@' || ch == 92 || ch == '/' || ch == '?' || ch == '#' || ch == '%'
+                    || Character.isISOControl(ch) || Character.isWhitespace(ch)
+                    || Character.getType(ch) == Character.FORMAT) return false;
+        }
+        return true;
     }
 
     private static boolean isWebScheme(String scheme) {

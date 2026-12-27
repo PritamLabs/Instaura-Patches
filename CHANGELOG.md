@@ -1,5 +1,12 @@
 # Instaura changelog
 
+## 1.0.6 · Instaura Shield (development)
+
+- Cancel covered voice and video calls if the enabled confirmation cannot open. Ignore repeated answers and filter obscured touches on the positive button.
+- Keep ambiguous redirect destinations on the original Instagram or Facebook link path.
+- Respect per-setting export exclusions within the settings backup allowlist.
+- See [the verification and rollback guide](docs/cosmetics-port/V1.0.6.md).
+
 ## 1.0.5 · Native Performance & Universal Optimization (development)
 
 - Reuse unchanged scene shader inputs and schedule decorative redraws through Android's animation phase.
