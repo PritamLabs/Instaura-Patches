@@ -1,4 +1,4 @@
-name: Build Instaura V1.0.6 (source candidate)
+name: Build Instaura V1.0.7 (source candidate)
 on:
   workflow_dispatch:
 permissions:
@@ -68,7 +68,7 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p cosmetics-dist
-          bundle=patches/build/release/patches-1.0.6.mpp
+          bundle=patches/build/release/patches-1.0.7.mpp
           test -s "$bundle"
           original_sha='d34fba058dc200eb5cee07bf5e20acefa46864867e57947db66fc2579cdb7d98'
           test "$(sha256sum "$bundle" | cut -d' ' -f1)" != "$original_sha"
@@ -79,7 +79,7 @@ jobs:
           candidate = json.loads(Path("instaura-candidate.json").read_text())
           catalog = json.loads(Path("patches-list.json").read_text())
           version = candidate["version"]
-          assert version == "1.0.6" and candidate["artifact"] == f"Instaura-Patches-V{version}.mpp"
+          assert version == "1.0.7" and candidate["artifact"] == f"Instaura-Patches-V{version}.mpp"
           assert catalog["version"] == "v" + version, "Catalog version mismatch"
           assert len(catalog["patches"]) == 217, "Review changed patch count"
           with zipfile.ZipFile(sys.argv[1]) as z:
@@ -97,15 +97,15 @@ jobs:
               assert b"AdditionalCosmeticSitesKt" in z.read("classes.dex"), "Missing optional cosmetic patch code"
           PY
           python3 -I scripts/verify-security-dex.py "$bundle"
-          cp "$bundle" cosmetics-dist/Instaura-Patches-V1.0.6.mpp
+          cp "$bundle" cosmetics-dist/Instaura-Patches-V1.0.7.mpp
           cp patches/build/release/*.cdx.json cosmetics-dist/
           cp patches/build/release/bundle.sha256 cosmetics-dist/upstream-bundle.sha256
           cp patches-list.json cosmetics-dist/
           cp build/reports/build-identity/canonical-inputs.json cosmetics-dist/
-          (cd cosmetics-dist && sha256sum Instaura-Patches-V1.0.6.mpp *.cdx.json patches-list.json canonical-inputs.json > SHA256SUMS.txt && sha256sum -c SHA256SUMS.txt)
+          (cd cosmetics-dist && sha256sum Instaura-Patches-V1.0.7.mpp *.cdx.json patches-list.json canonical-inputs.json > SHA256SUMS.txt && sha256sum -c SHA256SUMS.txt)
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
-          name: Instaura-Patches-V1.0.6
+          name: Instaura-Patches-V1.0.7
           path: cosmetics-dist/
           if-no-files-found: error
       - name: Upload test results

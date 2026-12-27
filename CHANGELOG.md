@@ -1,5 +1,12 @@
 # Instaura changelog
 
+## 1.0.7 · Cosmetics RC1
+
+- Reuse picker previews, defer artwork creation and cancel callbacks on temporary detach.
+- Clear stale artwork after binding failures and allow retries.
+- Share character labels and dialog colors. Voice animation and elevation remain unchanged.
+- See [test results, limitations and rollback](docs/cosmetics-port/V1.0.7.md).
+
 ## 1.0.6 · Instaura Shield (development)
 
 - Cancel covered voice and video calls if the enabled confirmation cannot open. Ignore repeated answers and filter obscured touches on the positive button.
