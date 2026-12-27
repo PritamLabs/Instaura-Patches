@@ -1,8 +1,8 @@
 {
   "created_at": "2026-12-27T01:25:09",
-  "description": "Instaura 1.0.7 Cosmetics RC1 for Instagram 460.0.0.45.74. Reusable previews and on-demand artwork. Pre-release. Device testing pending.",
+  "description": "### Improvements\n- Reuse live previews as you scroll through Cosmetics.\n- Load artwork only when a preview needs it.\n\n### Bug Fixes\n- Clear stale previews and retry failed selections.",
   "download_url": "https://raw.githubusercontent.com/PritamLabs/Instaura-Patches/f23d9aeb5596a2843f4b5171f917b0ecdc3ff451/Instaura-Patches-V1.0.7.mpp",
   "signature_download_url": "",
   "version": "1.0.7",
-  "page_url": "https://github.com/PritamLabs/Instaura-Patches/releases/tag/v1.0.7-rc.1"
+  "page_url": "https://github.com/PritamLabs/Instaura-Patches/releases/tag/v1.0.7"
 }
