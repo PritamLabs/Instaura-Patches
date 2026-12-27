@@ -27,6 +27,11 @@ def classes(data):
             yield string(uint(uint(60) + 4 * string_index))
 
 
+def has_grouped_rule(data):
+    fields = b"(phone_number|mobile_number|verification_code|otp|backup_code|recovery_code|two_factor_code|login_code)"
+    digits = rb"(?=[+(0-9])[+()0-9. \t-]*[0-9)](?![a-z0-9])"
+    return any(fields in part and part.endswith(digits) for part in data.split(b"\0"))
+
 required = {
     "classes.dex": ("AdditionalCosmeticSitesKt",),
     "extensions/instagram.mpe": ("feed/LikeConfirm", "profile/FollowConfirm", "feed/ConfirmDialog",
@@ -40,6 +45,6 @@ with zipfile.ZipFile(sys.argv[1]) as archive:
         for name in names:
             if not any(c.endswith(("/" + name + ";").encode()) for c in defined):
                 raise ValueError(f"{entry} missing definition for {name}")
-        if entry.endswith("shared.mpe") and b"phone_number|mobile_number|otp|verification_code" not in data:
+        if entry.endswith("shared.mpe") and not has_grouped_rule(data):
             raise ValueError("Missing grouped number protection in shared extension")
         print(entry, hashlib.sha256(data).hexdigest())
