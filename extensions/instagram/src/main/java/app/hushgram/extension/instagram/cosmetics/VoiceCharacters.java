@@ -35,6 +35,8 @@ public final class VoiceCharacters {
     private static boolean ordered;
     private static final class Motion extends java.lang.ref.WeakReference<android.view.View> {
         int signature;
+        boolean direct;
+        int layer=-1;
         long until;
         float lastHead=Float.NaN;
         Motion(android.view.View v){super(v);}
@@ -50,13 +52,48 @@ public final class VoiceCharacters {
         switch(lastDraw){
             case 1:return "Voice view reached. No matching bars yet.";
             case 2:return "Native waveform styled. No movement detected yet.";
-            case 5:return "Voice view reached. Using the recording accent without direct bars.";
+            case 5:return "Recorder waveform tint applied through native layer.";
+            case 8:return "Recorder accent only. Native layer unavailable.";
             case 6:return "Waveform styled. Animation active.";
             case 7:return "Voice view reached. Motion paused by system or visibility.";
             case 3:return "Voice character is off.";
             case 4:return "Voice renderer fell back to Instagram.";
             default:return "No native voice draw detected since app start.";
         }
+    }
+    private static final Paint TINT=new Paint(Paint.ANTI_ALIAS_FLAG);
+    private static final Matrix FLOW=new Matrix();
+    private static int tintA,tintB;
+    private static LinearGradient gradient;
+    private static boolean recorder(android.view.View v){
+        return v.getClass().getName().equals("com.facebook.xapp.messaging.feature.audiomessage.waveforms.VoiceVisualizer");
+    }
+
+    // Only composite inside our isolated recorder layer. SRC_ATOP keeps the
+    // native alpha mask, including gaps and the played/unplayed contrast.
+    private static boolean closeLayer(Canvas c,Motion state,boolean tint){
+        int save=state.layer;
+        if(save<0)return false;
+        state.layer=-1;
+        try {
+            if(!tint)return false;
+            if(gradient==null || tintA!=palette[0] || tintB!=palette[1]){
+                gradient=new LinearGradient(0,0,1,0,new int[]{palette[0],palette[1]},null,Shader.TileMode.MIRROR);
+                tintA=palette[0];tintB=palette[1];
+                TINT.setXfermode(new android.graphics.PorterDuffXfermode(android.graphics.PorterDuff.Mode.SRC_ATOP));
+                TINT.setAlpha(224);
+            }
+            float span=50*dp;
+            FLOW.setScale(span,1);
+            FLOW.postTranslate((t%2f)*span,0);
+            gradient.setLocalMatrix(FLOW);
+            TINT.setShader(gradient);
+            c.drawPaint(TINT);
+            return true;
+        } catch(RuntimeException|LinkageError failure){
+            report(failure);
+            return false;
+        } finally { c.restoreToCount(save); }
     }
     public static void begin(android.view.View v, Canvas c) {
         if (android.os.Looper.myLooper()!=android.os.Looper.getMainLooper()) return;
@@ -75,6 +112,12 @@ public final class VoiceCharacters {
             signature=17; opacity=0;
             bars=0; head=played=Float.NEGATIVE_INFINITY;
             frame=new java.lang.ref.WeakReference<>(c);
+            active.layer=-1;
+            if(!active.direct && recorder(v) && v.getWidth()>=16*dp && v.getHeight()>=4*dp
+                    && v.getHeight()<=128*dp && v.getWidth()<=1024*dp){
+                try { active.layer=c.saveLayer(0,0,v.getWidth(),v.getHeight(),null); }
+                catch(RuntimeException|LinkageError failure){ report(failure); }
+            }
         } catch(RuntimeException|LinkageError ignored) { frame=null; report(ignored); }
     }
 
@@ -204,14 +247,17 @@ public final class VoiceCharacters {
         Canvas c=frame.get(); frame=null;
         Motion state=active;active=null;
         android.view.View v=state==null?null:state.get();
-        if(c==null || v==null || v.getWidth()<16*dp || v.getHeight()<4*dp) return;
+        if(c==null || state==null)return;
+        state.direct=bars>=3;
+        boolean tinted=closeLayer(c,state,!state.direct);
+        if(v==null || v.getWidth()<16*dp || v.getHeight()<4*dp) return;
         int save=c.save();
         try {
             long now=android.os.SystemClock.uptimeMillis();
             boolean fallback=bars<3 || opacity<32;
             if(fallback){
                 // No measured progress. Decorate a fixed edge only on the known recorder.
-                if(!v.getClass().getName().equals("com.facebook.xapp.messaging.feature.audiomessage.waveforms.VoiceVisualizer"))return;
+                if(!recorder(v))return;
                 head=v.getWidth()-7*dp;mid=v.getHeight()/2f;width=2*dp;
             }else if(Float.isFinite(played))head=played;
             else if(ordered && Float.isFinite(boundary))head=boundary;
@@ -224,7 +270,7 @@ public final class VoiceCharacters {
                 play=(state.until-now)/450f;
                 CosmeticMotion.request(v,33);
             }
-            lastDraw=t==0?7:fallback?5:play>0?6:2;
+            lastDraw=fallback && !tinted && !state.direct?8:t==0?7:tinted?5:play>0?6:2;
             if(CountryArt.is(previous)) CountryArt.icon(c,previous,head,mid,15*dp,t);
             else drawPearl(c,head,mid,width,dp,palette,play,t);
         } catch(RuntimeException|LinkageError ignored) {
