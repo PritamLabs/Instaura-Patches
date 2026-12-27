@@ -26,9 +26,18 @@ final class DialogChoices extends BaseAdapter {
     private final ListAdapter source;
     private final ScreenColors colors;
 
+    private final ColorStateList indicator, titleColors, ripple;
+
     DialogChoices(ListAdapter source, ScreenColors colors) {
         this.source = source;
         this.colors = colors;
+        titleColors = ScreenColors.dimmedWhenDisabled(colors.title);
+        ripple = ScreenColors.interactionRipple(colors.heading);
+        indicator = new ColorStateList(new int[][]{
+                {-android.R.attr.state_enabled, android.R.attr.state_checked},
+                {-android.R.attr.state_enabled}, {android.R.attr.state_checked}, {}},
+                new int[]{ScreenColors.half(colors.heading), ScreenColors.half(colors.summary),
+                        colors.heading, colors.summary});
     }
 
     /** Puts [adapter] on [list] with the same rows checked: a new adapter clears ListView's checks. */
@@ -58,20 +67,15 @@ final class DialogChoices extends BaseAdapter {
         if (row instanceof TextView) {
             TextView choice = (TextView) row;
             float density = row.getResources().getDisplayMetrics().density;
-            choice.setTextColor(ScreenColors.dimmedWhenDisabled(colors.title));
+            choice.setTextColor(titleColors);
             choice.setTextSize(16);
-            choice.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
+
             choice.setSingleLine(false);
             choice.setMaxLines(Integer.MAX_VALUE);
             if (choice instanceof CheckedTextView) {
                 choice.setTypeface(Typeface.create("sans-serif", Typeface.NORMAL));
                 choice.setMinHeight(Math.round(48 * density));
                 choice.setMinimumHeight(Math.round(48 * density));
-                ColorStateList indicator = new ColorStateList(new int[][]{
-                        {-android.R.attr.state_enabled, android.R.attr.state_checked},
-                        {-android.R.attr.state_enabled}, {android.R.attr.state_checked}, {}},
-                        new int[]{ScreenColors.half(colors.heading), ScreenColors.half(colors.summary),
-                                colors.heading, colors.summary});
                 ((CheckedTextView) choice).setCheckMarkTintList(indicator);
                 // Material's framework layout uses a start drawable for its radio indicator.
                 for (android.graphics.drawable.Drawable drawable : choice.getCompoundDrawablesRelative()) {
@@ -88,7 +92,7 @@ final class DialogChoices extends BaseAdapter {
                 GradientDrawable press = new GradientDrawable();
                 press.setColor(android.graphics.Color.WHITE);
                 press.setCornerRadius(Math.round(8 * density));
-                choice.setBackground(new RippleDrawable(ScreenColors.interactionRipple(colors.heading),
+                choice.setBackground(new RippleDrawable(ripple,
                         new InsetDrawable(background, inset, 0, inset, 0),
                         new InsetDrawable(press, inset, 0, inset, 0)).mutate());
                 // A native choice is a compact full-width row, with room to grow when text wraps.
@@ -97,6 +101,7 @@ final class DialogChoices extends BaseAdapter {
                         Math.round(24 * density), verticalPadding);
                 return row;
             }
+            choice.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
             int gap = Math.round(4 * density);
             int side = Math.round(18 * density);
             choice.setMinHeight(Math.round(48 * density) + 2 * gap);
@@ -104,7 +109,7 @@ final class DialogChoices extends BaseAdapter {
             surface.setColor(colors.choiceFill(colors.card));
             surface.setStroke(Math.round(density), colors.interactionOutline(colors.outline));
             surface.setCornerRadius(Math.round(12 * density));
-            choice.setBackground(new RippleDrawable(ScreenColors.interactionRipple(colors.heading),
+            choice.setBackground(new RippleDrawable(ripple,
                     new InsetDrawable(surface, side, gap, side, gap), null).mutate());
             // Rounding both sides up at densities such as 450dpi exceeds the measured 48dp row.
             int verticalPadding = (int) (12 * density) + gap;

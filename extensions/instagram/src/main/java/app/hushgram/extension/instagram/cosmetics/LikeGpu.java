@@ -92,7 +92,9 @@ final class LikeGpu {
     private LikeGpu(int style) {
         this.style = style;
         country = ExtraShaders.hasScene(style);
-        bar = new RuntimeShader(SeekBarShaders.source(style));
+        // Non-scene bars reset every shared uniform before drawing. Country
+        // scenes have private uScene state, so keep those programs separate.
+        bar = country ? new RuntimeShader(SeekBarShaders.source(style)) : SeekBarGpu.program(style);
         heart = new RuntimeShader(ExtraShaders.heart(style));
         barPaint.setShader(bar);
         heartPaint.setShader(heart);

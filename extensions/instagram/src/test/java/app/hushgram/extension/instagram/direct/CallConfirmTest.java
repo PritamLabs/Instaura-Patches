@@ -83,6 +83,17 @@ public class CallConfirmTest {
     }
 
     @Test
+    public void twoQueuedAnswersStartOnlyOneCall() {
+        assertTrue(hold(false, true));
+        android.widget.Button yes = asked().getButton(DialogInterface.BUTTON_POSITIVE);
+        assertTrue(yes.getFilterTouchesWhenObscured());
+        yes.performClick();
+        yes.performClick();
+        ShadowLooper.idleMainLooper();
+        assertEquals(1, started.size());
+    }
+
+    @Test
     public void offTheCallGoesAhead() {
         assertFalse(hold(false, false));
         assertNull(ShadowAlertDialog.getLatestAlertDialog());
@@ -298,23 +309,23 @@ public class CallConfirmTest {
         }
     }
 
-    /** With no screen to ask on, or a failure, the call starts as it always did. */
+    /** A required confirmation cannot be bypassed by an unavailable screen. */
     @Test
-    public void withoutAScreenItFailsOpen() {
+    public void withoutAScreenItCancels() {
         Activity showing = Utils.getActivity();
         try {
             Utils.setActivity(null);
             screen = null;
-            assertFalse(hold(false, true));
+            assertTrue(hold(false, true));
             screen = new Object();
-            assertFalse(hold(false, true));
+            assertTrue(hold(false, true));
         } finally {
             Utils.setActivity(showing);
         }
         ActivityController<Activity> gone = Robolectric.buildActivity(Activity.class).setup();
         gone.pause().stop().destroy();
         screen = gone.get();
-        assertFalse(hold(false, true));
+        assertTrue(hold(false, true));
         assertTrue(started.isEmpty());
 
         CallConfirm.access = new CallConfirm.Starter() {
@@ -327,7 +338,7 @@ public class CallConfirmTest {
                 throw new IllegalStateException("no screen");
             }
         };
-        assertFalse(hold(false, true));
+        assertTrue(hold(false, true));
         assertFalse(HookStatus.missing(FamilyNames.ASK_BEFORE_CALL).isEmpty());
     }
 

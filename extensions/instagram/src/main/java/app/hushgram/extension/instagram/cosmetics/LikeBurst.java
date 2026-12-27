@@ -75,7 +75,7 @@ public final class LikeBurst {
                 return true;
             } catch (Throwable e) {                       // a driver that rejects the shader gets the drawn one
                 gpu = false;
-                android.util.Log.w("InstaEclipse", "like shader " + style + " failed: " + e);
+                android.util.Log.w("InstaEclipse", "like shader " + style + " failed: " + e.getClass().getSimpleName());
             }
         }
         float s = size * 0.5f;

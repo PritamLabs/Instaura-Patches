@@ -136,4 +136,16 @@ public class DiagnosticEventFormatTest {
                 event(1_700_000_000_123L, "a message").format(),
                 event(1_700_000_000_124L, "a message").format());
     }
+
+    @Test public void exactBudgetForUnicodeNullsAndUnusualYears() throws Exception {
+        Field cache = DiagnosticEvent.class.getDeclaredField("formatted");
+        cache.setAccessible(true);
+        for (long time : new long[]{Long.MIN_VALUE, -1, 0, 1700000000123L, 253402300799999L,
+                253402300800000L, Long.MAX_VALUE}) {
+            DiagnosticEvent line = new DiagnosticEvent(DiagnosticCategory.OTHER, time, null, "🌙", "INFO", "a\nb");
+            int size = line.formattedLength();
+            if (time >= 0 && time < 253402300800000L) assertTrue(cache.get(line) == null);
+            assertEquals(line.format().length(), size);
+        }
+    }
 }

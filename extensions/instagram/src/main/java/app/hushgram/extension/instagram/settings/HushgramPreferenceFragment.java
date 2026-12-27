@@ -8068,6 +8068,9 @@ public final class HushgramPreferenceFragment extends AbstractPreferenceFragment
      * choice ({@link EmojiFonts#viewText}), so that sentence says some text keeps the phone's emoji.
      */
     static String emojiSummary(EmojiChoice choice, EmojiFonts.Hindrance hindrance) {
+        if (hindrance == EmojiFonts.Hindrance.UNREADABLE) {
+            return L10n.t("Using your phone's emoji. Choose the pack or file again to replace the unreadable font.");
+        }
         if (hindrance == EmojiFonts.Hindrance.NOT_KEPT) {
             return L10n.t("The emoji file isn't on this phone, so your phone's emoji show. Settings backups leave it out, "
                     + "so choose it again here.");
@@ -9502,16 +9505,25 @@ public final class HushgramPreferenceFragment extends AbstractPreferenceFragment
                 android.text.TextUtils.join(", ", missing)));
     }
 
+    // The nine selectors share immutable option text. Keep Android objects out of this cache.
+    private static final class CharacterOptions {
+        static final app.hushgram.extension.instagram.cosmetics.CharacterStyle[] styles = app.hushgram.extension.instagram.cosmetics.CharacterStyle.values();
+        static final String[] labels = new String[styles.length];
+        static final String[] descriptions = new String[styles.length];
+        static {
+            for (int i = 0; i < styles.length; i++) {
+                labels[i] = styles[i] == app.hushgram.extension.instagram.cosmetics.CharacterStyle.OFF ? "Original style" : styles[i].label;
+                descriptions[i] = styles[i] == app.hushgram.extension.instagram.cosmetics.CharacterStyle.OFF ? "Keep the existing appearance."
+                        : "InstaEclipse: " + styles[i].label + (styles[i].sourceId >= 13 ? " (Android 13+)" : "");
+            }
+        }
+    }
+
     static Preference cosmeticCharacterRow(Context context, int place) {
         EnumSetting<app.hushgram.extension.instagram.cosmetics.CharacterStyle> setting = place == 0 ? Settings.COSMETIC_FEED : place == 1 ? Settings.COSMETIC_REELS : place == 2 ? Settings.COSMETIC_STORY : place == 3 ? Settings.COSMETIC_RING : place == 4 ? Settings.COSMETIC_CHAT : place == 5 ? Settings.COSMETIC_REFRESH : place == 6 ? Settings.COSMETIC_TYPING : place == 7 ? Settings.COSMETIC_VOICE : Settings.COSMETIC_LIKE;
-        app.hushgram.extension.instagram.cosmetics.CharacterStyle[] styles = app.hushgram.extension.instagram.cosmetics.CharacterStyle.values();
-        String[] labels = new String[styles.length];
-        String[] descriptions = new String[styles.length];
-        for (int i = 0; i < styles.length; i++) {
-            labels[i] = styles[i] == app.hushgram.extension.instagram.cosmetics.CharacterStyle.OFF ? "Original style" : styles[i].label;
-            descriptions[i] = styles[i] == app.hushgram.extension.instagram.cosmetics.CharacterStyle.OFF ? "Keep the existing appearance."
-                    : "InstaEclipse: " + styles[i].label + (styles[i].sourceId >= 13 ? " (Android 13+)" : "");
-        }
+        app.hushgram.extension.instagram.cosmetics.CharacterStyle[] styles = CharacterOptions.styles;
+        String[] labels = CharacterOptions.labels;
+        String[] descriptions = CharacterOptions.descriptions;
         ChoiceRow<app.hushgram.extension.instagram.cosmetics.CharacterStyle> row = new ChoiceRow<>(context, setting, styles, descriptions, null);
         fill(row, setting, styles, labels, place == 0 ? "Feed character" : place == 1 ? "Reels character" : place == 2 ? "Story progress character" : place == 3 ? "Story ring character" : place == 4 ? "Chat scene character" : place == 5 ? "Pull-to-refresh character" : place == 6 ? "Typing character" : place == 7 ? "Voice message character" : "Independent double-tap character");
         return row;
@@ -13501,7 +13513,7 @@ public final class HushgramPreferenceFragment extends AbstractPreferenceFragment
             if (setting == null) return;
             E chosen = choices[0];
             for (E candidate : choices) {
-                if (candidate.name().equals(getValue())) chosen = candidate;
+                if (candidate.name().equals(getValue())) { chosen = candidate; break; }
             }
             setSummary(setting.isAvailable() ? summaries[chosen.ordinal()] : needs);
         }

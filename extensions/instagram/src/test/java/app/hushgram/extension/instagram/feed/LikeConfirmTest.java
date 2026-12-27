@@ -96,10 +96,10 @@ public class LikeConfirmTest {
                 HookStatus.report());
     }
 
-    /** A reel's Like button asks over the screen the button is on; one that isn't a view lets the tap through (#603). */
+    /** A reel's Like button asks over the screen the button is on; a missing view cancels the tap (#603). */
     @Test public void aReelsLikeAsksOverItsButtonsScreen() {
         Settings.ASK_BEFORE_LIKE.save(true);
-        assertFalse("no view, no screen", LikeConfirm.holdReel(new Object(), new Object(), null, null, null,
+        assertTrue("no view, no screen", LikeConfirm.holdReel(new Object(), new Object(), null, null, null,
                 "a", "b", "c", "d", null, 1, 0));
         assertNull("nothing asked", ShadowDialog.getLatestDialog());
 
@@ -139,7 +139,7 @@ public class LikeConfirmTest {
             assertNull(LikeConfirm.open());
 
             Utils.setActivity(null);
-            assertFalse("no screen in front", LikeConfirm.holdComment(new Object(), new Object(), Boolean.TRUE, "a", "b"));
+            assertTrue("no screen in front", LikeConfirm.holdComment(new Object(), new Object(), Boolean.TRUE, "a", "b"));
         } finally {
             Utils.setActivity(original);
         }
@@ -227,7 +227,7 @@ public class LikeConfirmTest {
         Activity showing = Utils.getActivity();
         try {
             Utils.setActivity(null);
-            assertFalse("nothing to show it over", like(new ContextWrapper(RuntimeEnvironment.getApplication())));
+            assertTrue("nothing to show it over", like(new ContextWrapper(RuntimeEnvironment.getApplication())));
             assertNull(ShadowDialog.getLatestDialog());
         } finally {
             Utils.setActivity(showing);
@@ -267,7 +267,7 @@ public class LikeConfirmTest {
     }
 
     /** Paused, unready, with no screen to ask on or throwing, the like goes through as Instagram's. */
-    @Test public void pausedUnreadyScreenlessAndThrowingLetTheLikeThrough() {
+    @Test public void pausedOrUnreadyPassThroughButDialogFailuresCancel() {
         Settings.ASK_BEFORE_LIKE.save(true);
         PauseForTests.pause(HushgramPause.Reason.SWITCH);
         assertFalse(like(activity));
@@ -275,18 +275,18 @@ public class LikeConfirmTest {
 
         SettingsContextRule.withoutContext(() -> assertFalse(like(activity)));
         SettingsContextRule.beforeThePauseIsDecided(() -> assertFalse(like(activity)));
-        assertFalse("no screen", like(null));
+        assertTrue("no screen", like(null));
         Activity showing = Utils.getActivity();
         try {
             Utils.setActivity(null);
-            assertFalse("no activity behind it", like(RuntimeEnvironment.getApplication()));
+            assertTrue("no activity behind it", like(RuntimeEnvironment.getApplication()));
         } finally {
             Utils.setActivity(showing);
         }
         activity.finish();
-        assertFalse("an activity going away", like(activity));
-        assertFalse("unpatched, the stub has none", LikeConfirm.hold(new Object(), null, null, null, null, 0));
-        assertFalse(LikeConfirm.hold(() -> { throw new IllegalStateException("no screen"); }, () -> likes++));
+        assertTrue("an activity going away", like(activity));
+        assertTrue("unpatched, the stub has none", LikeConfirm.hold(new Object(), null, null, null, null, 0));
+        assertTrue(LikeConfirm.hold(() -> { throw new IllegalStateException("no screen"); }, () -> likes++));
         assertNull("nothing asked", ShadowDialog.getLatestDialog());
         assertEquals(0, likes);
         String missing = HookStatus.missing(FamilyNames.ASK_BEFORE_LIKE).toString();

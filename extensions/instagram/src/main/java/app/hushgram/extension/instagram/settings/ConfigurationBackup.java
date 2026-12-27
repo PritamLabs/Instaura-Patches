@@ -540,6 +540,8 @@ public final class ConfigurationBackup {
                 Map<String, Setting<?>> allowed = eligible();
                 JSONObject values = new JSONObject();
                 for (Setting<?> setting : allowed.values()) {
+                    // The explicit portable list must also respect per-setting privacy exclusions.
+                    if (!setting.includeWithImportExport) continue;
                     Object value = setting.savedValue();
                     values.put(setting.key, new JSONObject().put("type", type(value))
                             .put("value", value instanceof Enum ? ((Enum<?>) value).name() : value));

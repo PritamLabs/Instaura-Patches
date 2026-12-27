@@ -189,6 +189,10 @@ public class Logger {
         String safe = DiagnosticRedactor.redact(longer ? raw.substring(0, REDACT_MAX_CHARS) : raw);
         // The last line is the one the cut split, so a value in it may be only partly there.
         if (longer) safe = safe.substring(0, Math.max(0, safe.lastIndexOf('\n'))) + "\n[cut]";
+        return capped(safe, max);
+    }
+
+    private static String capped(String safe, int max) {
         if (safe.length() <= max) return safe;
         int end = safe.lastIndexOf('\n', max);
         return safe.substring(0, end > max / 2 ? end : max) + "\n[cut]";
@@ -258,13 +262,11 @@ public class Logger {
         }
 
         // Do not include "morphe:" prefix in clipboard logs.
-        String managerToastString = className + ": " + logText;
-        LogBufferManager.appendEvent(category, className, logLevel.name(), logText);
-
-        // The buffer keeps the raw line, which the export redacts. The system log and the toast
-        // leave this process as they are, so they're redacted here, the trace written into the text.
-        String logTag = MORPHE_LOG_TAG_PREFIX + className;
-        String systemText = redacted(logText, ex, SYSTEM_LOG_MAX_CHARS);
+        String safeBody = LogBufferManager.recordEvent(category, className, logLevel.name(), logText);
+        String safeSource = explicitSource == null ? className : DiagnosticRedactor.forStorage(className, 512);
+        String logTag = MORPHE_LOG_TAG_PREFIX + safeSource;
+        String systemText = ex == null ? capped(safeBody, SYSTEM_LOG_MAX_CHARS)
+                : redacted(logText, ex, SYSTEM_LOG_MAX_CHARS);
         switch (logLevel) {
             case DEBUG:
                 Log.d(logTag, systemText);
@@ -277,9 +279,9 @@ public class Logger {
                 break;
         }
 
-        if (showToast && TOASTED_ERRORS.size() < MAX_TOASTED_ERRORS
-                && TOASTED_ERRORS.add(managerToastString)) {
-            Utils.showToastLong(redacted(managerToastString, null, TOAST_MAX_CHARS));
+        if (showToast && TOASTED_ERRORS.size() < MAX_TOASTED_ERRORS) {
+            String toast = capped(safeSource + ": " + safeBody, TOAST_MAX_CHARS);
+            if (TOASTED_ERRORS.add(toast)) Utils.showToastLong(toast);
         }
     }
 

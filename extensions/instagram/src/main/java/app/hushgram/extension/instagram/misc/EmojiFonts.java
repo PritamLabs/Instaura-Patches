@@ -35,7 +35,6 @@ import java.util.Locale;
 import app.hushgram.extension.instagram.settings.FamilyNames;
 import app.hushgram.extension.instagram.settings.Settings;
 import app.hushgram.extension.instagram.stories.StoryEmoji;
-import app.hushgram.extension.shared.L10n;
 import app.hushgram.extension.shared.Logger;
 import app.hushgram.extension.shared.Utils;
 import app.hushgram.extension.shared.diagnostics.HookStatus;
@@ -63,7 +62,7 @@ import app.hushgram.extension.shared.diagnostics.HookStatus;
  * match the ones {@link EmojiChoice} names. A picked file is kept only when it has color emoji. The
  * font is read once per process, so a change shows fully after a restart. Every hook fails open:
  * with the phone's emoji chosen, HushGram paused, the settings not read yet, a file that won't load
- * (one toast says so) or anything thrown, Instagram's emoji draw as before.
+ * (details stay in settings) or anything thrown, Instagram's emoji draw as before.
  */
 public final class EmojiFonts {
     /** The folder in Instagram's own files where the chosen emoji font is kept, and its name there. */
@@ -366,7 +365,7 @@ public final class EmojiFonts {
         return active() == null ? null : mark;
     }
 
-    /** The kept font, read once per process. A file that won't load answers null and says so once. */
+    /** The kept font, read once per process. Cache a failed read silently until restart. */
     @Nullable
     private static Typeface typeface() {
         Object known = read;
@@ -374,9 +373,12 @@ public final class EmojiFonts {
         synchronized (EmojiFonts.class) {
             if (read != UNREAD) return (Typeface) read;
             Context context = Utils.getContext();
+            // Early startup is transient. Do not cache a missing context as a broken font.
+            if (context == null) return null;
             Typeface loaded = loadKept(context);
-            if (loaded == null) Utils.showToastLong(L10n.t("Couldn't load your emoji, so the phone's show."));
-            else if (!fontProvider(context)) {
+            read = loaded;
+            if (loaded == null) return null;
+            if (!fontProvider(context)) {
                 Logger.printInfo(() -> "Emoji: no system app offers EmojiCompat its emoji font, so EmojiCompat's text keeps "
                         + "the phone's emoji and the chosen emoji draw in Instagram's own text views, text layout views, "
                         + "Litho text, rendercore text and Compose text (EmojiFonts.viewText, layoutText, lithoText, "
@@ -386,7 +388,6 @@ public final class EmojiFonts {
                         + "views, text layout views, Litho text, rendercore text and Compose text (EmojiFonts.viewText, "
                         + "layoutText, lithoText, rendercoreText, composeText)");
             }
-            read = loaded;
             return loaded;
         }
     }
@@ -424,6 +425,9 @@ public final class EmojiFonts {
     public static Hindrance hindrance(@Nullable Context context, EmojiChoice choice) {
         if (context == null || choice == EmojiChoice.PHONE) return Hindrance.NONE;
         if (!kept(context).isFile()) return Hindrance.NOT_KEPT;
+        if (read == null && !installedNow && choice == Settings.EMOJI_FONT.savedValue()) {
+            return Hindrance.UNREADABLE;
+        }
         return fontProvider(context) ? Hindrance.NONE : Hindrance.NO_FONT_PROVIDER;
     }
 
@@ -432,6 +436,8 @@ public final class EmojiFonts {
         NONE,
         /** The choice is saved with no font kept, as after a settings restore: backups leave the file out. */
         NOT_KEPT,
+        /** The retained file failed validation or Android could not load it. */
+        UNREADABLE,
         /** No system app offers EmojiCompat its emoji font, so Instagram's EmojiCompat never loads. */
         NO_FONT_PROVIDER
     }
@@ -498,7 +504,9 @@ public final class EmojiFonts {
 
     /** Whether [choice]'s font is the one kept now, so choosing it again downloads nothing. */
     public static boolean keeps(Context context, EmojiChoice choice) {
-        return choice == Settings.EMOJI_FONT.savedValue() && kept(context).isFile();
+        // Permit an explicit retry for a failed pack, but never redownload a pending replacement.
+        return (read != null || installedNow) && choice == Settings.EMOJI_FONT.savedValue()
+                && kept(context).isFile();
     }
 
     /** A new file was kept: the change shows after a restart, even when the choice reads the same. */

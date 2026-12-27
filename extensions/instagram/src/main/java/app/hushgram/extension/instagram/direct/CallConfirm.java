@@ -13,7 +13,7 @@ import java.lang.ref.WeakReference;
 import java.util.function.BooleanSupplier;
 
 import app.hushgram.extension.instagram.settings.FamilyNames;
-import app.hushgram.extension.instagram.settings.ScreenColors;
+import app.hushgram.extension.instagram.feed.ConfirmDialog;
 import app.hushgram.extension.instagram.settings.Settings;
 import app.hushgram.extension.shared.L10n;
 import app.hushgram.extension.shared.Utils;
@@ -44,8 +44,8 @@ import app.hushgram.extension.shared.diagnostics.HookStatus;
  * holds only taps on its own screen: a tap on a screen opened over it, a chat opened from a
  * notification say, closes it and asks there instead.
  *
- * <p>The hook fails open: with the switch off, HushGram paused, no screen to ask on or anything
- * thrown, the call starts as it always did.
+ * <p>Once confirmation is required, an unavailable screen or a failed dialog cancels
+ * the covered call. Disabled and paused hooks keep Instagram's usual behaviour.
  */
 public final class CallConfirm {
     /** The step a failure is reported under. */
@@ -106,38 +106,28 @@ public final class CallConfirm {
     }
 
     static boolean hold(Object starter, Object thread, Object entry, Object coWatch, boolean video, BooleanSupplier on) {
+        boolean required = false;
         try {
             HookStatus.invoked(FamilyNames.ASK_BEFORE_CALL);
-            if (starter == null || !on.getAsBoolean() || starting) return false;
+            if (starter == null || starting || !on.getAsBoolean()) return false;
+            required = true;
             Activity activity = asksOver(access.context(starter));
-            if (activity == null || activity.isFinishing() || activity.isDestroyed()) return false;
+            if (activity == null || activity.isFinishing() || activity.isDestroyed()) return true;
             AlertDialog showing = question();
-            if (up(showing)) {
-                if (activityOf(showing.getContext()) == activity) return true;
-                // Up over another screen, under this one: it goes, and this tap is asked about here.
-                open = null;
-                try {
-                    showing.dismiss();
-                } catch (Throwable ignored) {
-                    // Its window is already gone, which is as good as dismissed.
-                }
-            }
-            AlertDialog question = new AlertDialog.Builder(activity)
-                    .setTitle(L10n.t(video ? "Start a video call?" : "Start a voice call?"))
-                    .setPositiveButton(L10n.t("Call"), (dialog, which) -> call(starter, thread, entry, coWatch, video))
-                    .setNegativeButton(L10n.t("Cancel"), null)
-                    .create();
-            question.setOnDismissListener(dialog -> {
-                if (question() == dialog) open = null;
-            });
-            open = new WeakReference<>(question);
-            question.show();
-            ScreenColors.dialog(question);
+            if (ConfirmDialog.up(showing, activity)) return true;
+            open = null;
+            ConfirmDialog.drop(showing);
+            AlertDialog prompt = ConfirmDialog.ask(activity,
+                    L10n.t(video ? "Start a video call?" : "Start a voice call?"),
+                    L10n.t("Call"), () -> call(starter, thread, entry, coWatch, video),
+                    null, gone -> { if (question() == gone) open = null; });
+            if (prompt == null) return true;
+            open = new WeakReference<>(prompt);
             HookStatus.counted(FamilyNames.ASK_BEFORE_CALL, ASKED);
             return true;
         } catch (Throwable failure) {
             HookStatus.threw(FamilyNames.ASK_BEFORE_CALL, ASK, failure);
-            return false;
+            return required;
         }
     }
 
@@ -174,7 +164,7 @@ public final class CallConfirm {
 
     /**
      * The activity a call's question goes over: the one behind [context], or the one showing when
-     * [context] leads to none, since a call with nothing to ask over starts unasked.
+     * [context] leads to none. A missing screen cancels a covered call.
      */
     private static Activity asksOver(Object context) {
         Activity activity = activityOf(context);

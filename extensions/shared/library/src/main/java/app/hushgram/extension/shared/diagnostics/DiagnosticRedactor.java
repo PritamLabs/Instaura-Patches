@@ -63,6 +63,9 @@ public final class DiagnosticRedactor {
                     + "|guided|guides|guiding|guidance|guide|misguided|fluidity|fluid|liquid|squid|druid|authors"
                     + "|authored|authoring|author|authorize|authorized|authorizes|authorizing|unauthorized"
                     + "|authorities|authority)";
+    // Explicit DM payload fields only. Generic message and text labels also carry diagnostics.
+    private static final String MESSAGE_FIELDS = "(?:(?:direct[_-]?)?message|dm)[_-]?(?:text|body)";
+
     /**
      * Credential and device names. sessionid, ds_user_id and ig_did make up an Instagram session,
      * and X-IG-WWW-Claim, X-MID and the IG-U- headers go with its requests. c_user, xs and datr are
@@ -77,6 +80,7 @@ public final class DiagnosticRedactor {
      * so a name that is wholly one of {@link #ORDINARY_WORDS} keeps its value. The list is short on
      * purpose: a name nobody thought of stays hidden.
      */
+    private static final String CODE_FIELDS = "verification_code|otp|backup_code|recovery_code|two_factor_code|login_code";
     private static final String CREDENTIAL_NAMES =
             "[a-z0-9_-]*(?:token|session|sessionid|secret|password|passwd|passphrase|passcode|signature"
                     + "|cookie|credential|api_?key|access_?key|private_?key|device[_-]?id|install[_-]?id"
@@ -84,7 +88,9 @@ public final class DiagnosticRedactor {
                     + "|machine[_-]?id|advertiser[_-]?id|advertising[_-]?id"
                     + "|adid)[a-z0-9_-]*"
                     + "|(?!" + ORDINARY_WORDS + "(?![a-z0-9_]|-(?!>)))[a-z0-9_-]*(?:sid|uid|iid|auth)[a-z0-9_-]*"
-                    + "|xs|fr|sb|pwd";
+                    + "|xs|fr|sb|pwd|mid|rur|shbid|shbts|csrf|lsd|x-fb-lsd|x-csrf|ig_direct_region_hint|x-ig-set-www-claim"
+                    + "|email|email_address|phone_number|mobile_number|" + CODE_FIELDS
+                    + "|" + MESSAGE_FIELDS;
     /** Names whose unquoted value can hold spaces and semicolons, so it runs to the end of its line. */
     private static final String PASSWORD_NAMES = "[a-z0-9_-]*(?:password|passwd|passphrase|passcode)[a-z0-9_-]*|pwd";
     /**
@@ -169,7 +175,7 @@ public final class DiagnosticRedactor {
     /** Where a credential's or an id's object or list starts: its name, the separator, then { or [. */
     private static final Pattern BLOCK_START = Pattern.compile("(?i)" + EDGE + "(" + CREDENTIAL_NAMES + "|"
             + USER_ID_NAMES + "|" + CONTENT_ID_NAMES + ")" + SEPARATOR + "(?=[\\[{])");
-    /** How far an object or list is followed before it's cut at the end of its first line. */
+    /** How far to follow an object or list before omitting the remaining input. */
     private static final int BLOCK_MAX_CHARS = 8_192;
     /**
      * Ids are printed in comma separated lists, and the value pattern the credential rule uses
@@ -272,6 +278,15 @@ public final class DiagnosticRedactor {
     private static final Pattern NAME_VALUE_PAIR_RULE = Pattern.compile(NAME_VALUE_PAIR);
     private static final Pattern HEADER_RULE = Pattern.compile(HEADER);
     private static final Pattern BARE_SCHEME_RULE = Pattern.compile(BARE_SCHEME);
+    // Drop the entire unquoted payload, including spaces, but keep the next stack frame.
+    private static final Pattern PRIVATE_QUOTE = Pattern.compile(
+            "(?i)" + EDGE + "(" + MESSAGE_FIELDS + "|phone_number|mobile_number|" + CODE_FIELDS + ")"
+                    + SEPARATOR + "([\"'])");
+    private static final Pattern GROUPED_NUMBER = Pattern.compile(
+            "(?i)" + EDGE + "(phone_number|mobile_number|" + CODE_FIELDS + ")" + SEPARATOR
+                    + "(?=[+(0-9])[+()0-9. \\t-]*[0-9)](?![a-z0-9])");
+    private static final Pattern MESSAGE_RULE = Pattern.compile(
+            "(?i)" + EDGE + "(" + MESSAGE_FIELDS + ")" + SEPARATOR + "(?:\\[omitted\\]|" + QUOTED + "|[^\\r\\n]*)");
     private static final Pattern PASSWORD_RULE = Pattern.compile(
             "(?i)" + EDGE + "(" + PASSWORD_NAMES + ")" + SEPARATOR + "(?:" + QUOTED + "|[^\\r\\n]*)");
     private static final Pattern CREDENTIAL_RULE = Pattern.compile("(?i)" + EDGE + "(" + CREDENTIAL_NAMES + ")" + SEPARATOR
@@ -294,9 +309,43 @@ public final class DiagnosticRedactor {
         return plain == once ? once : withoutPrivateValues(plain);
     }
 
+    /** Never retain raw text if a platform regex fails. Discard any partial last line. */
+    public static String forStorage(String text, int limit) {
+        if (text == null || text.isEmpty()) return "";
+        if (limit <= 0) return "[cut]";
+        try {
+            if (text.length() <= limit) return redact(text);
+            int end = Math.max(0, text.lastIndexOf('\n', limit - 1));
+            return redact(text.substring(0, end)) + "\n[cut]";
+        } catch (RuntimeException | StackOverflowError unavailable) {
+            return "[diagnostic omitted]";
+        }
+    }
+
     /** Every rule, in order. */
+    // Scan literal quotes once. Line breaks are data inside quoted fields.
+    // An unclosed quote has no trustworthy boundary, so omit its entire tail.
+    private static String hidePrivateQuotes(String text) {
+        Matcher m = PRIVATE_QUOTE.matcher(text);
+        StringBuilder out = null;
+        int from = 0;
+        while (from < text.length() && m.find(from)) {
+            if (out == null) out = new StringBuilder(text.length());
+            out.append(text, from, m.start()).append(m.group(1)).append("=[omitted]");
+            char quote = text.charAt(m.end() - 1);
+            from = m.end();
+            while (from < text.length()) {
+                char ch = text.charAt(from++);
+                if (ch == quote) break;
+                if (ch == '\\' && from < text.length()) from++;
+            }
+        }
+        return out == null ? text : out.append(text, from, text.length()).toString();
+    }
+
     private static String withoutPrivateValues(String text) {
-        String passed = text;
+        String passed = hidePrivateQuotes(text);
+        passed = GROUPED_NUMBER.matcher(passed).replaceAll("$1=[omitted]");
         passed = ISOLATED_NAME_RULE.matcher(passed).replaceAll("[name omitted]");
         passed = HANDLE_RULE.matcher(passed).replaceAll("[handle omitted]");
         passed = URL_RULE.matcher(passed).replaceAll("[url omitted]");
@@ -307,6 +356,7 @@ public final class DiagnosticRedactor {
         passed = BARE_SCHEME_RULE.matcher(passed).replaceAll("$1 [omitted]");
         passed = PASSWORD_RULE.matcher(passed).replaceAll("$1=[omitted]");
         passed = withoutCredentialBlocks(passed);
+        passed = MESSAGE_RULE.matcher(passed).replaceAll("$1=[omitted]");
         passed = CREDENTIAL_RULE.matcher(passed).replaceAll("$1=[omitted]");
         passed = USER_ID_RULE.matcher(passed).replaceAll("$1=[omitted]");
         passed = CONTENT_ID_RULE.matcher(passed).replaceAll("$1=[omitted]");
@@ -376,7 +426,7 @@ public final class DiagnosticRedactor {
     }
 
     /**
-     * Just past the bracket that closes the one at [open], or the end of its line when none does
+     * Just past the bracket that closes the one at [open], or the end of the input when none does
      * within {@link #BLOCK_MAX_CHARS}. A text that ends first, such as a log line cut to a length,
      * ends inside the block, so all of what's left is the block. A quote opens or closes a string
      * when it's escaped the way the object's first quote is, so JSON inside a JSON string is read
@@ -402,9 +452,7 @@ public final class DiagnosticRedactor {
                 }
             }
         }
-        if (limit == text.length() && depth > 0) return limit;
-        int line = open;
-        while (line < text.length() && text.charAt(line) != '\n' && text.charAt(line) != '\r') line++;
-        return line;
+        // No verified closing bracket. A later line can still contain the private payload.
+        return text.length();
     }
 }

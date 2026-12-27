@@ -20,6 +20,8 @@ import java.util.WeakHashMap;
 public final class RingCharacters {
     private static final WeakHashMap<View,RingArt> ARTS = new WeakHashMap<>();
     private static Class<?> inspected;
+    // Use a single last-class hit, never a map retaining every observed subclass.
+    private static Class<?> resolvedView;
     private static Field state,mode,box,gradient;
     private static Field[] colors;
     private static Method width;
@@ -31,8 +33,11 @@ public final class RingCharacters {
     }
     private static boolean named(Object o,String name){return o instanceof Enum<?> && ((Enum<?>)o).name().equals(name);}
     private static boolean fields(Class<?> type) {
+        if (type != null && type == resolvedView) return verified;
+        Class<?> actual = type;
         while(type!=null&&!type.getName().equals("com.instagram.ui.widget.gradientspinner.GradientSpinner"))type=type.getSuperclass();
         if(type==null)return false;
+        resolvedView = actual;
         if (type == inspected) return verified;
         inspected=type; verified=false; state=mode=box=gradient=null; width=null;
         ArrayList<Field> cs=new ArrayList<>();

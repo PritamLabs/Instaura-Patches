@@ -42,6 +42,8 @@ public final class ConfirmDialog {
         AlertDialog dialog = new AlertDialog.Builder(activity)
                 .setTitle(question)
                 .setPositiveButton(yes, (shown, which) -> {
+                    // Android queues button callbacks. Ignore stale and duplicate answers.
+                    if (answered[0] || !up((Dialog) shown, activity)) return;
                     answered[0] = true;
                     onYes.run();
                 })
@@ -54,8 +56,16 @@ public final class ConfirmDialog {
                     }
                 })
                 .create();
-        dialog.show();
-        ScreenColors.dialog(dialog);
+        try {
+            dialog.show();
+            dialog.getButton(AlertDialog.BUTTON_POSITIVE).setFilterTouchesWhenObscured(true);
+            ScreenColors.dialog(dialog);
+        } catch (RuntimeException failure) {
+            // Never leave a live confirmation behind after the caller has cancelled its action.
+            dialog.setOnDismissListener(null);
+            drop(dialog);
+            throw failure;
+        }
         return dialog;
     }
 

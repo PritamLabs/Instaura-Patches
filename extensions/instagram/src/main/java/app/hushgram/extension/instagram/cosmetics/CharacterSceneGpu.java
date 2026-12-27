@@ -14,10 +14,37 @@ import java.util.Set;
 final class CharacterSceneGpu {
     private static final Map<Integer, Program> CACHE = new LinkedHashMap<>(12, .75f, true);
     private static final Set<Integer> PENDING = new HashSet<>(), FAILED = new HashSet<>();
-    private static final Paint PAINT = new Paint();
     private static final class Program {
         final RuntimeShader shader;
         final boolean pack;
+        // Set only while drawing under this program's lock. The LRU bounds these objects too.
+        final Paint paint = new Paint();
+        private float a, b, clock;
+        private boolean night, initialized, ring;
+        void uniforms(boolean isRing, float x, float y, float time, boolean dark) {
+            boolean fresh = !initialized || ring != isRing;
+            if (fresh || x != a || y != b) {
+                if (isRing) {
+                    float outer = x + y / 2f, inner = Math.max(0f, outer - y * 2.25f), m = x + y * 1.7f;
+                    if (pack) {
+                        shader.setFloatUniform("iResolution", 2*m, 2*m);
+                        shader.setFloatUniform("iInner", inner);
+                        shader.setFloatUniform("iOuter", outer);
+                    } else {
+                        shader.setFloatUniform("uC", m, m);
+                        shader.setFloatUniform("uR", x);
+                        shader.setFloatUniform("uW", y);
+                        shader.setFloatUniform("uA", inner);
+                    }
+                } else shader.setFloatUniform(pack ? "iResolution" : "uRes", x, y);
+            }
+            if (fresh || night != dark) shader.setFloatUniform(pack ? "iDark" : "uDark", dark ? 1f : 0f);
+            if (fresh || time != clock) {
+                float period = (isRing ? SceneShaders.RING_LOOP : SceneShaders.CHAT_LOOP) / 1000f;
+                shader.setFloatUniform(pack ? "iTime" : "uT", pack ? time : time % period);
+            }
+            a=x; b=y; clock=time; ring=isRing; night=dark; initialized=true;
+        }
         Program(String source, boolean pack) { shader = new RuntimeShader(source); this.pack = pack; }
     }
     private static synchronized Program get(int key) {
@@ -53,44 +80,27 @@ final class CharacterSceneGpu {
         if (!c.isHardwareAccelerated()) return false;
         Program p = get(key);
         if (p == null) return false;
-        float outer = r + w / 2f, inner = Math.max(0f, outer - w * 2.25f), m = r + w * 1.7f;
-        int save = c.save();
-        try {
-            c.translate(cx-m,cy-m);
-            if (p.pack) {
-                p.shader.setFloatUniform("iResolution",2*m,2*m);
-                p.shader.setFloatUniform("iTime",time);
-                p.shader.setFloatUniform("iDark",dark ? 1f : 0f);
-                p.shader.setFloatUniform("iInner",inner);
-                p.shader.setFloatUniform("iOuter",outer);
-            } else {
-                p.shader.setFloatUniform("uC",m,m);
-                p.shader.setFloatUniform("uR",r);
-                p.shader.setFloatUniform("uW",w);
-                p.shader.setFloatUniform("uA",inner);
-                p.shader.setFloatUniform("uT",time % (SceneShaders.RING_LOOP / 1000f));
-                p.shader.setFloatUniform("uDark",dark ? 1f : 0f);
-            }
-            PAINT.setShader(p.shader);
-            c.drawRect(0,0,2*m,2*m,PAINT);
-            return true;
-        } catch (RuntimeException | LinkageError e) { fail(key); return false; }
-        finally { PAINT.setShader(null); c.restoreToCount(save); }
+        float m = r + w * 1.7f;
+        return draw(c,key,p,cx-m,cy-m,2*m,2*m,true,r,w,time,dark);
     }
     static boolean chat(Canvas c,int key,float left,float top,float width,float height,float time,boolean dark) {
         if (!c.isHardwareAccelerated() || width <= 0 || height <= 0) return false;
         Program p = get(key);
-        if (p == null) return false;
-        int save = c.save();
+        return p != null && draw(c,key,p,left,top,width,height,false,width,height,time,dark);
+    }
+    private static boolean draw(Canvas c,int key,Program p,float left,float top,float width,float height,
+                                boolean ring,float x,float y,float time,boolean dark) {
+        int save=c.save();
         try {
             c.translate(left,top);
-            p.shader.setFloatUniform(p.pack ? "iResolution" : "uRes",width,height);
-            p.shader.setFloatUniform(p.pack ? "iTime" : "uT",p.pack ? time : time % (SceneShaders.CHAT_LOOP / 1000f));
-            p.shader.setFloatUniform(p.pack ? "iDark" : "uDark",dark ? 1f : 0f);
-            PAINT.setShader(p.shader);
-            c.drawRect(0,0,width,height,PAINT);
+            synchronized (p) {
+                p.uniforms(ring,x,y,time,dark);
+                p.paint.setShader(p.shader);
+                try { c.drawRect(0,0,width,height,p.paint); }
+                finally { p.paint.setShader(null); }
+            }
             return true;
         } catch (RuntimeException | LinkageError e) { fail(key); return false; }
-        finally { PAINT.setShader(null); c.restoreToCount(save); }
+        finally { c.restoreToCount(save); }
     }
 }

@@ -30,9 +30,14 @@ public final class VoiceCharacters {
     private static int bars,opacity,signature;
     private static final java.util.WeakHashMap<android.view.View,Motion> STATES=new java.util.WeakHashMap<>();
     private static Motion active;
-    private static float played, phaseHead;
+    private static float played, phaseHead, boundary, priorX;
+    private static int firstColor, secondColor;
+    private static boolean ordered;
     private static final class Motion extends java.lang.ref.WeakReference<android.view.View> {
         int signature;
+        boolean direct;
+        java.lang.ref.WeakReference<Canvas> canvas;
+        int layer=-1;
         long until;
         float lastHead=Float.NaN;
         Motion(android.view.View v){super(v);}
@@ -48,13 +53,52 @@ public final class VoiceCharacters {
         switch(lastDraw){
             case 1:return "Voice view reached. No matching bars yet.";
             case 2:return "Native waveform styled. No movement detected yet.";
-            case 5:return "Voice view reached. Using the recording accent without direct bars.";
+            case 5:return "Recorder waveform tint applied through native layer.";
+            case 8:return "Recorder accent only. Native layer unavailable.";
             case 6:return "Waveform styled. Animation active.";
             case 7:return "Voice view reached. Motion paused by system or visibility.";
             case 3:return "Voice character is off.";
             case 4:return "Voice renderer fell back to Instagram.";
             default:return "No native voice draw detected since app start.";
         }
+    }
+    private static final Paint TINT=new Paint(Paint.ANTI_ALIAS_FLAG);
+    private static final Matrix FLOW=new Matrix();
+    private static int tintA,tintB;
+    private static LinearGradient gradient;
+    private static boolean recorder(android.view.View v){
+        return v.getClass().getName().equals("com.facebook.xapp.messaging.feature.audiomessage.waveforms.VoiceVisualizer");
+    }
+
+    private static void updateGradient(){
+        if(gradient==null || tintA!=palette[0] || tintB!=palette[1]){
+            gradient=new LinearGradient(0,0,1,0,new int[]{palette[0],palette[1]},null,Shader.TileMode.MIRROR);
+            tintA=palette[0];tintB=palette[1];
+            TINT.setXfermode(new android.graphics.PorterDuffXfermode(android.graphics.PorterDuff.Mode.SRC_ATOP));
+            TINT.setAlpha(224);
+        }
+        float span=50*dp;
+        FLOW.setScale(span,1);
+        FLOW.postTranslate((t%2f)*span,0);
+        gradient.setLocalMatrix(FLOW);
+    }
+
+    // Only composite inside our isolated recorder layer. SRC_ATOP keeps the
+    // native alpha mask, including gaps and the played/unplayed contrast.
+    private static boolean closeLayer(Canvas c,Motion state,boolean tint){
+        int save=state.layer;
+        if(save<0)return false;
+        state.layer=-1;
+        try {
+            if(!tint)return false;
+            updateGradient();
+            TINT.setShader(gradient);
+            c.drawPaint(TINT);
+            return true;
+        } catch(RuntimeException|LinkageError failure){
+            report(failure);
+            return false;
+        } finally { c.restoreToCount(save); }
     }
     public static void begin(android.view.View v, Canvas c) {
         if (android.os.Looper.myLooper()!=android.os.Looper.getMainLooper()) return;
@@ -72,23 +116,76 @@ public final class VoiceCharacters {
             phaseHead=active.lastHead;
             signature=17; opacity=0;
             bars=0; head=played=Float.NEGATIVE_INFINITY;
-            frame=new java.lang.ref.WeakReference<>(c);
+            if(active.canvas==null || active.canvas.get()!=c)
+                active.canvas=new java.lang.ref.WeakReference<>(c);
+            frame=active.canvas;
+            active.layer=-1;
+            if(!active.direct && recorder(v) && v.getWidth()>=16*dp && v.getHeight()>=4*dp
+                    && v.getHeight()<=128*dp && v.getWidth()<=1024*dp){
+                try { active.layer=c.saveLayer(0,0,v.getWidth(),v.getHeight(),null); }
+                catch(RuntimeException|LinkageError failure){ report(failure); }
+            }
         } catch(RuntimeException|LinkageError ignored) { frame=null; report(ignored); }
     }
 
+    // Only treat narrow filled bars in the current waveform draw as samples.
+    // Keep backgrounds, outlines, gradients and other canvases on the native path.
+    private static boolean bar(Canvas c,float l,float top,float r,float bottom,Paint p) {
+        if(android.os.Looper.myLooper()!=android.os.Looper.getMainLooper() || frame==null || frame.get()!=c) return false;
+        float w=r-l, h=bottom-top;
+        if(!(w>=.5f*dp && w<=5*dp && h>=w && h<=64*dp) ||
+                p.getStyle()!=Paint.Style.FILL || p.getShader()!=null || p.getMaskFilter()!=null ||
+                p.getColorFilter()!=null || p.getXfermode()!=null || p.getAlpha()==0) return false;
+        float x=l+w*.5f;
+        BAR.reset();
+        BAR.setColor(p.getColor());
+        BAR.setAlpha(p.getAlpha());
+        BAR.setStrokeWidth(w);
+        line(c,x,top+w*.5f,x,bottom-w*.5f,BAR);
+        return true;
+    }
+    private static final Paint BAR=new Paint(Paint.ANTI_ALIAS_FLAG);
+    public static void rect(Canvas c,float l,float t,float r,float b,Paint p) {
+        if(!bar(c,l,t,r,b,p)) c.drawRect(l,t,r,b,p);
+    }
+    public static void rect(Canvas c,android.graphics.RectF a,Paint p) {
+        rect(c,a.left,a.top,a.right,a.bottom,p);
+    }
+    public static void rounded(Canvas c,float l,float t,float r,float b,float rx,float ry,Paint p) {
+        if(!bar(c,l,t,r,b,p)) c.drawRoundRect(l,t,r,b,rx,ry,p);
+    }
+    public static void rounded(Canvas c,android.graphics.RectF a,float rx,float ry,Paint p) {
+        rounded(c,a.left,a.top,a.right,a.bottom,rx,ry,p);
+    }
+
     public static void line(Canvas c,float x0,float y0,float x1,float y1,Paint original){
+        drawBar(c,x0,y0,x1,y1,original,false);
+    }
+
+    private static void drawBar(Canvas c,float x0,float y0,float x1,float y1,Paint original,boolean batch){
         try{
-            if(android.os.Looper.myLooper()==android.os.Looper.getMainLooper() && frame!=null && frame.get()==c){
+            if(batch || (android.os.Looper.myLooper()==android.os.Looper.getMainLooper() && frame!=null && frame.get()==c)){
                 float w=original.getStrokeWidth();
                 if(w>=0 && w<=12*dp && Math.abs(x0-x1)<=.5f && Float.isFinite(y0)&&Float.isFinite(y1)
-                        && original.getMaskFilter()==null
-                        && original.getAlpha()>0 && c.getClipBounds(clip)){
+                        && (batch || (original.getMaskFilter()==null && original.getAlpha()>0 && c.getClipBounds(clip)))){
                     w=Math.max(1.6f*dp,w);
                     int alpha=original.getAlpha();
                     if(x0>=clip.left && x0<=clip.right){
                         bars++;
                         signature=31*signature+Math.round((y1-y0)*4f);
                         signature=31*signature+Math.round(x0*4f);
+                        // Some playback views advance by changing bar tint instead of clipping.
+                        int color=original.getColor();
+                        signature=31*signature+color;
+                        if (bars==1) { firstColor=color; boundary=Float.NaN; ordered=true; }
+                        else if (x0<=priorX) ordered=false;
+                        else if (Float.isFinite(boundary)) {
+                            if (color!=secondColor) ordered=false;
+                        } else if (color!=firstColor) {
+                            secondColor=color;
+                            boundary=(priorX+x0)*.5f;
+                        }
+                        priorX=x0;
                         android.view.View host=active.get();
                         if(host!=null && clip.left<=1 && clip.right>0 && clip.right<host.getWidth()-1)
                             played=clip.right;
@@ -127,6 +224,50 @@ public final class VoiceCharacters {
         }catch(RuntimeException|LinkageError ignored){BODY.setShader(null); report(ignored); }
         c.drawLine(x0,y0,x1,y1,original);
     }
+    // Preserve native dot geometry and stroke caps. One GPU draw per row,
+    // including clipped playback passes. Never recolour arbitrary point clouds.
+    private static final Paint DOTS=new Paint(Paint.ANTI_ALIAS_FLAG);
+    public static void points(Canvas c,float[] pts,Paint p){
+        if(pts==null || !dotRow(c,pts,0,pts.length,p)) c.drawPoints(pts,p);
+    }
+    public static void points(Canvas c,float[] pts,int start,int count,Paint p){
+        if(!dotRow(c,pts,start,count,p)) c.drawPoints(pts,start,count,p);
+    }
+    private static boolean dotRow(Canvas c,float[] pts,int start,int count,Paint p){
+        if(android.os.Looper.myLooper()!=android.os.Looper.getMainLooper() || frame==null || frame.get()!=c
+                || pts==null || start<0 || count<6 || count>1024 || (count&1)!=0 || start>pts.length-count)return false;
+        try {
+            float y=pts[start+1], last=Float.NEGATIVE_INFINITY;
+            if(!Float.isFinite(y) || p.getAlpha()==0 || p.getStrokeWidth()>6*dp ||
+                    p.getShader()!=null || p.getColorFilter()!=null || p.getMaskFilter()!=null ||
+                    p.getXfermode()!=null || !c.getClipBounds(clip))return false;
+            int visible=0;
+            for(int i=start;i<start+count;i+=2){
+                float x=pts[i];
+                if(!Float.isFinite(x) || x<=last || !(Math.abs(pts[i+1]-y)<=.5f*dp))return false;
+                last=x;
+                if(x>=clip.left && x<clip.right)visible++;
+            }
+            if(visible==0 || y<clip.top || y>=clip.bottom)return false;
+            updateGradient();
+            DOTS.set(p);
+            DOTS.setShader(gradient);
+            c.drawPoints(pts,start,count,DOTS);
+            bars+=visible;
+            signature=31*signature+visible;
+            signature=31*signature+Math.round(last*4);
+            ordered=false;
+            if(last>=head){
+                head=last;mid=y;width=Math.max(dp,p.getStrokeWidth());opacity=p.getAlpha();
+            }
+            android.view.View host=active.get();
+            if(host!=null && clip.left<=1 && clip.right>0 && clip.right<host.getWidth()-1)played=clip.right;
+            lastDraw=2;
+            return true;
+        } catch(RuntimeException|LinkageError failure){ report(failure);return false; }
+        finally { DOTS.reset(); }
+    }
+
     // Preserve the original bulk operation unless the active recording canvas matches.
     public static void lines(Canvas c,float[] points,Paint original) {
         if (points == null || android.os.Looper.myLooper()!=android.os.Looper.getMainLooper() || frame==null || frame.get()!=c || points.length%4!=0) { c.drawLines(points,original); return; }
@@ -142,7 +283,14 @@ public final class VoiceCharacters {
             c.drawLines(points,offset,count,original);
             return;
         }
-        for (int i=offset;i<offset+count;i+=4) line(c,points[i],points[i+1],points[i+2],points[i+3],original);
+        // No clip or paint mutation occurs inside a native line batch. Re-read for the next batch.
+        if (count==0) return;
+        boolean visible;
+        try { visible=c.getClipBounds(clip); }
+        catch(RuntimeException | LinkageError failure) { report(failure); visible=false; }
+        if (!visible) { c.drawLines(points,offset,count,original); return; }
+        for (int i=offset;i<offset+count;i+=4)
+            drawBar(c,points[i],points[i+1],points[i+2],points[i+3],original,true);
     }
 
     public static void finish(){
@@ -150,16 +298,20 @@ public final class VoiceCharacters {
         Canvas c=frame.get(); frame=null;
         Motion state=active;active=null;
         android.view.View v=state==null?null:state.get();
-        if(c==null || v==null || v.getWidth()<16*dp || v.getHeight()<4*dp) return;
+        if(c==null || state==null)return;
+        state.direct=bars>=3;
+        boolean tinted=closeLayer(c,state,!state.direct);
+        if(v==null || v.getWidth()<16*dp || v.getHeight()<4*dp) return;
         int save=c.save();
         try {
             long now=android.os.SystemClock.uptimeMillis();
             boolean fallback=bars<3 || opacity<32;
             if(fallback){
                 // No measured progress. Decorate a fixed edge only on the known recorder.
-                if(!v.getClass().getName().equals("com.facebook.xapp.messaging.feature.audiomessage.waveforms.VoiceVisualizer"))return;
+                if(!recorder(v))return;
                 head=v.getWidth()-7*dp;mid=v.getHeight()/2f;width=2*dp;
             }else if(Float.isFinite(played))head=played;
+            else if(ordered && Float.isFinite(boundary))head=boundary;
             head=Math.max(6*dp,Math.min(head,v.getWidth()-6*dp));
             signature=31*signature+Math.round(head*4);
             if(!Float.isFinite(state.lastHead) || state.signature!=signature)state.until=now+450;
@@ -169,7 +321,7 @@ public final class VoiceCharacters {
                 play=(state.until-now)/450f;
                 CosmeticMotion.request(v,33);
             }
-            lastDraw=t==0?7:fallback?5:play>0?6:2;
+            lastDraw=fallback && !tinted && !state.direct?8:t==0?7:tinted?5:play>0?6:2;
             if(CountryArt.is(previous)) CountryArt.icon(c,previous,head,mid,15*dp,t);
             else drawPearl(c,head,mid,width,dp,palette,play,t);
         } catch(RuntimeException|LinkageError ignored) {
@@ -178,18 +330,20 @@ public final class VoiceCharacters {
     }
 
     // Independent preview. Never set the active recording frame, status or selection.
-    static void sample(Canvas c, Paint p, int[] colors, float x, float step, float y, float[] wave, float density, float time) {
+    static void sample(Canvas c, Paint p, int[] colors, float x, float step, float y, float[] wave, int count, float cursor, float density, float time) {
         float w=2.6f*density;
         p.setStyle(Paint.Style.STROKE); p.setStrokeCap(Paint.Cap.ROUND); p.setStrokeWidth(w);
-        for(int i=0;i<wave.length;i++){
+        for(int i=0;i<count;i++){
             float cx=x+i*step;
             p.setColor(blend(colors[0],colors[1],.5f+.5f*(float)Math.sin(cx/(16*density)-time*4)));
+            if(i>cursor)p.setAlpha(100);
             c.drawLine(cx,y-wave[i],cx,y+wave[i],p);
             MATRIX.setScale(w,1); MATRIX.postTranslate(cx-w/2,0); SHADE.setLocalMatrix(MATRIX);
             p.setShader(SHADE); c.drawLine(cx,y-wave[i],cx,y+wave[i],p); p.setShader(null);
         }
         p.setStyle(Paint.Style.FILL);
-        drawPearl(c,x+(wave.length-1)*step,y,w,density,colors,1,time);
+        p.setAlpha(255);
+        drawPearl(c,x+cursor*step,y,w,density,colors,1,time);
     }
 
     private static int blend(int a,int b,float f){

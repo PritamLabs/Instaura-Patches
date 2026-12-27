@@ -15,6 +15,7 @@ import app.hushgram.extension.shared.Utils;
 
 public final class TypingCharacters {
     private static Method androidView;
+    private static Class<?> modifierType;
     private static Object factory,companion;
     private static boolean broken;
     private static CharacterStyle style(){
@@ -53,10 +54,10 @@ public final class TypingCharacters {
                         default:return null;
                     }
                 });
-                found.setAccessible(true);androidView=found;
+                found.setAccessible(true);modifierType=mt;androidView=found;
             }
             Object mod=(defaults&1)!=0||modifier==null?companion:modifier;
-            if(mod==null||!androidView.getParameterTypes()[1].isInstance(mod))return false;
+            if(mod==null||!modifierType.isInstance(mod))return false;
             androidView.invoke(null,composer,mod,factory,null,0,4);
             return true;
         }catch(Exception|LinkageError failure){broken=true;return false;}
@@ -70,12 +71,14 @@ public final class TypingCharacters {
             setMeasuredDimension(resolveSize(Math.round(TypingArt.WIDTH_DP*dp),w),resolveSize(Math.round(TypingArt.HEIGHT_DP*dp),h));
         }
         @Override protected void onDraw(Canvas c){
-            CharacterStyle s=style();boolean moving=CosmeticMotion.moving(this);
-            if(s!=CharacterStyle.OFF&&Settings.COSMETIC_TYPING_LOOK.get()!=CosmeticLook.ORIGINAL){
+            CharacterStyle s=style();
+            CosmeticLook look=s==CharacterStyle.OFF ? CosmeticLook.ORIGINAL : Settings.COSMETIC_TYPING_LOOK.get();
+            if(look!=CosmeticLook.ORIGINAL){
+                boolean moving=CosmeticMotion.moving(this);
                 int save=c.save();
                 try {
                     if(art==null||art.style()!=s.sourceId)art=new TypingArt(s.sourceId);
-                    art.look(Settings.COSMETIC_TYPING_LOOK.get().id);
+                    art.look(look.id);
                     art.draw(c,getWidth(),getHeight(),dp,moving?SystemClock.uptimeMillis():0);
                     if(moving)CosmeticMotion.request(this,33);
                     return;
@@ -86,6 +89,6 @@ public final class TypingCharacters {
             plain.setColor(CosmeticMotion.dark(this)?0xffbbbbbb:0xff777777);
             for(int i=-1;i<=1;i++)c.drawCircle(getWidth()/2f+i*10*dp,getHeight()/2f,3*dp,plain);
         }
-        @Override protected void onWindowVisibilityChanged(int visibility){super.onWindowVisibilityChanged(visibility);if(visibility==VISIBLE)invalidate();}
+        @Override protected void onWindowVisibilityChanged(int visibility){super.onWindowVisibilityChanged(visibility);if(visibility==VISIBLE)invalidate();else CosmeticMotion.cancel(this);}
     }
 }

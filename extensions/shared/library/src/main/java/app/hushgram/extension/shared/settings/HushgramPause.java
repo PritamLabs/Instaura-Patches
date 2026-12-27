@@ -34,8 +34,8 @@ import app.hushgram.extension.shared.settings.preference.JavaCrashReport;
 /**
  * Pause HushGram, and the safe mode that turns it on without being asked.
  *
- * <p>Whether a process runs paused is decided once, at the first context, before any hook reads
- * a setting. Paused, every setting that changes Instagram answers its unpatched value
+ * <p>The initial pause decision runs at the first supported context, before any hook reads
+ * a setting. If storage is unavailable, a late marker may still pause the process. Paused, every setting that changes Instagram answers its unpatched value
  * ({@link Setting#get()}); saved values stay as they are and come back on the next start.
  *
  * <p>Three things pause a process: the Pause switch, safe mode, and a file named
@@ -81,7 +81,7 @@ public final class HushgramPause {
 
     /** Runs at the first context of every process. Later calls do nothing. */
     public static void onProcessStart(Context context) {
-        if (context == null || !STARTED.compareAndSet(false, true)) return;
+        if (context == null || Utils.skipExtensionProcess() || !STARTED.compareAndSet(false, true)) return;
         startElapsed = SystemClock.elapsedRealtime();
         Context application = context.getApplicationContext();
         appContext = application != null ? application : context;
@@ -94,8 +94,10 @@ public final class HushgramPause {
         }
         Runnable probe = whileDecidingForTests;
         if (probe != null) probe.run();
-        reason = decide(context);
+        Boolean marker = markerPresent(context);
+        reason = Boolean.TRUE.equals(marker) ? Reason.MARKER_FILE : savedReason();
         Setting.setPausedForProcess(reason != Reason.NONE);
+        if (marker == null && reason == Reason.NONE) retryMarker(appContext, 0);
         if (reason != Reason.NONE) {
             Logger.printInfo(() -> "HushGram is paused for this start: " + reason);
         }
@@ -120,7 +122,7 @@ public final class HushgramPause {
      */
     public static Reason turnBackOn(Context context) {
         File marker = markerFile(context);
-        if (marker == null || !marker.exists() || marker.delete()) {
+        if (clearMarker(marker)) {
             Map<Setting<?>, Object> on = new HashMap<>();
             on.put(BaseSettings.SAFE_MODE, false);
             on.put(BaseSettings.PAUSED, false);
@@ -138,8 +140,57 @@ public final class HushgramPause {
     /** The marker that pauses HushGram from outside the app, or null when there is no storage. */
     @Nullable
     public static File markerFile(Context context) {
-        File dir = context.getExternalFilesDir(null);
-        return dir == null ? null : new File(dir, MARKER_FILE_NAME);
+        if (context == null || Utils.skipExtensionProcess()) return null;
+        try {
+            // A non-null manager can still have no backing IStorageManager in an early process.
+            if (context.getSystemService(Context.STORAGE_SERVICE) == null) return null;
+            File dir = context.getExternalFilesDir(null);
+            return dir == null ? null : new File(dir, MARKER_FILE_NAME);
+        } catch (RuntimeException | LinkageError unavailable) {
+            return null;
+        }
+    }
+
+    private static boolean clearMarker(@Nullable File marker) {
+        try {
+            return marker == null || !marker.exists() || marker.delete();
+        } catch (SecurityException denied) {
+            return false;
+        }
+    }
+
+    // Null means unknown. A successful negative lookup must never cause polling.
+    @Nullable private static Boolean markerPresent(Context context) {
+        File marker = markerFile(context);
+        try {
+            return marker == null ? null : marker.exists();
+        } catch (SecurityException denied) {
+            return null;
+        }
+    }
+
+    private static final long[] RETRY_MS = {500L, 2000L, 8000L};
+    private static volatile int generation;
+
+    private static void retryMarker(Context application, int attempt) {
+        if (attempt >= RETRY_MS.length || application == null) return;
+        int start = generation;
+        try {
+            Looper main = Looper.getMainLooper();
+            if (main == null) return;
+            new Handler(main).postDelayed(() -> {
+                if (start != generation || application != appContext || reason != Reason.NONE) return;
+                Boolean found = markerPresent(application);
+                if (found == null) retryMarker(application, attempt + 1);
+                else if (found) {
+                    // Only transition to paused. Never replay crash accounting or clear a saved switch.
+                    Setting.setPausedForProcess(true);
+                    reason = Reason.MARKER_FILE;
+                }
+            }, RETRY_MS[attempt]);
+        } catch (RuntimeException unavailable) {
+            // No usable main queue. The saved pause decision still applies.
+        }
     }
 
     /** Whether the next start runs paused, as things stand now. */
@@ -148,8 +199,10 @@ public final class HushgramPause {
     }
 
     static Reason decide(Context context) {
-        File marker = markerFile(context);
-        if (marker != null && marker.exists()) return Reason.MARKER_FILE;
+        return Boolean.TRUE.equals(markerPresent(context)) ? Reason.MARKER_FILE : savedReason();
+    }
+
+    private static Reason savedReason() {
         if (BaseSettings.SAFE_MODE.savedValue()) return Reason.CRASH_LOOP;
         if (BaseSettings.PAUSED.savedValue()) return Reason.SWITCH;
         return Reason.NONE;
@@ -347,6 +400,7 @@ public final class HushgramPause {
     }
 
     static void resetForTests() {
+        generation++;
         STARTED.set(false);
         CRASH_MARKED.set(false);
         reason = Reason.NONE;

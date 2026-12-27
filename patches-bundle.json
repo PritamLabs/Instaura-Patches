@@ -1,8 +1,8 @@
 {
-  "created_at": "2026-12-26T05:08:34",
-  "description": "Instaura 1.0.1 pre-release for Instagram 460.0.0.45.74. Lavender startup camera on Android 13+, stock launcher by default and Instaura settings. Device testing pending.",
-  "download_url": "https://github.com/PritamLabs/Instaura-Patches/releases/download/v1.0.1-rc.1/Instaura-Patches-V1.0.1.mpp",
+  "created_at": "2026-12-27T01:25:09",
+  "description": "### Improvements\n- Reuse live previews as you scroll through Cosmetics.\n- Load artwork only when a preview needs it.\n\n### Bug Fixes\n- Clear stale previews and retry failed selections.",
+  "download_url": "https://raw.githubusercontent.com/PritamLabs/Instaura-Patches/f23d9aeb5596a2843f4b5171f917b0ecdc3ff451/Instaura-Patches-V1.0.7.mpp",
   "signature_download_url": "",
-  "version": "1.0.1",
-  "page_url": "https://github.com/PritamLabs/Instaura-Patches/releases/tag/v1.0.1-rc.1"
+  "version": "1.0.7",
+  "page_url": "https://github.com/PritamLabs/Instaura-Patches/releases/tag/v1.0.7"
 }

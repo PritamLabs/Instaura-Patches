@@ -325,7 +325,7 @@ public class EmojiFontsTest {
                 + "layoutText, lithoText, rendercoreText, composeText)"));
     }
 
-    /** A kept file without color emoji, or one that won't load, leaves the phone's emoji, and one toast says so. */
+    /** A kept file without color emoji, or one that won't load, leaves the phone's emoji without interrupting the user. */
     @Test
     public void aFileThatWontLoadLeavesThePhonesEmoji() {
         Settings.EMOJI_FONT.save(EmojiChoice.FILE);
@@ -335,8 +335,9 @@ public class EmojiFontsTest {
         assertNull(EmojiFonts.active());
         assertEquals(0, EmojiStyle.replaceStrategy(0));
         ShadowLooper.idleMainLooper();
-        assertEquals(1, ShadowToast.shownToastCount());
-        assertEquals("Couldn't load your emoji, so the phone's show.", ShadowToast.getTextOfLatestToast());
+        assertEquals(0, ShadowToast.shownToastCount());
+        Context app = RuntimeEnvironment.getApplication();
+        assertEquals(EmojiFonts.Hindrance.UNREADABLE, EmojiFonts.hindrance(app, EmojiChoice.FILE));
 
         EmojiFonts.resetForTests();
         keep(COLOR);
@@ -345,6 +346,22 @@ public class EmojiFontsTest {
         EmojiFonts.resetForTests();
         EmojiFontsForTests.removeKept();
         assertNull("nothing kept", EmojiFonts.active());
+        assertEquals(EmojiFonts.Hindrance.NOT_KEPT, EmojiFonts.hindrance(app, EmojiChoice.FILE));
+        ShadowLooper.idleMainLooper();
+        assertEquals(0, ShadowToast.shownToastCount());
+        assertEquals(EmojiChoice.FILE, Settings.EMOJI_FONT.savedValue());
+    }
+
+    @Test public void brokenPackCanBeReplacedWithoutResettingSettings() {
+        Context app = RuntimeEnvironment.getApplication();
+        Settings.EMOJI_FONT.save(EmojiChoice.TWEMOJI);
+        keep(PLAIN);
+        assertNull(EmojiFonts.active());
+        assertFalse(EmojiFonts.keeps(app, EmojiChoice.TWEMOJI));
+        keep(COLOR);
+        EmojiFonts.installed();
+        assertTrue(EmojiFonts.keeps(app, EmojiChoice.TWEMOJI));
+        assertTrue(EmojiFonts.restartPending());
     }
 
     /** Instagram's emoji pictures take a kept pack ahead of a picked font file, under a name of their own. */

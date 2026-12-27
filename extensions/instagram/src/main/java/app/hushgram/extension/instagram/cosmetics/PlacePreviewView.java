@@ -19,7 +19,8 @@ public final class PlacePreviewView extends View {
 
     private static final float[][] AVATARS = {{0.93f, 0.55f, 0.45f}, {0.45f, 0.62f, 0.93f}, {0.55f, 0.80f, 0.55f}, {0.85f, 0.62f, 0.90f}};
 
-    private final int place, style;
+    private final int place;
+    private int style;
     private final float dp;
     private final boolean dark;
     private final Paint fill = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -37,9 +38,9 @@ public final class PlacePreviewView extends View {
     /** The story bar's or typing dots' look (StoryBarArt.LOOK_*); Instagram's own draws like no design. */
     private int look;
     private float[] wave;
-    private long waveAt;
+    private int waveCount;
     private int waveSeed = 7;
-    private final int key, speed;
+    private int key, speed;
     private int[] palette;
     private boolean failed,staticLike;
     private long waitingSince;
@@ -69,6 +70,21 @@ public final class PlacePreviewView extends View {
         else if(name.equals(Settings.COSMETIC_RING.key)||name.equals(Settings.COSMETIC_RING_SPEED.key)) place=RING;
         else if(name.equals(Settings.COSMETIC_VOICE.key)) place=VOICE;
         else place=TYPING;
+        setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO);
+        setClickable(false);
+        bindChoice(option);
+    }
+
+    // A dialog only recycles within one surface, so its size and background stay valid.
+    public void bindChoice(Enum<?> option) {
+        CosmeticMotion.cancel(this);
+        bar=null;story=null;rings=null;typing=null;burst=null;palette=null;
+        failed=waiting=staticLike=false;
+        waitingSince=0;
+        waveCount=0;waveSeed=7;
+        born=SystemClock.uptimeMillis()-650;
+        nextLike=born;
+        fill.reset();fill.setAntiAlias(true);
         int id=option instanceof CharacterStyle?((CharacterStyle)option).sourceId:0;
         if(option instanceof CosmeticLook || option instanceof RingSpeed){
             CharacterStyle active=synced(place==STORY?Settings.COSMETIC_STORY.get():
@@ -77,29 +93,46 @@ public final class PlacePreviewView extends View {
         }
         style=id;
         key=option instanceof WallpaperStyle?((WallpaperStyle)option).key:style==0?0:style*4+2;
-        speed=option instanceof RingSpeed?((RingSpeed)option).percent:Settings.COSMETIC_RING_SPEED.get().percent;
-        look=option instanceof CosmeticLook?((CosmeticLook)option).id:
+        speed=place!=RING?100:option instanceof RingSpeed?((RingSpeed)option).percent:Settings.COSMETIC_RING_SPEED.get().percent;
+        look=place!=STORY && place!=TYPING?0:option instanceof CosmeticLook?((CosmeticLook)option).id:
                 (place==STORY?Settings.COSMETIC_STORY_LOOK.get():Settings.COSMETIC_TYPING_LOOK.get()).id;
         if(option instanceof CharacterStyle && look==StoryBarArt.LOOK_PLAIN)look=0;
-        if(place==FEED||place==REFRESH||place==REELS)bar=new SeekBarArt(style);
         if(place==VOICE && style>0)palette=StoryBarArt.palette(style);
-        if(place==STORY && style>0){story=new StoryBarArt(style);story.look(look);}
-        if(place==RING && style>0){
-            rings=new RingArt[4];
-            for(int i=0;i<4;i++){rings[i]=new RingArt(style,9173*(i+1));rings[i].previewSpeed(speed);}
+        invalidate();
+    }
+
+    // ListView may bind many rows for measurement without drawing any of them.
+    private void prepareArt(){
+        if(style<=0)return;
+        if((place==FEED || place==REFRESH || place==REELS) && bar==null)
+            bar=new SeekBarArt(style);
+        if(place==STORY && story==null && look!=StoryBarArt.LOOK_PLAIN){
+            story=new StoryBarArt(style);story.look(look);
         }
-        if(place==TYPING && style>0){typing=new TypingArt(style);typing.look(look);}
-        setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO);
-        setClickable(false);
+        if(place==TYPING && typing==null && look!=StoryBarArt.LOOK_PLAIN){
+            typing=new TypingArt(style);typing.look(look);
+        }
+    }
+    @Override public void onStartTemporaryDetach(){
+        CosmeticMotion.cancel(this);
+        super.onStartTemporaryDetach();
+    }
+    @Override public void onFinishTemporaryDetach(){
+        super.onFinishTemporaryDetach();
+        invalidate();
     }
     public int heightPx(){return Math.round(dp*(place==CHAT?168:place==FEED||place==REFRESH||place==LIKE?128:place==STORY?78:100));}
-    @Override protected void onAttachedToWindow(){super.onAttachedToWindow();born=SystemClock.uptimeMillis()-650;nextLike=born;waitingSince=0;waveAt=0;invalidate();}
+    @Override protected void onAttachedToWindow(){super.onAttachedToWindow();born=SystemClock.uptimeMillis()-650;nextLike=born;waitingSince=0;waveCount=0;invalidate();}
     @Override protected void onDetachedFromWindow(){burst=null;staticLike=false;super.onDetachedFromWindow();}
-    @Override protected void onWindowVisibilityChanged(int v){super.onWindowVisibilityChanged(v);if(v==VISIBLE)invalidate();}
+    @Override protected void onWindowVisibilityChanged(int v){super.onWindowVisibilityChanged(v);if(v==VISIBLE)invalidate();else CosmeticMotion.cancel(this);}
     @Override protected void onDraw(Canvas c){
         int w=getWidth(),h=getHeight();
-        if(w<80*dp||h==0)return;
-        c.drawColor(0xff20232d);
+        if(w<80*dp||h==0||!CosmeticMotion.shown(this)){
+            CosmeticMotion.cancel(this);
+            return;
+        }
+        // The preview adapter already paints the opaque rounded background.
+        if(getBackground()==null)c.drawColor(0xff20232d);
         boolean focused=hasWindowFocus();
         if(!focused)waitingSince=0;
         boolean animate=focused&&CosmeticMotion.moving(this);
@@ -107,6 +140,7 @@ public final class PlacePreviewView extends View {
         int save=c.save();
         waiting=false;
         try{
+        if(!failed)prepareArt();
         // Use a sample frame during reduced motion, even after a burst has finished.
         if(!animate && place==LIKE && style>0 && !staticLike){
             burst=LikeBurst.of(style,now-320,getContext());
@@ -129,14 +163,31 @@ public final class PlacePreviewView extends View {
         long clock=SystemClock.uptimeMillis();
         if(!waiting || !focused)waitingSince=0;
         else if(waitingSince==0)waitingSince=clock;
+        if(waiting && bar!=null && (!SeekBarArt.available(style) || !bar.canAnimate(c))){
+            failed=true;
+        }
         if(failed || waiting && focused && clock-waitingSince>=4000){
             fill.reset();fill.setAntiAlias(true);fill.setTextSize(13*dp);fill.setColor(0xffeeeeff);
             c.drawText("Preview unavailable",12*dp,h*.55f,fill);return;
         }
-        if(waiting && focused)CosmeticMotion.request(this,clock-waitingSince<800?100:250);
-        else if(animate && !(place==RING&&speed==0))CosmeticMotion.request(this,42);
+        if(waiting && focused && (animate || CosmeticMotion.visible(this)))CosmeticMotion.request(this,clock-waitingSince<800?100:250);
+        else if(animate) {
+            int delay=nextFrameDelay(now);
+            if(delay>0)CosmeticMotion.request(this,delay);
+        }
     }
-    @Override public void onWindowFocusChanged(boolean focus){super.onWindowFocusChanged(focus);if(focus){waitingSince=0;invalidate();}}
+    private int nextFrameDelay(long now) {
+        if ((place==RING && (style==0 || speed==0)) || (place==CHAT && key==0)) return 0;
+        if (place==LIKE) {
+            if (style==0) {
+                long phase=(now-born)%2600L;
+                if (phase>=1000) return (int)(2600-phase);
+            } else if (burst==null && now<nextLike) return (int)(nextLike-now);
+        }
+        // Sample the active waveform at the same cadence as the recorder.
+        return place==VOICE && style!=0 ? 33 : 42;
+    }
+    @Override public void onWindowFocusChanged(boolean focus){super.onWindowFocusChanged(focus);if(focus){waitingSince=0;invalidate();}else CosmeticMotion.cancel(this);}
     private void stockBar(Canvas c, float l, float r, float cy, float prog, boolean grabbed) {
         float th = (grabbed ? 4f : 2f) * dp;
         line(c, l, cy - th / 2f, r, th, 0x4DFFFFFF);
@@ -197,13 +248,13 @@ public final class PlacePreviewView extends View {
         c.drawRect(rect, fill);
         fill.setShader(null);
         // The same numbers as the feed bar: smaller characters, the track 14dp above the bar's bottom.
-        float u = dp * 1.4f * (bar.below() >= 8f ? 0.5f : 0.6f);
-        float cy = Math.min(h - 14f * dp, h - bar.below() * u);
         float prog = (now - born) % 12000L / 12000f;
         if (style == 0) {
             stockBar(c, pad + 4f * dp, w - pad - 4f * dp, h - 14f * dp, prog, false);
             return;
         }
+        float u = dp * 1.4f * (bar.below() >= 8f ? 0.5f : 0.6f);
+        float cy = Math.min(h - 14f * dp, h - bar.below() * u);
         bar.tint(null);
         waiting=!bar.draw(c, pad + 4f * dp, w - pad - 4f * dp, cy, prog, false, u, now);
     }
@@ -314,7 +365,8 @@ public final class PlacePreviewView extends View {
             if (k > 0f && k < 1f) headX = l + seg * k;
         }
         float t = android.animation.ValueAnimator.areAnimatorsEnabled() ? now / 1000f : 0f;
-        if (style == 0 || look == StoryBarArt.LOOK_PLAIN) for (RectF f : filled) {
+        if (style == 0 || look == StoryBarArt.LOOK_PLAIN) for (int i=0;i<filled.size();i++) {
+            RectF f=filled.get(i);
             fill.setColor(0xFFFFFFFF);
             c.drawRoundRect(f, th / 2f, th / 2f, fill);
         }
@@ -340,7 +392,14 @@ public final class PlacePreviewView extends View {
             if (style == 0) stockRing(c, rect, stroke);
             else if(android.os.Build.VERSION.SDK_INT<33 ||
                     !CharacterSceneGpu.ring(c,style*4,cx,cy,r-stroke/2,stroke,now*.001f*speed/100f,dark))
+            {
+                if(rings==null)rings=new RingArt[4];
+                if(rings[i]==null){
+                    rings[i]=new RingArt(style,9173*(i+1));
+                    rings[i].previewSpeed(speed);
+                }
                 rings[i].draw(c,rect,stroke,now,moving);
+            }
             line(c, cx - r * 0.7f, cy + r + 10f * dp, cx + r * 0.7f, 8f * dp, ink(40));
         }
     }
@@ -403,33 +462,44 @@ public final class PlacePreviewView extends View {
         fill.setColor(dark ? 0xFF2B2930 : 0xFFFFFFFF);
         rect.set(pad, top, w - pad, top + pillH);
         c.drawRoundRect(rect, pillH / 2f, pillH / 2f, fill);
-        fill.setColor(0xFFE5484D);
-        c.drawCircle(pad + 24f * dp, top + pillH / 2f, 5f * dp, fill);
-        float left = pad + 44f * dp, right = w - pad - 24f * dp, stride = 5f * dp;
-        int max = Math.max(4, (int) ((right - left) / stride));
-        int count = (int) Math.min(max, 4 + (now - born) % 9000L / 140L);
-        if (wave == null || wave.length != count || now - waveAt > 140) {
-            float[] next = wave!=null && wave.length==count ? wave : new float[count];
-            for (int i = 0; i < count; i++) {
-                int s = (i * 7919 + waveSeed * 104729) & 0xFFFF;
-                float v = 0.25f + 0.75f * Math.abs((float) Math.sin(s * 0.37f + i * 0.9f));
-                next[i] = Math.max(1.5f * dp, v * 14f * dp);
+        long phase = Math.max(0L,now-born)%9000L;
+        boolean playback = phase>=4500;
+        float iconX=pad+24*dp, iconY=top+pillH/2;
+        if(playback){
+            fill.setColor(dark ? 0xFFFFFFFF : 0xFF222222);
+            for(int i=-1;i<=1;i+=2){
+                float x=iconX+i*3*dp;
+                c.drawRoundRect(x-1.5f*dp,iconY-6*dp,x+1.5f*dp,iconY+6*dp,dp,dp,fill);
             }
-            if (count < 6) waveSeed++;
-            wave = next;
-            waveAt = now;
+        }else{
+            fill.setColor(0xFFE5484D);
+            c.drawCircle(iconX,iconY,5*dp,fill);
         }
+        float left = pad + 44f * dp, right = w - pad - 24f * dp, stride = 5f * dp;
+        int max = (int)((right-left)/stride);
+        if(max<4)return;
+        int count = playback ? max : 4+(int)((max-4)*phase/4500L);
+        float cursor = playback ? (max-1)*(phase-4500)/4500f : count-1;
+        if (wave == null || wave.length != max || count < waveCount) {
+            if (wave==null || wave.length!=max) wave=new float[max];
+            waveSeed++;
+            for(int i=0;i<max;i++){
+                int seed = (i*7919+waveSeed*104729)&0xFFFF;
+                wave[i] = (.25f+.75f*Math.abs((float)Math.sin(seed*.37f+i*.9f)))*14f*dp;
+            }
+        }
+        waveCount=count;
         if (style == 0) {                                   // Instagram's plain bars
             fill.setStyle(Paint.Style.STROKE);
             fill.setStrokeCap(Paint.Cap.ROUND);
             fill.setStrokeWidth(2.6f * dp);
             fill.setColor(dark ? 0x99FFFFFF : 0x99000000);
             float cy = top + pillH / 2f;
-            for (int i = 0; i < wave.length; i++) c.drawLine(left + i * stride, cy - wave[i], left + i * stride, cy + wave[i], fill);
+            for (int i = 0; i < count; i++) c.drawLine(left + i * stride, cy - wave[i], left + i * stride, cy + wave[i], fill);
             fill.setStyle(Paint.Style.FILL);
             return;
         }
-        VoiceCharacters.sample(c,fill,palette,left,stride,top+pillH/2,wave,dp,now*.001f);
+        VoiceCharacters.sample(c,fill,palette,left,stride,top+pillH/2,wave,count,cursor,dp,(now%3600000L)*.001f);
     }
     private void drawChat(Canvas c,int w,int h,long now){
         if(key!=0){
