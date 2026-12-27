@@ -8,10 +8,10 @@
   "target": "460.0.0.45.74",
   "arm64-v8a": 386614099,
   "release_tag": "v1.0.7",
-  "published": false,
+  "published": true,
   "prerelease": false,
-  "published_at": null,
   "release_url": "https://github.com/PritamLabs/Instaura-Patches/releases/tag/v1.0.7",
   "download_url": "https://raw.githubusercontent.com/PritamLabs/Instaura-Patches/f23d9aeb5596a2843f4b5171f917b0ecdc3ff451/Instaura-Patches-V1.0.7.mpp",
-  "status": "validated-for-release"
+  "status": "stable",
+  "release_date": "2026-12-27"
 }
