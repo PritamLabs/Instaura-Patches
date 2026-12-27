@@ -1,6 +1,6 @@
 {
   "created_at": "2026-12-27T01:25:09",
-  "description": "### Improvements\n- Reuse live previews as you scroll through Cosmetics.\n- Load artwork only when a preview needs it.\n\n### Bug Fixes\n- Clear stale previews and retry failed selections.",
+  "description": "### Performance Improvements\n- Scroll through Cosmetics with reusable preview rows. Artwork loads when a row needs to draw.\n- Stop pending animation callbacks when a row leaves the screen. Share character labels and dialog colors instead of rebuilding them for every choice.\n\n### Bug Fixes\n- Clear stale artwork if a preview fails. Returning to the row retries the preview.\n- Keep the selected label and check mark together as rows are reused.\n\n### Improvements\n- The Morphe source now includes a lavender camera icon and grouped release history. Instagram keeps its stock launcher icon by default.\n- Already on 1.0.7 RC1? The stable patch bundle is identical. No repatch is needed.\n\n### Updated App Support\n- Instagram 460.0.0.45.74 · ARM64 build 386614099 · 217 patches",
   "download_url": "https://raw.githubusercontent.com/PritamLabs/Instaura-Patches/f23d9aeb5596a2843f4b5171f917b0ecdc3ff451/Instaura-Patches-V1.0.7.mpp",
   "signature_download_url": "",
   "version": "1.0.7",
