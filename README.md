@@ -16,17 +16,21 @@ Our goal is to reduce unnecessary distractions while preserving useful connectio
 
 Join our [official Telegram channel](https://t.me/insta_aura) for Instaura updates and announcements.
 
-## Get Instaura 1.0.7 Cosmetics
+## Instaura 1.0.7 · Stable
 
 The Cosmetics picker reuses preview rows and loads artwork on demand. Voice animation and elevation remain unchanged.
 
-**[Download the MPP](https://github.com/PritamLabs/Instaura-Patches/releases/download/v1.0.7/Instaura-Patches-V1.0.7.mpp)** · [Release notes](https://github.com/PritamLabs/Instaura-Patches/releases/tag/v1.0.7) · [SHA-256](https://github.com/PritamLabs/Instaura-Patches/releases/download/v1.0.7/Instaura-Patches-V1.0.7.mpp.sha256) · [Changelog](https://github.com/PritamLabs/Instaura-Patches/blob/v1.0.7/CHANGELOG.md)
+**[Download the MPP](https://github.com/PritamLabs/Instaura-Patches/releases/download/v1.0.7/Instaura-Patches-V1.0.7.mpp)** · [Release notes](https://github.com/PritamLabs/Instaura-Patches/releases/tag/v1.0.7) · [SHA-256](https://github.com/PritamLabs/Instaura-Patches/releases/download/v1.0.7/Instaura-Patches-V1.0.7.mpp.sha256) · [Changelog](https://github.com/PritamLabs/Instaura-Patches/blob/main/CHANGELOG.md)
 
-Back up your settings before updating.
+[What's changed since 1.0.0](CHANGELOG.md) · [Development milestones and upstream history](CHANGELOG-ARCHIVE.md)
+
+Back up your settings before updating. Already running 1.0.7 RC1? You have the stable binary.
 
 **Morphe stable source**
 
-`https://raw.githubusercontent.com/PritamLabs/Instaura-Patches/main/patches-bundle.json`
+`https://raw.githubusercontent.com/PritamLabs/Instaura-Patches/main/patches-bundle.json?icon=1`
+
+> **Still seeing the green avatar?** Edit the existing source with the URL above and reopen Sources. The icon parameter gives the lavender camera a fresh cache address. Keep just one source. This only changes the Morphe listing.
 
 1. Open **Sources → Instaura → Update**. If you still see an older version, edit the existing source to use the URL above. For a new installation use **Sources → + → Remote**. Select only one Instaura source and deselect HushGram and earlier Cosmetics sources.
 2. Choose an unmodified [Instagram 460 bundle](https://www.apkmirror.com/apk/instagram/instagram-instagram/instagram-460-0-0-45-74-release/). For ARM64, look for **386614099** and 320–640 dpi. Avoid patching a previously patched APK.
