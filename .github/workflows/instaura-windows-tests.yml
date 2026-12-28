@@ -1,0 +1,128 @@
+name: Instaura Windows recovery and media tests
+on:
+  workflow_dispatch:
+  push:
+    branches: [dev/instaura-1.0.8]
+    paths:
+      - '.github/workflows/instaura-windows-tests.yml'
+      - 'extensions/**'
+permissions:
+  contents: read
+  packages: read
+jobs:
+  recovery-and-media:
+    runs-on: windows-2025
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Verify wrapper and Android SDK
+        shell: pwsh
+        run: |
+          java scripts/VerifyGradleWrapper.java .
+          if ($LASTEXITCODE) { throw 'Wrapper verification failed' }
+          $sdk = $env:ANDROID_HOME
+          if (!$sdk) { $sdk = $env:ANDROID_SDK_ROOT }
+          if (!$sdk) { throw 'No Android SDK' }
+          $packages = @()
+          foreach ($level in 35,37) {
+            if (!(Test-Path "$sdk/platforms/android-$level/android.jar") -and !(Test-Path "$sdk/platforms/android-$level.0/android.jar")) {
+              $packages += "platforms;android-$level"
+            }
+          }
+          if (!(Test-Path "$sdk/build-tools/35.0.0/aapt2.exe")) { $packages += 'build-tools;35.0.0' }
+          if ($packages.Count) {
+            & "$sdk/cmdline-tools/latest/bin/sdkmanager.bat" "--sdk_root=$sdk" @packages
+            if ($LASTEXITCODE) { throw 'Android SDK installation failed' }
+          }
+      - name: Verify FFmpeg archive before extraction
+        shell: pwsh
+        run: |
+          $zip = "$env:RUNNER_TEMP/ffmpeg.zip"
+          $dest = "$env:RUNNER_TEMP/verified-ffmpeg"
+          # Matches both GyanD's release digest and Microsoft's Gyan.FFmpeg 9.0.1 installer manifest.
+          $expected = '2e8e28af97c2ae338ccef92e36da9b2a4cd21d0cad9dde093545606cb07f5b00'
+          curl.exe --fail --location --retry 3 --silent --show-error --output $zip https://github.com/GyanD/codexffmpeg/releases/download/9.0.1/ffmpeg-9.0.1-full_build.zip
+          if ($LASTEXITCODE -or (Get-FileHash $zip -Algorithm SHA256).Hash -ne $expected) { throw 'FFmpeg digest mismatch' }
+          Expand-Archive -LiteralPath $zip -DestinationPath $dest
+          $bin = "$dest/ffmpeg-9.0.1-full_build/bin"
+          foreach ($tool in 'ffmpeg','ffprobe') {
+            & "$bin/$tool.exe" -version
+            if ($LASTEXITCODE) { throw "$tool unavailable" }
+          }
+          "HUSHGRAM_FFMPEG_DIR=$bin" >> $env:GITHUB_ENV
+      - name: Run platform-specific regressions with strict verification
+        shell: pwsh
+        env:
+          GITHUB_TOKEN: ${{ secrets.MORPHE_PACKAGES_TOKEN || github.token }}
+        run: |
+          $filters = @(
+            '--tests', 'app.hushgram.extension.instagram.download.MkvJoinTest.ffmpegReadsSeeksAndDecodesTheMkvOfRealTracks*'
+            '--tests', 'app.hushgram.extension.instagram.download.Mp4JoinTest.ffmpegReadsAndDecodesTheJoinOfRealTracks*'
+            '--tests', 'app.hushgram.extension.instagram.download.Mp4JoinTest.ffmpegReadsTheJoinOfADashPictureAndAProgressiveFilesSound*'
+            '--tests', 'app.hushgram.extension.instagram.download.VideoMetadataTest.ffprobeReadsThePostTime*'
+            '--tests', 'app.hushgram.extension.instagram.misc.FontsTest.aJournalThatCannotBeRemovedStillRollsBackAfterAcceptIsCalled*'
+            '--tests', 'app.hushgram.extension.instagram.misc.FontsTest.aReleasedJournalCanBeAcceptedAndKept*'
+            '--tests', 'app.hushgram.extension.instagram.settings.FontSettingsTest.aRefusedChoiceRollbackShowsTheValueThatIsStillSaved*'
+            '--tests', 'app.hushgram.extension.instagram.settings.FontSettingsTest.aRefusedFontReceiptRestoresTheChoiceThatThisImportChanged*'
+            '--tests', 'app.hushgram.extension.instagram.settings.FontSettingsTest.aReleasedFontReceiptKeepsTheNewFileAndChoice*'
+            '--tests', 'app.hushgram.extension.instagram.settings.StoryFontsSettingsTest.aRefusedEmojiReceiptRestoresTheDisabledChoice*'
+            '--tests', 'app.hushgram.extension.instagram.settings.StoryFontsSettingsTest.aRefusedStoryFontReceiptRestoresTheDisabledChoice*'
+            '--tests', 'app.hushgram.extension.instagram.settings.StoryFontsSettingsTest.aReleasedEmojiReceiptKeepsTheEnabledChoice*'
+            '--tests', 'app.hushgram.extension.instagram.settings.StoryFontsSettingsTest.aReleasedStoryFontReceiptKeepsTheEnabledChoice*'
+          )
+          .\gradlew.bat --dependency-verification strict :extensions:instagram:testDebugUnitTest --no-daemon --stacktrace @filters
+          if ($LASTEXITCODE) { throw 'Windows test task failed' }
+      - name: Require every expected platform case to pass
+        shell: pwsh
+        run: |
+          @'
+          from pathlib import Path
+          from xml.etree import ElementTree as ET
+          expected = set("""
+          download.MkvJoinTest.ffmpegReadsSeeksAndDecodesTheMkvOfRealTracks
+          download.Mp4JoinTest.ffmpegReadsAndDecodesTheJoinOfRealTracks
+          download.Mp4JoinTest.ffmpegReadsTheJoinOfADashPictureAndAProgressiveFilesSound
+          download.VideoMetadataTest.ffprobeReadsThePostTime[30]
+          misc.FontsTest.aJournalThatCannotBeRemovedStillRollsBackAfterAcceptIsCalled[28]
+          misc.FontsTest.aJournalThatCannotBeRemovedStillRollsBackAfterAcceptIsCalled[37]
+          misc.FontsTest.aReleasedJournalCanBeAcceptedAndKept[28]
+          misc.FontsTest.aReleasedJournalCanBeAcceptedAndKept[37]
+          settings.FontSettingsTest.aRefusedChoiceRollbackShowsTheValueThatIsStillSaved[28]
+          settings.FontSettingsTest.aRefusedChoiceRollbackShowsTheValueThatIsStillSaved[37]
+          settings.FontSettingsTest.aRefusedFontReceiptRestoresTheChoiceThatThisImportChanged[28]
+          settings.FontSettingsTest.aRefusedFontReceiptRestoresTheChoiceThatThisImportChanged[37]
+          settings.FontSettingsTest.aReleasedFontReceiptKeepsTheNewFileAndChoice[28]
+          settings.FontSettingsTest.aReleasedFontReceiptKeepsTheNewFileAndChoice[37]
+          settings.StoryFontsSettingsTest.aRefusedEmojiReceiptRestoresTheDisabledChoice[28]
+          settings.StoryFontsSettingsTest.aRefusedEmojiReceiptRestoresTheDisabledChoice[37]
+          settings.StoryFontsSettingsTest.aRefusedStoryFontReceiptRestoresTheDisabledChoice[28]
+          settings.StoryFontsSettingsTest.aRefusedStoryFontReceiptRestoresTheDisabledChoice[37]
+          settings.StoryFontsSettingsTest.aReleasedEmojiReceiptKeepsTheEnabledChoice[28]
+          settings.StoryFontsSettingsTest.aReleasedEmojiReceiptKeepsTheEnabledChoice[37]
+          settings.StoryFontsSettingsTest.aReleasedStoryFontReceiptKeepsTheEnabledChoice[28]
+          settings.StoryFontsSettingsTest.aReleasedStoryFontReceiptKeepsTheEnabledChoice[37]
+          """.split())
+          found = set()
+          for path in Path("extensions/instagram/build/test-results/testDebugUnitTest").glob("TEST-*.xml"):
+              for case in ET.parse(path).iter("testcase"):
+                  key = case.attrib["classname"].removeprefix("app.hushgram.extension.instagram.") + "." + case.attrib["name"]
+                  if key in found or any(case.find(tag) is not None for tag in ("failure", "error", "skipped")):
+                      raise SystemExit("Duplicate or non-passing case: " + key)
+                  found.add(key)
+          if len(expected) != 22 or found != expected:
+              raise SystemExit(f"Missing {expected-found}, unexpected {found-expected}")
+          print("All 22 platform cases passed")
+          '@ | python -I -
+      - name: Preserve Windows JUnit reports
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: windows-recovery-and-media
+          path: extensions/instagram/build/test-results/testDebugUnitTest/*.xml
+          if-no-files-found: error
