@@ -110,6 +110,73 @@ public class ConfigurationDocumentsTest {
         }
     }
 
+    private static android.app.AlertDialog latestQuickDialog() {
+        return org.robolectric.shadows.ShadowAlertDialog.getLatestAlertDialog();
+    }
+
+    private static int choiceIndex(android.app.AlertDialog dialog, String label) {
+        var adapter = dialog.getListView().getAdapter();
+        for (int i = 0; i < adapter.getCount(); i++) {
+            if (adapter.getItem(i).toString().contains(label)) return i;
+        }
+        throw new AssertionError(label);
+    }
+
+    @Test @Config(sdk = {30, 37})
+    public void modifiedSearchAndRecentRespectRealPreferences() throws Exception {
+        try (ActivityController<Activity> activity = Robolectric.buildActivity(Activity.class).setup()) {
+            HushgramPreferenceFragment page = DownloadSettingsTest.pageIn(activity);
+            SwitchPreference row = (SwitchPreference) page.findPreference(Settings.HIDE_ADS.key);
+            page.searchSettings("is:changed");
+            assertNull(page.getPreferenceScreen().findPreference(Settings.HIDE_ADS.key));
+            Settings.HIDE_ADS.save(!Settings.HIDE_ADS.defaultValue);
+            ShadowLooper.idleMainLooper();
+            page.searchSettings("IS:CHANGED title: " + row.getTitle());
+            assertSame(row, page.getPreferenceScreen().findPreference(Settings.HIDE_ADS.key));
+            page.quickAccess();
+            android.app.AlertDialog menu = latestQuickDialog();
+            Shadows.shadowOf(menu).clickOnItem(choiceIndex(menu, L10n.t("Recently changed")));
+            assertNotSame(menu, latestQuickDialog());
+            assertTrue(choiceIndex(latestQuickDialog(), row.getTitle().toString()) >= 0);
+        }
+    }
+
+    @Test public void oneResetLeavesOtherChoicesAndPrivatePinsOutOfBothExports() throws Exception {
+        try (ActivityController<Activity> activity = Robolectric.buildActivity(Activity.class).setup()) {
+            HushgramPreferenceFragment page = DownloadSettingsTest.pageIn(activity);
+            var pins = activity.get().getSharedPreferences("instaura_quick_choices", Context.MODE_PRIVATE);
+            try {
+                pins.edit().putString("pins", "private_marker," + Settings.HIDE_ADS.key).apply();
+                Settings.HIDE_ADS.save(!Settings.HIDE_ADS.defaultValue);
+                Settings.DATE_SETTINGS_EXPORT.save(!Settings.DATE_SETTINGS_EXPORT.defaultValue);
+                ShadowLooper.idleMainLooper();
+                String title = page.findPreference(Settings.HIDE_ADS.key).getTitle().toString();
+                page.quickAccess();
+                var menu = latestQuickDialog();
+                assertTrue(choiceIndex(menu, "★ " + title) >= 0);
+                assertFalse(new String(ConfigurationBackup.export(), StandardCharsets.UTF_8).contains("private_marker"));
+                assertFalse(new String(ConfigurationBackup.exportPreset(), StandardCharsets.UTF_8).contains("private_marker"));
+                Shadows.shadowOf(menu).clickOnItem(choiceIndex(menu, L10n.t("Reset to defaults")));
+                var choices = latestQuickDialog();
+                Shadows.shadowOf(choices).clickOnItem(choiceIndex(choices, title));
+                latestQuickDialog().getButton(android.app.AlertDialog.BUTTON_POSITIVE).performClick();
+                finish();
+                assertEquals(Settings.HIDE_ADS.defaultValue, Settings.HIDE_ADS.savedValue());
+                assertNotEquals(Settings.DATE_SETTINGS_EXPORT.defaultValue, Settings.DATE_SETTINGS_EXPORT.savedValue());
+            } finally {
+                pins.edit().clear().apply();
+            }
+        }
+    }
+
+    @Test public void quickChoicesExcludeLocksPauseAndPersonalStrings() {
+        assertFalse(HushgramPreferenceFragment.quickChoice(Settings.LOCK_APP));
+        assertFalse(HushgramPreferenceFragment.quickChoice(Settings.LOCK_MESSAGES));
+        assertFalse(HushgramPreferenceFragment.quickChoice(BaseSettings.PAUSED));
+        assertFalse(HushgramPreferenceFragment.quickChoice(Settings.SAVE_FOLDER));
+        assertTrue(HushgramPreferenceFragment.quickChoice(Settings.HIDE_ADS));
+    }
+
     @Test public void filtersKeepWordsAndCanBeRemoved() {
         var filter = new HushgramPreferenceFragment.SearchFilter(
                 new String[] {"IS:ON", "Reels", "title:", "audio"});

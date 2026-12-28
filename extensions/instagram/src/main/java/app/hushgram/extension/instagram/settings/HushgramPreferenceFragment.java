@@ -707,6 +707,8 @@ public final class HushgramPreferenceFragment extends AbstractPreferenceFragment
     @Override
     public void onResume() {
         super.onResume();
+        watchedChoices = getActivity().getSharedPreferences(Setting.PREFERENCES_NAME, Context.MODE_PRIVATE);
+        watchedChoices.registerOnSharedPreferenceChangeListener(recentListener);
         AbstractPreferenceFragment.setRestartFeedbackPresenter(restartFeedback);
         showRestart();
         ExportStatus.CONFIGURATION.watch(exportChanges);
@@ -722,6 +724,9 @@ public final class HushgramPreferenceFragment extends AbstractPreferenceFragment
 
     @Override
     public void onPause() {
+        if (watchedChoices != null) watchedChoices.unregisterOnSharedPreferenceChangeListener(recentListener);
+        watchedChoices = null;
+        closeLibrary();
         ExportStatus.CONFIGURATION.unwatch(exportChanges);
         ExportStatus.DIAGNOSTICS.unwatch(exportChanges);
         Fonts.unwatchImports(fontChanges);
@@ -1682,6 +1687,11 @@ public final class HushgramPreferenceFragment extends AbstractPreferenceFragment
 
     /** Saves [values] off the main thread as one batch, then shows them and what comes next. */
     private void saveForReset(Map<Setting<?>, Object> values, PreferenceCategory page, boolean undo, int kept) {
+        saveForReset(values, page, undo, kept, -1);
+    }
+
+    private void saveForReset(Map<Setting<?>, Object> values, PreferenceCategory page, boolean undo, int kept,
+                              long expectedRevision) {
         Map<Setting<?>, Object> before = new LinkedHashMap<>();
         for (Setting<?> setting : values.keySet()) before.put(setting, setting.savedValue());
         resetting = true;
@@ -1694,14 +1704,21 @@ public final class HushgramPreferenceFragment extends AbstractPreferenceFragment
             try {
                 // The lock can close while the batch waits for its thread.
                 if (SettingsLock.locked()) failure = heldMessage();
-                else Setting.saveAll(values);
+                else if (expectedRevision < 0) Setting.saveAll(values);
+                else synchronized (Setting.class) {
+                    Setting<?> setting = values.keySet().iterator().next();
+                    if (!asyncChangesAllowed() || HushgramPause.isPaused() || BaseSettings.PAUSED.savedValue()
+                            || !setting.isAvailable() || setting.savedRevision() != expectedRevision) {
+                        failure = L10n.t("Settings changed. Preview again.");
+                    } else Setting.saveAll(values);
+                }
             } catch (IOException failed) {
                 // A batch that fails puts back what it can; the rows then show what's saved.
                 Logger.printInfo(() -> "Reset to defaults couldn't save", failed);
                 failure = L10n.t("Couldn't finish that change. Showing what's saved.");
             }
             String outcome = failure;
-            Utils.runOnMainThread(() -> resetSaved(page, before, values, undo, kept, outcome));
+            Utils.runOnMainThread(() -> resetSaved(page, before, values, undo, kept, outcome, expectedRevision >= 0));
         })) {
             resetting = false;
             Utils.showToastLong(L10n.t("Couldn't start that. Try again."));
@@ -1709,7 +1726,7 @@ public final class HushgramPreferenceFragment extends AbstractPreferenceFragment
     }
 
     private void resetSaved(PreferenceCategory page, Map<Setting<?>, Object> before, Map<Setting<?>, Object> saved,
-                            boolean undo, int kept, @Nullable String failure) {
+                            boolean undo, int kept, @Nullable String failure, boolean single) {
         resetting = false;
         for (Map.Entry<Setting<?>, Object> entry : before.entrySet()) noteRestartPending(entry.getKey(), entry.getValue());
         if (!isAdded()) return;
@@ -1732,7 +1749,7 @@ public final class HushgramPreferenceFragment extends AbstractPreferenceFragment
             // Two lines at most in every language, so the count of kept choices stays out.
             Utils.showToastShort(kept == 0 ? L10n.t("Settings restored.") : L10n.t("Restored. Your newer changes stay."));
         } else {
-            String message = L10n.t("This page is back to its defaults.");
+            String message = single ? L10n.t("Setting reset") : L10n.t("This page is back to its defaults.");
             if (screen == null) {
                 Utils.showToastShort(message);
                 return;
@@ -2666,6 +2683,7 @@ public final class HushgramPreferenceFragment extends AbstractPreferenceFragment
     // Build once per query. Operators are separate tokens so ordinary phrases keep their meaning.
     static final class SearchFilter {
         boolean titles;
+        boolean changed;
         Boolean checked;
         final List<String> words = new ArrayList<>();
 
@@ -2673,6 +2691,7 @@ public final class HushgramPreferenceFragment extends AbstractPreferenceFragment
             for (String token : tokens) {
                 if ("is:on".equalsIgnoreCase(token)) checked = true;
                 else if ("is:off".equalsIgnoreCase(token)) checked = false;
+                else if ("is:changed".equalsIgnoreCase(token)) changed = true;
                 else if ("title:".equalsIgnoreCase(token)) titles = true;
                 else if (!token.isEmpty()) words.add(token);
             }
@@ -2681,17 +2700,257 @@ public final class HushgramPreferenceFragment extends AbstractPreferenceFragment
         boolean matches(Preference row, String text, String[][] needs) {
             if (checked != null && (!(row instanceof SwitchPreference)
                     || ((SwitchPreference) row).isChecked() != checked)) return false;
-            return SearchWords.holdsAll(titles ? searchText(row.getTitle()) : text, needs);
+            if (changed) {
+                Setting<?> setting = row.getKey() == null ? null : Setting.getSettingFromPath(row.getKey());
+                if (!quickChoice(setting) || setting.defaultValue.equals(setting.savedValue())) return false;
+            }
+            return needs.length == 0 || SearchWords.holdsAll(titles ? searchText(row.getTitle()) : text, needs);
         }
 
         String with(int action) {
             if (action == 0) checked = true;
             if (action == 1) checked = false;
             if (action == 2) titles = !titles;
+            if (action == 5) changed = !changed;
             if (action == 3) return String.join(" ", words);
             return (checked == null ? "" : checked ? "is:on " : "is:off ")
-                    + (titles ? "title: " : "") + String.join(" ", words);
+                    + (changed ? "is:changed " : "") + (titles ? "title: " : "") + String.join(" ", words);
         }
+    }
+
+    // Recent keys live only while this settings fragment exists. Never retain values or queries.
+    private final List<String> recentKeys = new ArrayList<>();
+    private android.content.SharedPreferences watchedChoices;
+    private final android.content.SharedPreferences.OnSharedPreferenceChangeListener recentListener = (prefs, key) -> {
+        if (key == null || prefs != watchedChoices || !isResumed()) return;
+        Setting<?> setting = Setting.getSettingFromPath(key);
+        if (!quickChoice(setting)) return;
+        recentKeys.remove(key);
+        recentKeys.add(0, key);
+        if (recentKeys.size() > 12) recentKeys.remove(12);
+    };
+
+    static boolean quickChoice(@Nullable Setting<?> setting) {
+        return setting != null && setting.includeWithImportExport && setting.userDialogMessage == null
+                && !ConfigurationBackup.keptByReset(setting)
+                && (setting.defaultValue instanceof Boolean || setting.defaultValue instanceof Enum<?>);
+    }
+
+    private boolean quickReady() {
+        return isResumed() && getView() != null && search != null && search.isEnabled()
+                && !HushgramPause.isPaused() && !BaseSettings.PAUSED.savedValue()
+                && asyncChangesAllowed() && !resetting && !changingConfiguration;
+    }
+
+    private android.content.SharedPreferences pins() {
+        return getActivity().getSharedPreferences("instaura_quick_choices", Context.MODE_PRIVATE);
+    }
+
+    private Map<String, Preference> quickRows() {
+        Map<String, Setting<?>> eligible = ConfigurationBackup.eligible();
+        Map<String, Preference> rows = new LinkedHashMap<>();
+        for (var section : searchableRows.entrySet()) {
+            if (section.getKey() == recovery || section.getKey() == about) continue;
+            for (Preference row : section.getValue()) {
+                if (row.getTitle() != null && (row instanceof TwoStatePreference || row instanceof ListPreference)
+                        && quickChoice(eligible.get(row.getKey()))) rows.put(row.getKey(), row);
+            }
+        }
+        return rows;
+    }
+
+    private List<String> pinnedKeys(Map<String, Preference> rows) {
+        List<String> keys = new ArrayList<>();
+        String raw = pins().getString("pins", "");
+        if (raw != null && raw.length() <= 1024) {
+            for (String key : raw.split(",")) {
+                if (rows.containsKey(key) && !keys.contains(key)) keys.add(key);
+                if (keys.size() == 6) break;
+            }
+        }
+        return keys;
+    }
+
+    private static String quickLabel(Preference row) {
+        Setting<?> setting = Setting.getSettingFromPath(row.getKey());
+        return row.getTitle().toString() + (setting != null && setting.rebootApp
+                ? " · " + L10n.t("Restart required") : "");
+    }
+
+    private void editPins(Map<String, Preference> rows, List<String> pinned) {
+        List<String> keys = new ArrayList<>(pinned);
+        for (String key : rows.keySet()) if (!pinned.contains(key)) keys.add(key);
+        boolean[] checks = new boolean[keys.size()];
+        String[] names = new String[keys.size()];
+        for (int i = 0; i < keys.size(); i++) {
+            checks[i] = pinned.contains(keys.get(i));
+            names[i] = quickLabel(rows.get(keys.get(i)));
+        }
+        show(new AlertDialog.Builder(themed(getActivity())).setTitle(L10n.t("Choose up to six settings"))
+                .setMultiChoiceItems(names, checks, (dialog, index, value) -> {
+                    String key = keys.get(index);
+                    if (!value) pinned.remove(key);
+                    else if (!pinned.contains(key) && pinned.size() < 6) pinned.add(key);
+                    else if (!pinned.contains(key)) {
+                        checks[index] = false;
+                        ((AlertDialog) dialog).getListView().setItemChecked(index, false);
+                        Utils.showToastShort(L10n.t("Choose up to six settings"));
+                    }
+                }).setPositiveButton(L10n.t("Save"), (dialog, which) -> {
+                    if (quickReady() && pinned.size() <= 6 && allowMutation()) {
+                        pins().edit().putString("pins", String.join(",", pinned)).apply();
+                    }
+                }).setNegativeButton(L10n.t("Cancel"), null));
+    }
+
+    private void quickFind(Preference row) {
+        if (!quickReady()) return;
+        searchSettings("title: " + row.getTitle());
+        search.refresh();
+    }
+
+    private void quickList(Map<String, Preference> rows, boolean resetOne) {
+        List<Preference> choices = new ArrayList<>();
+        List<String> names = new ArrayList<>();
+        for (String key : resetOne ? rows.keySet() : recentKeys) {
+            Preference row = rows.get(key);
+            if (row == null) continue;
+            Setting<?> s = Setting.getSettingFromPath(key);
+            if (resetOne && (!row.isEnabled() || s.defaultValue.equals(s.savedValue()))) continue;
+            choices.add(row);
+            names.add(quickLabel(row));
+        }
+        if (choices.isEmpty()) {
+            Utils.showToastShort(L10n.t("No matching settings"));
+            return;
+        }
+        show(new AlertDialog.Builder(themed(getActivity())).setTitle(resetOne
+                ? L10n.t("Reset to defaults") : L10n.t("Recently changed"))
+                .setItems(names.toArray(new String[0]), (dialog, i) -> {
+                    if (!quickReady()) return;
+                    Preference row = choices.get(i);
+                    if (!resetOne) quickFind(row);
+                    else confirmSingleReset(row);
+                }).setNegativeButton(L10n.t("Cancel"), null));
+    }
+
+    private void confirmSingleReset(Preference row) {
+        Setting<?> setting = Setting.getSettingFromPath(row.getKey());
+        long revision = setting.savedRevision();
+        show(new AlertDialog.Builder(themed(getActivity())).setTitle(L10n.t("Reset to defaults"))
+                .setMessage(quickLabel(row) + "\n" + presetValue(setting.savedValue()) + " → " + presetValue(setting.defaultValue))
+                .setPositiveButton(L10n.t("Reset to defaults"), (dialog, which) -> {
+                    if (!quickReady() || !row.isEnabled() || !allowMutation() || !setting.isAvailable()
+                            || quickRows().get(setting.key) != row || revision != setting.savedRevision()) return;
+                    for (var entry : searchableRows.entrySet()) {
+                        if (entry.getValue().contains(row) && resettable(entry.getKey()).contains(setting)) {
+                            saveForReset(java.util.Collections.singletonMap(setting, setting.defaultValue),
+                                    entry.getKey(), false, 0, revision);
+                            return;
+                        }
+                    }
+                }).setNegativeButton(L10n.t("Cancel"), null));
+    }
+
+    private volatile int libraryGeneration;
+    @Nullable private AlertDialog libraryDialog;
+
+    private void closeLibrary() {
+        libraryGeneration++;
+        if (libraryDialog != null) libraryDialog.dismiss();
+        libraryDialog = null;
+    }
+
+    private boolean libraryReady(int generation, String account) {
+        return generation == libraryGeneration && quickReady() && account != null
+                && account.equals(DownloadHistory.libraryOwner());
+    }
+
+    private static String[] libraryTypes() {
+        return new String[]{L10n.t("All"), L10n.t("Photos"), L10n.t("Videos"), L10n.t("Audio")};
+    }
+
+    void openLibrary() {
+        if (!quickReady()) return;
+        closeLibrary();
+        String account = DownloadHistory.libraryOwner();
+        if (account == null) {
+            Utils.showToastShort(Settings.DOWNLOAD_SKIP_SAVED.get()
+                    ? L10n.t("No tracked downloads") : L10n.t("Skip what's already saved"));
+            return;
+        }
+        int generation = libraryGeneration;
+        Context app = getActivity().getApplicationContext();
+        libraryDialog = show(new AlertDialog.Builder(themed(getActivity())).setTitle(L10n.t("Download library"))
+                .setItems(libraryTypes(), (dialog, type) -> {
+                    if (!libraryReady(generation, account)) return;
+                    if (!Utils.runOnBackgroundThread(() -> {
+                        if (generation != libraryGeneration || !asyncChangesAllowed()) return;
+                        List<DownloadHistory.LibraryItem> entries = DownloadHistory.library(app, account, type);
+                        Utils.runOnMainThread(() -> libraryPage(generation, account, entries, 0));
+                    })) Utils.showToastShort(L10n.t("Couldn't start that. Try again."));
+                }).setNegativeButton(L10n.t("Close"), null));
+    }
+
+    private void libraryPage(int generation, String account, List<DownloadHistory.LibraryItem> entries, int from) {
+        if (!libraryReady(generation, account)) return;
+        if (entries.isEmpty()) {
+            Utils.showToastShort(L10n.t("No tracked downloads"));
+            return;
+        }
+        int to = Math.min(from + 25, entries.size());
+        String[] labels = new String[to - from];
+        String[] types = libraryTypes();
+        java.text.DateFormat date = java.text.DateFormat.getDateInstance(java.text.DateFormat.MEDIUM);
+        java.text.DateFormat clock = java.text.DateFormat.getTimeInstance(java.text.DateFormat.SHORT);
+        String previous = null;
+        for (int i = from; i < to; i++) {
+            DownloadHistory.LibraryItem item = entries.get(i);
+            java.util.Date saved = new java.util.Date(item.savedAt);
+            String day = date.format(saved);
+            labels[i - from] = (day.equals(previous) ? "" : day + "\n") + types[item.type] + " · " + clock.format(saved);
+            previous = day;
+        }
+        AlertDialog.Builder builder = new AlertDialog.Builder(themed(getActivity()))
+                .setTitle(L10n.t("Download library") + " · " + (from + 1) + "–" + to + "/" + entries.size())
+                .setItems(labels, null).setNegativeButton(L10n.t("Close"), null);
+        if (from > 0) builder.setNeutralButton(L10n.t("Previous page"),
+                (d, i) -> libraryPage(generation, account, entries, from - 25));
+        if (to < entries.size()) builder.setPositiveButton(L10n.t("Next page"),
+                (d, i) -> libraryPage(generation, account, entries, to));
+        AlertDialog page = show(builder);
+        libraryDialog = page;
+        if (page == null) return;
+        Context app = getActivity().getApplicationContext();
+        page.getListView().setOnItemClickListener((parent, view, index, id) -> {
+            if (!libraryReady(generation, account) || !page.isShowing() || index < 0 || index >= labels.length
+                    || !parent.isEnabled()) return;
+            parent.setEnabled(false);
+            if (!Utils.runOnBackgroundThread(() -> {
+                android.graphics.Bitmap image = generation == libraryGeneration && asyncChangesAllowed()
+                        ? DownloadHistory.thumbnail(app, account, entries.get(from + index)) : null;
+                Utils.runOnMainThread(() -> {
+                    parent.setEnabled(true);
+                    if (!page.isShowing() || !libraryReady(generation, account)) return;
+                    if (image == null) {
+                        Utils.showToastShort(L10n.t("Preview unavailable"));
+                        return;
+                    }
+                    android.widget.ImageView preview = new android.widget.ImageView(getActivity());
+                    preview.setAdjustViewBounds(true);
+                    preview.setImageBitmap(image);
+                    page.dismiss();
+                    libraryDialog = show(new AlertDialog.Builder(themed(getActivity()))
+                            .setTitle(L10n.t("Preview")).setView(preview)
+                            .setPositiveButton(L10n.t("Download library"),
+                                    (d, i) -> libraryPage(generation, account, entries, from))
+                            .setNegativeButton(L10n.t("Close"), null));
+                });
+            })) {
+                parent.setEnabled(true);
+                Utils.showToastShort(L10n.t("Couldn't start that. Try again."));
+            }
+        });
     }
 
     void quickAccess() {
@@ -2704,6 +2963,32 @@ public final class HushgramPreferenceFragment extends AbstractPreferenceFragment
         items.add((filter.titles ? "✓ " : "") + L10n.t("Titles only") + "  ·  title:");
         items.add(L10n.t("Search settings"));
         items.add(L10n.t("Smart backup"));
+        boolean unlocked = quickReady();
+        Map<String, Preference> rows = unlocked ? quickRows() : new LinkedHashMap<>();
+        List<String> pinned = unlocked ? pinnedKeys(rows) : new ArrayList<>();
+        List<Runnable> actions = new ArrayList<>();
+        if (unlocked) {
+            for (String key : pinned) {
+                items.add("★ " + quickLabel(rows.get(key)));
+                actions.add(() -> quickFind(rows.get(key)));
+            }
+            items.add(L10n.t("Pin settings"));
+            actions.add(() -> editPins(rows, pinned));
+            items.add(L10n.t("Recently changed"));
+            actions.add(() -> quickList(rows, false));
+            items.add(L10n.t("Modified settings") + " · is:changed");
+            actions.add(() -> { searchSettings(filter.with(5)); source.refresh(); });
+            items.add(L10n.t("Reset to defaults") + " · 1");
+            actions.add(() -> quickList(rows, true));
+            if (ghostMode != null) {
+                items.add(L10n.t("Ghost mode"));
+                actions.add(() -> quickFind(ghostMode));
+            }
+            if (downloads != null) {
+                items.add(L10n.t("Download library"));
+                actions.add(this::openLibrary);
+            }
+        }
         for (var entry : searchableRows.entrySet()) {
             CharSequence title = entry.getKey().getTitle();
             if (title != null && title.length() > 0 && !entry.getValue().isEmpty()) items.add(title.toString());
@@ -2715,10 +3000,14 @@ public final class HushgramPreferenceFragment extends AbstractPreferenceFragment
                         smartBackup();
                         return;
                     }
+                    if (which >= 5 && which < 5 + actions.size()) {
+                        if (quickReady()) actions.get(which - 5).run();
+                        return;
+                    }
                     String query = which < 4 ? filter.with(which) : items.get(which);
                     searchSettings(query);
                     source.refresh();
-                }).setNegativeButton(L10n.t("Cancel"), null), false);
+                }).setNegativeButton(L10n.t("Cancel"), null), unlocked);
     }
 
     void searchSettings(String query) {
@@ -2856,7 +3145,7 @@ public final class HushgramPreferenceFragment extends AbstractPreferenceFragment
                     }
                     if (row.getParent() == screen) screen.removePreference(row);
                 }
-                String text = searchText(group.getTitle()) + " " + searchText(row.getTitle()) + " "
+                String text = needs.length == 0 || filter.titles ? "" : searchText(group.getTitle()) + " " + searchText(row.getTitle()) + " "
                         + searchText(row.getSummary()) + " " + searchText(searchAliases.get(row));
                 boolean match = filter.matches(row, text, needs);
                 if (match) matches++;

@@ -120,6 +120,45 @@ public class DownloadHistoryTest {
 
     // ---------------------------------------------------------------- single saves
 
+    @Test public void libraryIsReadOnlyAndCannotCrossAccounts() throws Exception {
+        String owner = DownloadHistory.libraryOwner();
+        assertNotNull(owner);
+        DownloadHistory.remember(context, owner + "/1/0/v", "content://media/external/video/media/1", null, null);
+        DownloadHistory.remember(context, owner + "/2/0/p", "content://media/external/images/media/2", null, null);
+        DownloadHistory.remember(context, owner + "/3/0/a", "content://media/external/audio/media/3", null, null);
+        DownloadHistory.remember(context, "-/4/0/v", "content://media/external/video/media/4", null, null);
+        var all = DownloadHistory.library(context, owner, 0);
+        assertEquals(3, all.size());
+        assertTrue(all.get(0).savedAt >= all.get(2).savedAt);
+        for (int i = 1; i <= 3; i++) {
+            var filtered = DownloadHistory.library(context, owner, i);
+            assertEquals(1, filtered.size());
+            assertEquals(i, filtered.get(0).type);
+        }
+        DownloadHistory.accounts = () -> ACCOUNT_B;
+        assertTrue(DownloadHistory.library(context, owner, 0).isEmpty());
+        assertTrue(DownloadHistory.library(context, DownloadHistory.libraryOwner(), 0).isEmpty());
+        assertNull(DownloadHistory.thumbnail(context, owner, all.get(0)));
+        DownloadHistory.accounts = () -> "";
+        assertNull(DownloadHistory.libraryOwner());
+        assertTrue(DownloadHistory.library(context, "-", 0).isEmpty());
+        DownloadHistory.accounts = () -> ACCOUNT_A;
+        Settings.DOWNLOAD_SKIP_SAVED.save(false);
+        assertNull(DownloadHistory.libraryOwner());
+        assertTrue(DownloadHistory.library(context, owner, 0).isEmpty());
+        assertEquals(4, DownloadHistory.count(context));
+    }
+
+    @Test public void previewOnlyAcceptsMatchingLocalMediaStoreCollections() {
+        assertTrue(DownloadHistory.previewable("content://media/external/video/media/4", 2));
+        assertTrue(DownloadHistory.previewable("content://media/external_primary/images/media/7", 1));
+        assertFalse(DownloadHistory.previewable("content://other/external/video/media/4", 2));
+        assertFalse(DownloadHistory.previewable("content://media/external/video/media/4", 1));
+        assertFalse(DownloadHistory.previewable("content://media/external/images/media/4?other", 1));
+        assertFalse(DownloadHistory.previewable("file:///private/pic.jpg", 1));
+        assertFalse(DownloadHistory.previewable("content://media/external/audio/media/4", 3));
+    }
+
     @Test public void aSavedReelIsSkippedUntilItIsAskedForAgainWithinHalfAMinute() throws Exception {
         server.serve("/clip.mp4", "video/mp4", body(true));
 

@@ -147,6 +147,74 @@ public final class DownloadHistory {
         }
     }
 
+    /** Read-only library. No account fallback, no directory scan and no new tracking. */
+    public static final class LibraryItem {
+        private final String key;
+        private final Entry entry;
+        public final long savedAt;
+        public final int type;
+
+        private LibraryItem(String key, Entry entry, int type) {
+            this.key = key;
+            this.entry = entry;
+            this.savedAt = entry.savedAt;
+            this.type = type;
+        }
+    }
+
+    public static String libraryOwner() {
+        String account = ownerIfOn();
+        return UNKNOWN_ACCOUNT.equals(account) ? null : account;
+    }
+
+    /** Worker only. Snapshot references under the history lock, then sort outside it. */
+    public static java.util.List<LibraryItem> library(Context app, String account, int filter) {
+        java.util.List<LibraryItem> items = new java.util.ArrayList<>();
+        if (account == null || !account.equals(libraryOwner())) return items;
+        String prefix = account + "/";
+        synchronized (LOCK) {
+            load(app);
+            for (var pair : ENTRIES.entrySet()) {
+                String key = pair.getKey();
+                if (!key.startsWith(prefix)) continue;
+                int type = key.endsWith("/v") ? 2 : key.endsWith("/a") ? 3
+                        : key.endsWith("/p") || key.endsWith("/c") ? 1 : 0;
+                if (type != 0 && (filter == 0 || filter == type)) {
+                    items.add(new LibraryItem(key, pair.getValue(), type));
+                }
+            }
+        }
+        items.sort((a, b) -> Long.compare(b.savedAt, a.savedAt));
+        if (!account.equals(libraryOwner())) items.clear();
+        return items;
+    }
+
+    static boolean previewable(String address, int type) {
+        if (type != 1 && type != 2) return false;
+        String collection = type == 1 ? "images" : "video";
+        return address != null && address.matches("content://media/(external|external_primary)/"
+                + collection + "/media/[0-9]{1,19}");
+    }
+
+    public static android.graphics.Bitmap thumbnail(Context app, String account, LibraryItem item) {
+        if (android.os.Build.VERSION.SDK_INT < 29 || account == null || !account.equals(libraryOwner())
+                || !item.key.startsWith(account + "/") || !previewable(item.entry.item, item.type)) return null;
+        synchronized (LOCK) {
+            if (ENTRIES.get(item.key) != item.entry) return null;
+        }
+        try {
+            if (!present(app, item.entry)) return null;
+            android.graphics.Bitmap bitmap = app.getContentResolver().loadThumbnail(
+                    Uri.parse(item.entry.item), new android.util.Size(480, 480), null);
+            if (!account.equals(libraryOwner())) return null;
+            synchronized (LOCK) {
+                return ENTRIES.get(item.key) == item.entry ? bitmap : null;
+            }
+        } catch (IOException | RuntimeException unavailable) {
+            return null;
+        }
+    }
+
     private static final Object LOCK = new Object();
     /** The keys of saves running now that {@link #saved} let through, under {@link #LOCK}. */
     private static final Set<String> SAVING = new HashSet<>();
