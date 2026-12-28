@@ -2873,7 +2873,7 @@ public final class HushgramPreferenceFragment extends AbstractPreferenceFragment
         }
         // Actions below the categories remain on the same page.
         Row[] loose = {report, support};
-        String[] looseAliases = {" github bug issue", " telegram insta_aura support"};
+        String[] looseAliases = {" github bug issue", " telegram insta_aura support ko-fi kofi donate coffee"};
         for (int i = 0; i < loose.length; i++) {
             Row row = loose[i];
             if (row == null) continue;
