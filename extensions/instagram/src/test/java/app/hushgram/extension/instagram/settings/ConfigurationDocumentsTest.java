@@ -98,11 +98,12 @@ public class ConfigurationDocumentsTest {
             android.app.AlertDialog menu = org.robolectric.shadows.ShadowAlertDialog.getLatestAlertDialog();
             assertEquals(L10n.t("Quick access"), Shadows.shadowOf(menu).getTitle().toString());
             Shadows.shadowOf(menu).clickOnItem(checked ? 1 : 0);
-            assertNull(page.findPreference(Settings.HIDE_ADS.key));
-            page.searchSettings((checked ? "IS:ON " : "IS:OFF ") + "title: " + label);
             assertSame(row, page.findPreference(Settings.HIDE_ADS.key));
+            assertNull(page.getPreferenceScreen().findPreference(Settings.HIDE_ADS.key));
+            page.searchSettings((checked ? "IS:ON " : "IS:OFF ") + "title: " + label);
+            assertSame(row, page.getPreferenceScreen().findPreference(Settings.HIDE_ADS.key));
             page.searchSettings("title: unmatchedzzz110");
-            assertNull(page.findPreference(Settings.HIDE_ADS.key));
+            assertNull(page.getPreferenceScreen().findPreference(Settings.HIDE_ADS.key));
             page.searchSettings("");
             assertSame(row, page.findPreference(Settings.HIDE_ADS.key));
             assertEquals(checked, row.isChecked());
