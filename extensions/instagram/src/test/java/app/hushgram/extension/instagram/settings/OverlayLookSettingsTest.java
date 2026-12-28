@@ -88,15 +88,13 @@ public class OverlayLookSettingsTest {
         Settings.DOUBLE_TAP_SKIP_REELS_SECONDS.resetToDefault();
     }
 
-    /**
-     * #645: each double tap skip gets a Skip length slider right under its switch, 5 to 30 seconds in 5 second
-     * notches, starting at the 10 seconds it always was, asking for its switch while that's off, saving at once
-     * and travelling with an export.
-     */
-    @Test public void skipLengthSitsUnderEachDoubleTapSwitch() throws Exception {
+    @Test public void retiredSideSeekingStaysOutOfSettingsAndBackups() throws Exception {
         open(EnumSet.of(PatchFamily.FEED_SEEK_BAR, PatchFamily.REEL_DOUBLE_TAP_SKIP));
-        assertSkipLength(Settings.FEED_DOUBLE_TAP_SKIP, Settings.FEED_DOUBLE_TAP_SKIP_SECONDS, "Double tap to skip on feed videos");
-        assertSkipLength(Settings.DOUBLE_TAP_SKIP_REELS, Settings.DOUBLE_TAP_SKIP_REELS_SECONDS, "Double tap to skip");
+        for (String key : Arrays.asList(Settings.FEED_DOUBLE_TAP_SKIP.key, Settings.FEED_DOUBLE_TAP_SKIP_SECONDS.key,
+                Settings.DOUBLE_TAP_SKIP_REELS.key, Settings.DOUBLE_TAP_SKIP_REELS_SECONDS.key)) {
+            assertNull(key, page.getPreferenceScreen().findPreference(key));
+            assertFalse(key, ConfigurationBackup.eligible().containsKey(key));
+        }
     }
 
     @Test public void withoutThePatchesThereIsNoSkipLength() throws Exception {
@@ -107,44 +105,6 @@ public class OverlayLookSettingsTest {
         }
     }
 
-    private void assertSkipLength(BooleanSetting toggle, IntegerSetting seconds, String toggleTitle) {
-        Preference found = page.getPreferenceScreen().findPreference(seconds.key);
-        assertTrue(seconds.key, found instanceof HushgramPreferenceFragment.SliderRow);
-        HushgramPreferenceFragment.SliderRow row = (HushgramPreferenceFragment.SliderRow) found;
-        PreferenceGroup group = (PreferenceGroup) row.getParent();
-        int toggleAt = -1;
-        for (int i = 0; i < group.getPreferenceCount(); i++) {
-            if (toggle.key.equals(group.getPreference(i).getKey())) toggleAt = i;
-        }
-        assertTrue("its switch is in the same section", toggleAt >= 0);
-        assertEquals("right under its switch", row, group.getPreference(toggleAt + 1));
-        assertEquals("Skip length", String.valueOf(row.getTitle()));
-        assertEquals("Turn on " + toggleTitle + " to use this slider.", String.valueOf(row.getSummary()));
-
-        SwitchPreference parent = (SwitchPreference) page.getPreferenceScreen().findPreference(toggle.key);
-        parent.setChecked(true);
-        ShadowLooper.idleMainLooper();
-        assertEquals("10 seconds (standard)", String.valueOf(row.getSummary()));
-        SeekBar slider = sliderOf(row);
-        assertEquals("5 to 30 seconds in 5 second notches", 5, slider.getMax());
-        assertEquals(1, slider.getProgress());
-        row.choose(25);
-        ShadowLooper.idleMainLooper();
-        assertEquals(25, (int) seconds.savedValue());
-        assertEquals("25 seconds", String.valueOf(row.getSummary()));
-        assertFalse("shows on the next double tap", seconds.rebootApp);
-        assertFalse(AbstractPreferenceFragment.restartPending.contains(seconds.key));
-        assertTrue(ConfigurationBackup.eligible().containsKey(seconds.key));
-    }
-
-    private SeekBar sliderOf(Preference row) {
-        View view = row.getView(null, (ViewGroup) controller.get().findViewById(android.R.id.content));
-        View slider = view.findViewWithTag("hushgram_slider");
-        assertTrue("the row carries its slider", slider instanceof SeekBar);
-        return (SeekBar) slider;
-    }
-
-    /** #586: the shape sits right under the feed's look, covers every seek bar and travels with an export. */
     @Test public void seekShapeSitsUnderTheFeedLookAndTakesAnySeekBar() throws Exception {
         Settings.STORY_SEEK_BAR.save(true);
         open(EnumSet.of(PatchFamily.FEED_SEEK_BAR));

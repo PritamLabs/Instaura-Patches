@@ -2730,8 +2730,9 @@ public final class GlassTabBar {
             // Keep the complete row, even when an older backup requested a compact pill.
             // A Feed scroll may translate the bar, but never changes its size or tab hit boxes.
             this.scales = false;
-            this.scrollHide = hideOnScroll
-                    ? new GlassScrollHide(bar, () -> !HushgramPause.isPaused(), true, 0L, null) : null;
+            long reelsMillis = Settings.GLASS_TAB_BAR_REELS_HIDE.get().millis;
+            this.scrollHide = hideOnScroll || reelsMillis > 0
+                    ? new GlassScrollHide(bar, () -> !HushgramPause.isPaused(), hideOnScroll, reelsMillis, null) : null;
             this.slide = new GlassTabSlide(bar, this, () -> !HushgramPause.isPaused(), Settings.GLASS_TAB_BAR_SLIDE.get());
             this.base = baseColor(bar.getBackground());
             this.originalLeft = bar.getPaddingLeft();
@@ -3647,7 +3648,7 @@ public final class GlassTabBar {
             // pill's top there too, not at the bar's: that room was a band of black over the pill (#1019).
             int slot = reelsMargin(barHeightPx(height, originalBarHeight, density) + lift - emptyAbove);
             boolean behind = reelsRunBehind(Settings.GLASS_TAB_BAR_REELS_BEHIND.get(),
-                    app.hushgram.extension.instagram.misc.GlassReelsHide.NEVER);
+                    Settings.GLASS_TAB_BAR_REELS_HIDE.get());
             int wanted = reelsViewerMargin(keep, behind, slot);
             if (wanted == reelsWanted && keep == reelsKept && behind == reelsBehind && slot == reelsSlot
                     && now - reelsLookedAt < REELS_LOOK_MS) {
@@ -3671,7 +3672,7 @@ public final class GlassTabBar {
             }
             // Run Reels behind the tab bar keeps a short reel centred on the whole screen; only an auto-hide lifts it (#843).
             boolean lifts = behind && reelsMediaLifted(Settings.GLASS_TAB_BAR_REELS_BEHIND.get(),
-                    app.hushgram.extension.instagram.misc.GlassReelsHide.NEVER);
+                    Settings.GLASS_TAB_BAR_REELS_HIDE.get());
             for (View view : media) {
                 if (placeReelMedia(view, keep, lifts, slot, mediaMargins)) {
                     reelsMoved = true;

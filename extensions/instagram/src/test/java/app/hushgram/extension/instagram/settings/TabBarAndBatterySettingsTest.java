@@ -88,6 +88,7 @@ public class TabBarAndBatterySettingsTest {
         Settings.GLASS_TAB_BAR_LIQUID.resetToDefault();
         Settings.GLASS_TAB_BAR_MATERIAL.resetToDefault();
         Settings.GLASS_TAB_BAR_KEEP_SIZE.resetToDefault();
+        Settings.GLASS_TAB_BAR_SHRINK_ON_SCROLL.resetToDefault();
         Settings.GLASS_TAB_BAR_SEARCH_IN_PILL.resetToDefault();
         Settings.GLASS_TAB_BAR_HOLD_LENS.resetToDefault();
         Settings.GLASS_TAB_BAR_REFRACT.resetToDefault();
@@ -170,7 +171,7 @@ public class TabBarAndBatterySettingsTest {
                 PatchFamily.GLASS_TAB_BAR.switches);
         for (String key : List.of(Settings.GLASS_TAB_BAR_BLUR.key, Settings.GLASS_TAB_BAR_HAPTICS.key, Settings.GLASS_TAB_BAR_FLOAT.key,
                 Settings.GLASS_TAB_BAR_HIDE_ON_SCROLL.key, Settings.GLASS_TAB_BAR_SLIDE.key, Settings.GLASS_TAB_BAR_LIQUID.key,
-                Settings.GLASS_TAB_BAR_KEEP_SIZE.key, Settings.GLASS_TAB_BAR_SHRINK_ON_SCROLL.key, Settings.GLASS_TAB_BAR_MATERIAL.key,
+                Settings.GLASS_TAB_BAR_MATERIAL.key,
                 Settings.GLASS_TAB_BAR_REFRACT.key, Settings.TOASTS_ABOVE_TAB_BAR.key)) {
             assertNotNull(key, row(key));
         }
@@ -553,9 +554,7 @@ public class TabBarAndBatterySettingsTest {
         SwitchPreference liquid = (SwitchPreference) row(Settings.GLASS_TAB_BAR_LIQUID.key);
         assertNotNull(liquid);
         assertEquals("Liquid glass look", String.valueOf(liquid.getTitle()));
-        assertEquals("Rounds the pill and its highlight and puts Search in a glass circle of its own. Scrolling a list "
-                + "down shrinks the bar to the tab you're on and Search, unless Hide the tab bar as you scroll is on. "
-                + "Restart Instagram after changing it. Can slow down older phones.", String.valueOf(liquid.getSummary()));
+        assertEquals("Keeps every tab full size. Search follows your existing layout. Restart Instagram after changing the look. Can slow down older phones.", String.valueOf(liquid.getSummary()));
         assertFalse(liquid.isChecked());
         assertFalse(Settings.GLASS_TAB_BAR_LIQUID.defaultValue);
         assertTrue(Settings.GLASS_TAB_BAR_LIQUID.rebootApp);
@@ -588,42 +587,20 @@ public class TabBarAndBatterySettingsTest {
         assertTrue(Settings.GLASS_TAB_BAR_LIQUID.savedValue());
     }
 
-    /**
-     * Keep the pill full size (#256) is a switch right after the liquid look's rim and its slider, off to start,
-     * offered while the liquid look is on, backed up, and read as the bar is built, so it asks for a restart.
-     */
-    @Test public void keepThePillFullSizeSitsUnderTheLiquidLookAndStartsOff() throws Exception {
-        open(PatchFamily.GLASS_TAB_BAR);
-        SwitchPreference keep = (SwitchPreference) row(Settings.GLASS_TAB_BAR_KEEP_SIZE.key);
-        assertNotNull(keep);
-        assertEquals("Keep the pill full size", String.valueOf(keep.getTitle()));
-        assertEquals("Scrolling a list down leaves the liquid pill as it is, every tab in place. Restart Instagram "
-                + "after changing it.", String.valueOf(keep.getSummary()));
-        assertFalse(keep.isChecked());
-        assertFalse(Settings.GLASS_TAB_BAR_KEEP_SIZE.defaultValue);
-        assertTrue(Settings.GLASS_TAB_BAR_KEEP_SIZE.rebootApp);
-        PreferenceGroup section = sectionOf(page.getPreferenceScreen(), keep);
-        int strengthAt = -1;
-        int keepAt = -1;
-        for (int i = 0; i < section.getPreferenceCount(); i++) {
-            String key = section.getPreference(i).getKey();
-            if (Settings.GLASS_TAB_BAR_REFRACT_STRENGTH.key.equals(key)) strengthAt = i;
-            if (Settings.GLASS_TAB_BAR_KEEP_SIZE.key.equals(key)) keepAt = i;
-        }
-        assertTrue(strengthAt >= 0);
-        assertEquals("right after the refraction slider", strengthAt + 1, keepAt);
-        assertTrue(ConfigurationBackup.eligible().containsKey(Settings.GLASS_TAB_BAR_KEEP_SIZE.key));
-
-        assertFalse("no liquid look, nothing to keep", Settings.GLASS_TAB_BAR_KEEP_SIZE.isAvailable());
-        Settings.GLASS_TAB_BAR_LIQUID.save(true);
-        assertFalse("the liquid switch is on, but the glass bar above it is off",
-                Settings.GLASS_TAB_BAR_KEEP_SIZE.isAvailable());
+    @Test public void oldSizeChoicesHaveNoRowsEvenWithLiquidGlassOn() throws Exception {
         Settings.GLASS_TAB_BAR.save(true);
-        assertTrue(Settings.GLASS_TAB_BAR_KEEP_SIZE.isAvailable());
+        Settings.GLASS_TAB_BAR_LIQUID.save(true);
+        Settings.GLASS_TAB_BAR_KEEP_SIZE.save(false);
+        Settings.GLASS_TAB_BAR_SHRINK_ON_SCROLL.save(true);
+        open(PatchFamily.GLASS_TAB_BAR);
+        assertNull(row(Settings.GLASS_TAB_BAR_KEEP_SIZE.key));
+        assertNull(row(Settings.GLASS_TAB_BAR_SHRINK_ON_SCROLL.key));
+        assertNotNull(row(Settings.GLASS_TAB_BAR_HIDE_ON_SCROLL.key));
+        assertNotNull(row(Settings.GLASS_TAB_BAR_REELS_HIDE.key));
     }
 
     /**
-     * #705: Glass lens under your finger is a switch right after Keep the pill full size, off to start, offered
+     * #705: Glass lens under your finger is a switch right after the refraction slider, off to start, offered
      * only with the liquid look on, since only its bubble has a lens, backed up, and read as the bar is built.
      */
     @Test public void glassLensUnderYourFingerSitsUnderTheLiquidLookAndStartsOff() throws Exception {
@@ -639,15 +616,15 @@ public class TabBarAndBatterySettingsTest {
         assertFalse(Settings.GLASS_TAB_BAR_HOLD_LENS.defaultValue);
         assertTrue(Settings.GLASS_TAB_BAR_HOLD_LENS.rebootApp);
         PreferenceGroup section = sectionOf(page.getPreferenceScreen(), lens);
-        int keepAt = -1;
+        int strengthAt = -1;
         int lensAt = -1;
         for (int i = 0; i < section.getPreferenceCount(); i++) {
             String key = section.getPreference(i).getKey();
-            if (Settings.GLASS_TAB_BAR_KEEP_SIZE.key.equals(key)) keepAt = i;
+            if (Settings.GLASS_TAB_BAR_REFRACT_STRENGTH.key.equals(key)) strengthAt = i;
             if (Settings.GLASS_TAB_BAR_HOLD_LENS.key.equals(key)) lensAt = i;
         }
-        assertTrue(keepAt >= 0);
-        assertEquals("right after Keep the pill full size", keepAt + 1, lensAt);
+        assertTrue(strengthAt >= 0);
+        assertEquals("right after the refraction slider", strengthAt + 1, lensAt);
         assertTrue(ConfigurationBackup.eligible().containsKey(Settings.GLASS_TAB_BAR_HOLD_LENS.key));
 
         assertFalse("no glass bar, no bubble", Settings.GLASS_TAB_BAR_HOLD_LENS.isAvailable());

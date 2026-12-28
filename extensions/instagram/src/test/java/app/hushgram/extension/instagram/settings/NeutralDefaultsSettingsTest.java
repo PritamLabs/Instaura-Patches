@@ -119,8 +119,8 @@ public class NeutralDefaultsSettingsTest {
                 Settings.HIDE_ACTIVITY_BUBBLES,
                 Settings.ALLOW_SCREENSHOTS,
                 Settings.KEEP_IN_CHAT, Settings.MARK_VIEW_ONCE,
-                Settings.VIEW_LIVE_ANONYMOUSLY, Settings.NOTO_EMOJI, Settings.ACCENT_COLOR, Settings.ACCENT_BADGES, Settings.ACCENT_ICONS, Settings.ACCENT_TEXT, Settings.ACCENT_SUBTEXT, Settings.ACCENT_REELS, Settings.ACCENT_REEL_TEXT, Settings.ACCENT_PILLS, Settings.ACCENT_RINGS, Settings.ACCENT_RINGS_SOLID, Settings.ACCENT_BACKGROUNDS, Settings.CLASSIC_COLORS, Settings.LAUNCH_SCREEN, Settings.LAUNCH_SCREEN_ACCENT,
-                Settings.DONT_SEND_REEL_WATCH_HISTORY, Settings.DONT_SEND_FEED_VIEW_HISTORY, Settings.BLOCK_STORY_AUTO_ADVANCE, Settings.START_STORIES_WITH_SOUND, Settings.STOP_STORY_SWIPE_REPLY, Settings.STOP_STORY_SIDE_TAPS, Settings.STORY_MIDDLE_TAP_PAUSE, Settings.STORY_DOUBLE_TAP_SKIP, Settings.STORY_MOVE_BUTTONS, Settings.HIDE_STORY_REPLY_BOX, Settings.HIDE_STORY_LIKE_BUTTON, Settings.HIDE_STORY_COMMENT_BUTTON, Settings.HIDE_STORY_SHARE_BUTTON, Settings.HIDE_STORY_COMMENTS, Settings.UPLOAD_STORIES_AT_FULL_QUALITY, Settings.STORY_FONTS, Settings.STORY_EMOJI, Settings.STORY_FONT_STICKERS, Settings.IOS_SHARED_POST_LOOK, Settings.IOS_SHARED_POST_FONT, Settings.START_FEED_VIDEOS_WITH_SOUND, Settings.TAP_FEED_VIDEO_TO_PAUSE, Settings.LONG_PRESS_TO_ZOOM, Settings.LONG_PRESS_FULL_SCREEN, Settings.ROUNDED_POST_CORNERS, Settings.CAROUSEL_ARROWS, Settings.CAROUSEL_DOTS_PILL, Settings.AMBIENT_LIGHT, Settings.AMBIENT_LIGHT_STORIES, Settings.FULL_SCREEN_REELS, Settings.FILL_REEL_SCREEN, Settings.FIT_REEL_SCREEN, Settings.FULL_SCREEN_HOME, Settings.FULL_SCREEN_MESSAGES, Settings.FULL_SCREEN_STORIES, Settings.FULL_SCREEN_EXPLORE, Settings.FULL_SCREEN_PROFILE, Settings.FILL_STORY_SCREEN, Settings.STORY_CONTROLS_OFF_STORY, Settings.STORY_PROGRESS_ABOVE_NAME, Settings.SHOW_STORY_TIME,
+                Settings.VIEW_LIVE_ANONYMOUSLY, Settings.NOTO_EMOJI, Settings.ACCENT_COLOR, Settings.ACCENT_BADGES, Settings.ACCENT_ICONS, Settings.ACCENT_TEXT, Settings.ACCENT_SUBTEXT, Settings.ACCENT_REELS, Settings.ACCENT_REEL_TEXT, Settings.ACCENT_PILLS, Settings.ACCENT_RINGS, Settings.ACCENT_RINGS_SOLID, Settings.ACCENT_BACKGROUNDS, Settings.CLASSIC_COLORS, Settings.LAUNCH_SCREEN_ACCENT,
+                Settings.DONT_SEND_REEL_WATCH_HISTORY, Settings.DONT_SEND_FEED_VIEW_HISTORY, Settings.BLOCK_STORY_AUTO_ADVANCE, Settings.START_STORIES_WITH_SOUND, Settings.STOP_STORY_SWIPE_REPLY, Settings.STOP_STORY_SIDE_TAPS, Settings.STORY_MIDDLE_TAP_PAUSE, Settings.STORY_MOVE_BUTTONS, Settings.HIDE_STORY_REPLY_BOX, Settings.HIDE_STORY_LIKE_BUTTON, Settings.HIDE_STORY_COMMENT_BUTTON, Settings.HIDE_STORY_SHARE_BUTTON, Settings.HIDE_STORY_COMMENTS, Settings.UPLOAD_STORIES_AT_FULL_QUALITY, Settings.STORY_FONTS, Settings.STORY_EMOJI, Settings.STORY_FONT_STICKERS, Settings.IOS_SHARED_POST_LOOK, Settings.IOS_SHARED_POST_FONT, Settings.START_FEED_VIDEOS_WITH_SOUND, Settings.TAP_FEED_VIDEO_TO_PAUSE, Settings.LONG_PRESS_TO_ZOOM, Settings.LONG_PRESS_FULL_SCREEN, Settings.ROUNDED_POST_CORNERS, Settings.CAROUSEL_ARROWS, Settings.CAROUSEL_DOTS_PILL, Settings.AMBIENT_LIGHT, Settings.AMBIENT_LIGHT_STORIES, Settings.FULL_SCREEN_REELS, Settings.FILL_REEL_SCREEN, Settings.FIT_REEL_SCREEN, Settings.FULL_SCREEN_HOME, Settings.FULL_SCREEN_MESSAGES, Settings.FULL_SCREEN_STORIES, Settings.FULL_SCREEN_EXPLORE, Settings.FULL_SCREEN_PROFILE, Settings.FILL_STORY_SCREEN, Settings.STORY_CONTROLS_OFF_STORY, Settings.STORY_PROGRESS_ABOVE_NAME, Settings.SHOW_STORY_TIME,
                 Settings.SHOW_STORY_MENTIONS, Settings.HIDE_STORY_FOLLOW, Settings.HIDE_STORY_CAMERA_CREDIT, Settings.HIDE_STORY_APP_CREDIT, Settings.HIDE_STORY_TRANSLATION, Settings.SHOW_POST_TIME, Settings.SHOW_HIDDEN_LIKE_COUNTS, Settings.BACK_LEAVES_HOME, Settings.KEEP_HOME_PLACE, Settings.LOOP_STORIES, Settings.SMOOTH_STORY_OPEN, Settings.KEEP_STORIES_PLAYING_ON_ZOOM, Settings.SAVED_STORY_RINGS, Settings.VIEW_STORIES_ANONYMOUSLY,
                 Settings.SPOOF_LOCATION, Settings.APP_PROXY, Settings.SKIP_SETUP_POPUPS, Settings.SKIP_AD_DATA_REMINDER, Settings.KEEP_PHOTO_LOCATIONS, Settings.BLOCKED_SEARCH, Settings.READ_WITHOUT_SEEN_RECEIPT, Settings.HIDE_TYPING, Settings.HIDE_ACTIVE_STATUS, Settings.SHOW_LAST_ACTIVE, Settings.SHORT_ACTIVE_NOW, Settings.PREVIEW_CHATS, Settings.COPY_CHAT_BUTTON_LINKS,
                 Settings.HIDE_FEED_REELS, Settings.START_ON_FOLLOWING, Settings.HIDE_EXPLORE_GRID, Settings.HIDE_EXPLORE_TALL_REELS, Settings.HIDE_EXPLORE_WIDE_VIDEOS, Settings.FILTER_SEARCH_BY_DATE, Settings.SEARCH_ACCOUNTS_FIRST, Settings.SEARCH_DATE_BUTTON, Settings.SEARCH_MAP_BUTTON,
@@ -165,6 +165,7 @@ public class NeutralDefaultsSettingsTest {
 
     private void restoreDefaults() {
         for (BooleanSetting setting : initiallyOff) setting.resetToDefault();
+        Settings.LAUNCH_SCREEN.resetToDefault();
         Settings.STORY_RING.resetToDefault();
         Settings.STORY_RING_SCALE.resetToDefault();
         Settings.STORY_RING_COLOR.resetToDefault();
@@ -183,6 +184,8 @@ public class NeutralDefaultsSettingsTest {
             assertEquals(setting.key, Boolean.FALSE, setting.defaultValue);
             assertFalse(setting.key, setting.get());
         }
+        assertEquals(Boolean.TRUE, Settings.LAUNCH_SCREEN.defaultValue);
+        assertTrue(Settings.LAUNCH_SCREEN.get());
         assertEquals(Boolean.TRUE, Settings.STORY_RING.defaultValue);
         assertEquals(StoryRingSize.INSTAGRAM, Settings.STORY_RING_SCALE.defaultValue);
         assertEquals(StoryRingColor.INSTAGRAM, Settings.STORY_RING_COLOR.defaultValue);
@@ -243,6 +246,7 @@ public class NeutralDefaultsSettingsTest {
     @Test public void openingTheExpandedSettingsNeverReplacesEitherSavedChoice() throws Exception {
         for (boolean chosen : new boolean[]{false, true}) {
             for (BooleanSetting setting : initiallyOff) setting.save(chosen);
+            Settings.LAUNCH_SCREEN.save(chosen);
             Settings.STORY_RING.save(chosen);
             Settings.STORY_RING_SCALE.save(chosen ? StoryRingSize.SMALLER : StoryRingSize.LARGER);
             Settings.STORY_RING_COLOR.save(chosen ? StoryRingColor.BLUE : StoryRingColor.GOLD);
@@ -260,6 +264,7 @@ public class NeutralDefaultsSettingsTest {
                         assertNotNull(setting.key, row);
                         assertEquals(setting.key, chosen, row.isChecked());
                     }
+                    assertEquals(chosen, ((SwitchPreference) page.getPreferenceScreen().findPreference(Settings.LAUNCH_SCREEN.key)).isChecked());
                     SwitchPreference ring = (SwitchPreference) page.getPreferenceScreen().findPreference(Settings.STORY_RING.key);
                     assertEquals(chosen, ring.isChecked());
                 }
@@ -277,6 +282,7 @@ public class NeutralDefaultsSettingsTest {
                 .getSharedPreferences(Setting.preferences.name, Context.MODE_PRIVATE).getAll();
         Map<String, Object> selected = new HashMap<>();
         for (BooleanSetting setting : initiallyOff) selected.put(setting.key, all.get(setting.key));
+        selected.put(Settings.LAUNCH_SCREEN.key, all.get(Settings.LAUNCH_SCREEN.key));
         selected.put(Settings.STORY_RING.key, all.get(Settings.STORY_RING.key));
         selected.put(Settings.STORY_RING_SCALE.key, all.get(Settings.STORY_RING_SCALE.key));
         selected.put(Settings.STORY_RING_COLOR.key, all.get(Settings.STORY_RING_COLOR.key));

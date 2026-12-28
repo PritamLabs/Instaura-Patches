@@ -395,9 +395,7 @@ public class FullScreenBarsSettingsTest {
         }
         assertSame("right under Hide the cover before a reel plays", row, group.getPreference(at + 1));
         assertEquals("See-through status bar on Reels", row.getTitle().toString());
-        assertEquals("A reel plays up behind the clock instead of under a black strip, with a soft shade at the top so "
-                + "the clock stays easy to read. The Reels top bar sits below the clock. When Full screen Reels hides "
-                + "the status bar, that comes first.", row.getSummary().toString());
+        assertEquals("Extend the video behind the system clock. Keep the Reels controls below the clock.", row.getSummary().toString());
         assertTrue(PatchFamily.FULL_SCREEN_BARS.switches.contains(Settings.SEE_THROUGH_STATUS_BAR_REELS));
         assertFalse(Settings.SEE_THROUGH_STATUS_BAR_REELS.defaultValue);
         assertFalse(Settings.SEE_THROUGH_STATUS_BAR_REELS.get());
@@ -433,7 +431,9 @@ public class FullScreenBarsSettingsTest {
             for (int i = 0; i < group.getPreferenceCount(); i++) {
                 if (group.getPreference(i) == through) at = i;
             }
-            assertSame("right under See-through status bar on Reels", row, group.getPreference(at + 1));
+            assertEquals(Settings.CLEAR_REELS_STATUS.key, group.getPreference(at + 1).getKey());
+            assertTrue(((android.preference.SwitchPreference) group.getPreference(at + 1)).isChecked());
+            assertSame("right under Clear status bar on Reels", row, group.getPreference(at + 2));
             assertEquals("Space above the tab bar", row.getTitle().toString());
             assertEquals("0 dp (standard)", String.valueOf(row.getSummary()));
             android.view.View view = row.getView(null, (android.view.ViewGroup) controller.get().findViewById(android.R.id.content));

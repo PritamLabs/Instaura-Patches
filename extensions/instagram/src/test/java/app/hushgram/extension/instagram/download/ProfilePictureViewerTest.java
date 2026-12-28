@@ -241,16 +241,16 @@ public class ProfilePictureViewerTest {
     }
 
     @Test @SuppressWarnings("deprecation")
-    public void viewerKeepsItsBlackSurfaceAndReadableSystemBarsOverALightHost() {
+    public void viewerKeepsItsPlumSurfaceAndReadableSystemBarsOverALightHost() {
         activity.get().setTheme(android.R.style.Theme_Material_Light_NoActionBar);
         ProfilePictureViewer.Screen screen = new ProfilePictureViewer.Screen(activity.get(), sizes(), "someone", save,
                 ProfilePicture::viewing);
         screen.dialog.show();
         View root = (View) screen.picture.getParent().getParent();
-        assertEquals("the surface behind transparent system bars stays black", Color.BLACK,
+        assertEquals("the surface behind transparent system bars stays plum", 0xFF100D19,
                 ((ColorDrawable) root.getBackground()).getColor());
         // Android 15+ forces a transparent navigation bar for this app's target SDK.
-        assertEquals(Build.VERSION.SDK_INT >= 35 ? Color.TRANSPARENT : Color.BLACK,
+        assertEquals(Build.VERSION.SDK_INT >= 35 ? Color.TRANSPARENT : 0xFF100D19,
                 screen.dialog.getWindow().getNavigationBarColor());
         int flags = screen.dialog.getWindow().getDecorView().getSystemUiVisibility();
         assertEquals(0, flags & (View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR | View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR));

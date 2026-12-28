@@ -87,9 +87,7 @@ public final class Sketches {
         toggle("hushgram_glass_tab_bar_reels_behind", Sketches::reelsBehindTabBar);
         toggle("hushgram_glass_tab_bar_stretch", GlassSketches::stretchBetweenTabs);
         toggle("hushgram_glass_tab_bar_refract", GlassSketches::bendLightAtEdges);
-        toggle("hushgram_glass_tab_bar_keep_size", GlassSketches::keepPillFullSize);
         toggle("hushgram_glass_tab_bar_hold_lens", GlassSketches::lensUnderFinger);
-        toggle("hushgram_glass_tab_bar_shrink_on_scroll", GlassSketches::shrinkPillOnScroll);
         // Liquid glass: Home, reels, stories and Activity.
         toggle("hushgram_glass_screen_edges", GlassSketches::frostedHomeEdges);
         toggle("hushgram_glass_reel_edges", GlassSketches::frostedReelEdges);

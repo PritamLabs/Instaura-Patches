@@ -809,6 +809,15 @@ public class FullScreenBarsTest {
             assertEquals("the top bar below the clock", 30, top.getPaddingTop());
             assertEquals("taller by as much, so its row keeps its height", 50, top.getLayoutParams().height);
             assertEquals(1, session.barsLowered());
+            assertTrue(Settings.CLEAR_REELS_STATUS.get());
+            assertNull("clear icons need no shade", session.reelsShadeForTests());
+            Settings.FULL_SCREEN_REELS.save(true);
+            session.evaluate();
+            assertTrue(session.runsBehindNow());
+            assertNull(session.reelsShadeForTests());
+            Settings.FULL_SCREEN_REELS.save(false);
+            Settings.CLEAR_REELS_STATUS.save(false);
+            session.evaluate();
             GradientDrawable shade = (GradientDrawable) session.reelsShadeForTests();
             assertNotNull("a shade behind the clock", shade);
             assertEquals(new Rect(0, 0, W, status), shade.getBounds());
@@ -860,6 +869,7 @@ public class FullScreenBarsTest {
             assertNull("the shade goes with it", session.reelsShadeForTests());
             assertEquals(status, FullScreenBars.barHeight(status));
         } finally {
+            Settings.CLEAR_REELS_STATUS.resetToDefault();
             FullScreenBars.registeredForTests(false);
             FullScreenBars.resetHeightsForTests(null);
         }

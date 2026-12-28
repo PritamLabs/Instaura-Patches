@@ -101,8 +101,8 @@ public class ShimmerTitleTest {
         // A whole drift round on, between sweeps: yellow at the start, blue at the end.
         assertEquals(-1f, ShimmerTitle.sweep(ShimmerTitle.DRIFT_MS), 0f);
         Bitmap still = draw(title, ShimmerTitle.DRIFT_MS);
-        assertTrue("warm letters", anyPixel(still, true));
-        assertTrue("cool letters", anyPixel(still, false));
+        assertTrue("pale lavender letters", anyPixel(still, true));
+        assertTrue("deep lavender letters", anyPixel(still, false));
         Bitmap later = draw(title, ShimmerTitle.DRIFT_MS + ShimmerTitle.DRIFT_MS / 4);
         assertFalse("the colours moved", still.sameAs(later));
         Bitmap sweeping = draw(title, ShimmerTitle.SWEEP_MS / 2);
@@ -244,13 +244,13 @@ public class ShimmerTitleTest {
     }
 
     /** Whether a solid letter pixel is clearly warm (red over blue) or, for not [warm], clearly cool. */
-    private static boolean anyPixel(Bitmap bitmap, boolean warm) {
+    private static boolean anyPixel(Bitmap bitmap, boolean pale) {
         for (int x = 0; x < bitmap.getWidth(); x++) {
             for (int y = 0; y < bitmap.getHeight(); y++) {
                 int pixel = bitmap.getPixel(x, y);
                 if (Color.alpha(pixel) < 250) continue;
-                int lean = Color.red(pixel) - Color.blue(pixel);
-                if (warm ? lean > 60 : lean < -60) return true;
+                int red = Color.red(pixel), green = Color.green(pixel);
+                if (Color.blue(pixel) >= 250 && red > green && (pale ? red >= 226 : red <= 215)) return true;
             }
         }
         return false;

@@ -89,7 +89,7 @@ public final class ReelGap {
             return 0;
         }
         boolean behind = GlassTabBar.placesReels(bar) && Settings.GLASS_TAB_BAR_REELS_BEHIND.get();
-        if (GlassTabBar.reelsRunBehind(behind, app.hushgram.extension.instagram.misc.GlassReelsHide.NEVER)) return 0;
+        if (GlassTabBar.reelsRunBehind(behind, Settings.GLASS_TAB_BAR_REELS_HIDE.get())) return 0;
         return Math.round(dp * decor.getResources().getDisplayMetrics().density);
     }
 
