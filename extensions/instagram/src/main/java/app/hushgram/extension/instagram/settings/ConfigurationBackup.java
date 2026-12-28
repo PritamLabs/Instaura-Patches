@@ -700,8 +700,9 @@ public final class ConfigurationBackup {
                         || !c.before.equals(s.savedValue())) throw new StalePreview();
                 updates.put(s, c.after);
             }
-            // Every allowed key is named, including all unchecked and absent choices.
-            return commit(updates, allowed, allowed.keySet(), Collections.emptyList(), preview.skipped, 0, mayCommit);
+            // Merge has no reset candidates. Only explicitly selected updates reach saveAll.
+            return commit(updates, Collections.emptyMap(), Collections.emptySet(), Collections.emptyList(),
+                    preview.skipped, 0, mayCommit);
         }
     }
 
