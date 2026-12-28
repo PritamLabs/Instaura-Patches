@@ -2743,6 +2743,8 @@ public final class HushgramPreferenceFragment extends AbstractPreferenceFragment
                 && asyncChangesAllowed() && !resetting && !changingConfiguration;
     }
 
+    private static final String PIN_KEYS = "instaura_pinned_keys";
+
     private android.content.SharedPreferences pins() {
         return getActivity().getSharedPreferences("instaura_quick_choices", Context.MODE_PRIVATE);
     }
@@ -2762,7 +2764,12 @@ public final class HushgramPreferenceFragment extends AbstractPreferenceFragment
 
     private List<String> pinnedKeys(Map<String, Preference> rows) {
         List<String> keys = new ArrayList<>();
-        String raw = pins().getString("pins", "");
+        String raw;
+        try {
+            raw = pins().getString(PIN_KEYS, "");
+        } catch (ClassCastException malformed) {
+            return keys;
+        }
         if (raw != null && raw.length() <= 1024) {
             for (String key : raw.split(",")) {
                 if (rows.containsKey(key) && !keys.contains(key)) keys.add(key);
@@ -2799,7 +2806,7 @@ public final class HushgramPreferenceFragment extends AbstractPreferenceFragment
                     }
                 }).setPositiveButton(L10n.t("Save"), (dialog, which) -> {
                     if (quickReady() && pinned.size() <= 6 && allowMutation()) {
-                        pins().edit().putString("pins", String.join(",", pinned)).apply();
+                        pins().edit().putString(PIN_KEYS, String.join(",", pinned)).apply();
                     }
                 }).setNegativeButton(L10n.t("Cancel"), null));
     }

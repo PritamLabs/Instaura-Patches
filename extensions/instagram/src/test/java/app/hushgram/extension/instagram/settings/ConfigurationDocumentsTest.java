@@ -147,7 +147,7 @@ public class ConfigurationDocumentsTest {
             HushgramPreferenceFragment page = DownloadSettingsTest.pageIn(activity);
             var pins = activity.get().getSharedPreferences("instaura_quick_choices", Context.MODE_PRIVATE);
             try {
-                pins.edit().putString("pins", "private_marker," + Settings.HIDE_ADS.key).apply();
+                pins.edit().putString("instaura_pinned_keys", "private_marker," + Settings.HIDE_ADS.key).apply();
                 Settings.HIDE_ADS.save(!Settings.HIDE_ADS.defaultValue);
                 Settings.DATE_SETTINGS_EXPORT.save(!Settings.DATE_SETTINGS_EXPORT.defaultValue);
                 ShadowLooper.idleMainLooper();
@@ -160,13 +160,36 @@ public class ConfigurationDocumentsTest {
                 Shadows.shadowOf(menu).clickOnItem(choiceIndex(menu, L10n.t("Reset to defaults")));
                 var choices = latestQuickDialog();
                 Shadows.shadowOf(choices).clickOnItem(choiceIndex(choices, title));
-                latestQuickDialog().getButton(android.app.AlertDialog.BUTTON_POSITIVE).performClick();
+                assertTrue(latestQuickDialog().getButton(android.app.AlertDialog.BUTTON_POSITIVE).performClick());
+                // The dialog dispatches the click on the main looper before saveForReset queues its worker.
+                ShadowLooper.idleMainLooper();
                 finish();
                 assertEquals(Settings.HIDE_ADS.defaultValue, Settings.HIDE_ADS.savedValue());
                 assertNotEquals(Settings.DATE_SETTINGS_EXPORT.defaultValue, Settings.DATE_SETTINGS_EXPORT.savedValue());
             } finally {
                 pins.edit().clear().apply();
             }
+        }
+    }
+
+    @Test public void resetConfirmationCannotOverwriteARevisedSwitch() throws Exception {
+        try (ActivityController<Activity> activity = Robolectric.buildActivity(Activity.class).setup()) {
+            HushgramPreferenceFragment page = DownloadSettingsTest.pageIn(activity);
+            Settings.HIDE_ADS.save(false);
+            ShadowLooper.idleMainLooper();
+            String title = page.findPreference(Settings.HIDE_ADS.key).getTitle().toString();
+            page.quickAccess();
+            var menu = latestQuickDialog();
+            Shadows.shadowOf(menu).clickOnItem(choiceIndex(menu, L10n.t("Reset to defaults")));
+            var choices = latestQuickDialog();
+            Shadows.shadowOf(choices).clickOnItem(choiceIndex(choices, title));
+            var confirm = latestQuickDialog();
+            Settings.HIDE_ADS.save(true);
+            Settings.HIDE_ADS.save(false);
+            assertTrue(confirm.getButton(android.app.AlertDialog.BUTTON_POSITIVE).performClick());
+            ShadowLooper.idleMainLooper();
+            finish();
+            assertFalse(Settings.HIDE_ADS.savedValue());
         }
     }
 
@@ -187,7 +210,7 @@ public class ConfigurationDocumentsTest {
                     picker.getButton(save ? android.app.AlertDialog.BUTTON_POSITIVE
                             : android.app.AlertDialog.BUTTON_NEGATIVE).performClick();
                     ShadowLooper.idleMainLooper();
-                    assertEquals(save ? Settings.HIDE_ADS.key : "", pins.getString("pins", ""));
+                    assertEquals(save ? Settings.HIDE_ADS.key : "", pins.getString("instaura_pinned_keys", ""));
                 }
             } finally {
                 pins.edit().clear().apply();

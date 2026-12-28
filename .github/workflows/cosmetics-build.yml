@@ -74,7 +74,7 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.MORPHE_PACKAGES_TOKEN || github.token }}
         run: |
           bash ./gradlew --dependency-verification strict :extensions:instagram:testDebugUnitTest --no-daemon --stacktrace \
-            --tests '*UnfollowersTest.aWriteFailureLeavesTheSameListRetryable*' --tests '*DownloadHistoryTest' --tests '*GridJumpTest' --tests '*ReelsJumpTest' --tests '*ConfigurationBackupTest' --tests '*ConfigurationDocumentsTest' --tests '*ConfigurationGuardTest' --tests '*RiskNoticeTest.settingsBackupsOwnPageKeepsItsOrder*' \
+            --tests '*UnfollowersTest.aWriteFailureLeavesTheSameListRetryable*' --tests '*L10nCatalogTest.noEnglishReachesTheScreenOutsideTheCatalog*' --tests '*DownloadHistoryTest' --tests '*GridJumpTest' --tests '*ReelsJumpTest' --tests '*ConfigurationBackupTest' --tests '*ConfigurationDocumentsTest' --tests '*ConfigurationGuardTest' --tests '*RiskNoticeTest.settingsBackupsOwnPageKeepsItsOrder*' \
             --tests '*PlainScrollHideTest' --tests '*TimerLifecycleTest' --tests '*ReelGapTest' --tests '*ReelFillTest' \
             --tests '*ReelDownloadTest.downloadAudioSavesTheSoundTrack*'
       - name: Run extension unit tests (no APK fixtures)
