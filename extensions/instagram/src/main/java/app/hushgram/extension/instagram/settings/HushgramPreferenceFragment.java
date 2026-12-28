@@ -2663,6 +2663,64 @@ public final class HushgramPreferenceFragment extends AbstractPreferenceFragment
         }
     };
 
+    // Build once per query. Operators are separate tokens so ordinary phrases keep their meaning.
+    static final class SearchFilter {
+        boolean titles;
+        Boolean checked;
+        final List<String> words = new ArrayList<>();
+
+        SearchFilter(String[] tokens) {
+            for (String token : tokens) {
+                if ("is:on".equalsIgnoreCase(token)) checked = true;
+                else if ("is:off".equalsIgnoreCase(token)) checked = false;
+                else if ("title:".equalsIgnoreCase(token)) titles = true;
+                else if (!token.isEmpty()) words.add(token);
+            }
+        }
+
+        boolean matches(Preference row, String text, String[][] needs) {
+            if (checked != null && (!(row instanceof SwitchPreference)
+                    || ((SwitchPreference) row).isChecked() != checked)) return false;
+            return SearchWords.holdsAll(titles ? searchText(row.getTitle()) : text, needs);
+        }
+
+        String with(int action) {
+            if (action == 0) checked = true;
+            if (action == 1) checked = false;
+            if (action == 2) titles = !titles;
+            if (action == 3) return String.join(" ", words);
+            return (checked == null ? "" : checked ? "is:on " : "is:off ")
+                    + (titles ? "title: " : "") + String.join(" ", words);
+        }
+    }
+
+    void quickAccess() {
+        if (!isResumed() || search == null || !search.isEnabled() || MessagesLock.locked()) return;
+        SearchRow source = search;
+        SearchFilter filter = new SearchFilter(searchQuery.trim().split("\\s+"));
+        List<String> items = new ArrayList<>();
+        items.add(L10n.t("On") + "  ·  is:on");
+        items.add(L10n.t("Off") + "  ·  is:off");
+        items.add((filter.titles ? "✓ " : "") + L10n.t("Titles only") + "  ·  title:");
+        items.add(L10n.t("Search settings"));
+        items.add(L10n.t("Smart backup"));
+        for (var entry : searchableRows.entrySet()) {
+            CharSequence title = entry.getKey().getTitle();
+            if (title != null && title.length() > 0 && !entry.getValue().isEmpty()) items.add(title.toString());
+        }
+        show(new AlertDialog.Builder(themed(getActivity())).setTitle(L10n.t("Quick access"))
+                .setItems(items.toArray(new String[0]), (dialog, which) -> {
+                    if (!isResumed() || source != search || !source.isEnabled() || MessagesLock.locked()) return;
+                    if (which == 4) {
+                        smartBackup();
+                        return;
+                    }
+                    String query = which < 4 ? filter.with(which) : items.get(which);
+                    searchSettings(query);
+                    source.refresh();
+                }).setNegativeButton(L10n.t("Cancel"), null), false);
+    }
+
     void searchSettings(String query) {
         boolean starting = searchText(searchQuery).trim().isEmpty();
         searchQuery = query == null ? "" : query;
@@ -2698,7 +2756,8 @@ public final class HushgramPreferenceFragment extends AbstractPreferenceFragment
         if (screen == null || search == null || screen.findPreference(search.getKey()) != search) return;
         String normalized = searchText(searchQuery).trim();
         String[] terms = normalized.isEmpty() ? new String[0] : normalized.split("\\s+");
-        String[][] needs = SearchWords.needs(terms);
+        SearchFilter filter = new SearchFilter(terms);
+        String[][] needs = SearchWords.needs(filter.words.toArray(new String[0]));
         boolean pages = categoryPages();
         // Settings Meta can see holds its rows while it shows with no search. Anything else gives
         // them back to their categories first, before a search ranks them (#1094).
@@ -2799,7 +2858,7 @@ public final class HushgramPreferenceFragment extends AbstractPreferenceFragment
                 }
                 String text = searchText(group.getTitle()) + " " + searchText(row.getTitle()) + " "
                         + searchText(row.getSummary()) + " " + searchText(searchAliases.get(row));
-                boolean match = SearchWords.holdsAll(text, needs);
+                boolean match = filter.matches(row, text, needs);
                 if (match) matches++;
                 filled |= match || group == recovery;
                 if (expanded && (match || group == recovery)) {
@@ -2881,7 +2940,7 @@ public final class HushgramPreferenceFragment extends AbstractPreferenceFragment
             Row row = loose[i];
             if (row == null) continue;
             String text = searchText(row.getTitle()) + " " + searchText(row.getSummary()) + looseAliases[i];
-            boolean match = SearchWords.holdsAll(text, needs);
+            boolean match = filter.matches(row, text, needs);
             boolean shown = match && page == null;
             if (terms.length > 0 && match) matches++;
             if (shown) {
@@ -2897,7 +2956,7 @@ public final class HushgramPreferenceFragment extends AbstractPreferenceFragment
             for (Preference row : suspendedRows) {
                 String text = heading + " " + searchText(row.getTitle()) + " " + searchText(row.getSummary())
                         + " banned ban suspended suspension disabled disable appeal locked account help";
-                boolean match = SearchWords.holdsAll(text, needs);
+                boolean match = filter.matches(row, text, needs);
                 if (terms.length > 0 && match) matches++;
                 filled |= match;
                 if (open && match) {
@@ -5058,6 +5117,8 @@ public final class HushgramPreferenceFragment extends AbstractPreferenceFragment
     private final class SearchRow extends Preference {
         SearchRow(Context context) { super(context); }
 
+        void refresh() { notifyChanged(); }
+
         @Override protected View onCreateView(android.view.ViewGroup parent) {
             Context context = getContext();
             LinearLayout row = new LinearLayout(context);
@@ -5129,6 +5190,18 @@ public final class HushgramPreferenceFragment extends AbstractPreferenceFragment
                 if (SearchFocus.canAct(this, row, view)) field.setText("");
             });
             row.addView(clear, new LinearLayout.LayoutParams(touch, LinearLayout.LayoutParams.WRAP_CONTENT));
+            Button quick = new Button(context);
+            quick.setTag("instaura-quick-access");
+            quick.setText("");
+            quick.setContentDescription(L10n.t("Quick access"));
+            quick.setTooltipText(L10n.t("Quick access"));
+            quick.setPaddingRelative(crossPadding, 0, crossPadding, 0);
+            quick.setMinimumWidth(touch);
+            quick.setMinimumHeight(touch);
+            quick.setOnClickListener(view -> {
+                if (SearchFocus.canAct(this, row, view)) quickAccess();
+            });
+            row.addView(quick, new LinearLayout.LayoutParams(touch, touch));
             field.addTextChangedListener(new TextWatcher() {
                 @Override public void beforeTextChanged(CharSequence text, int start, int count, int after) { }
                 @Override public void onTextChanged(CharSequence text, int start, int before, int count) { }
@@ -5164,6 +5237,13 @@ public final class HushgramPreferenceFragment extends AbstractPreferenceFragment
                 android.graphics.drawable.Drawable glass = SettingsIcons.icon(context, SettingsIcons.SEARCH, colors.summary);
                 glass.setBounds(0, 0, size, size);
                 field.setCompoundDrawablesRelative(glass, null, null, null);
+            }
+            Button quick = (Button) row.findViewWithTag("instaura-quick-access");
+            if (quick != null) {
+                android.graphics.drawable.Drawable menu = SettingsIcons.icon(context, SettingsIcons.MENU, colors.heading);
+                menu.setBounds(0, 0, size, size);
+                quick.setCompoundDrawablesRelative(menu, null, null, null);
+                ScreenColors.styleIconAction(quick);
             }
             View clear = row.findViewWithTag(SEARCH_CLEAR);
             if (clear instanceof Button) {

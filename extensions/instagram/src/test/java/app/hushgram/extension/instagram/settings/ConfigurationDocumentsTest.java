@@ -86,6 +86,49 @@ public class ConfigurationDocumentsTest {
         PatchFamily.inBuildForTests = null;
     }
 
+    @Test @Config(sdk = {30, 37})
+    public void quickAccessFiltersTheExistingSwitchWithoutChangingIt() throws Exception {
+        try (ActivityController<Activity> activity = Robolectric.buildActivity(Activity.class).setup()) {
+            HushgramPreferenceFragment page = DownloadSettingsTest.pageIn(activity);
+            SwitchPreference row = (SwitchPreference) page.findPreference(Settings.HIDE_ADS.key);
+            boolean checked = row.isChecked();
+            String label = row.getTitle().toString();
+            page.searchSettings(label);
+            page.quickAccess();
+            android.app.AlertDialog menu = org.robolectric.shadows.ShadowAlertDialog.getLatestAlertDialog();
+            assertEquals(L10n.t("Quick access"), Shadows.shadowOf(menu).getTitle().toString());
+            Shadows.shadowOf(menu).clickOnItem(checked ? 1 : 0);
+            assertNull(page.findPreference(Settings.HIDE_ADS.key));
+            page.searchSettings((checked ? "IS:ON " : "IS:OFF ") + "title: " + label);
+            assertSame(row, page.findPreference(Settings.HIDE_ADS.key));
+            page.searchSettings("title: unmatchedzzz110");
+            assertNull(page.findPreference(Settings.HIDE_ADS.key));
+            page.searchSettings("");
+            assertSame(row, page.findPreference(Settings.HIDE_ADS.key));
+            assertEquals(checked, row.isChecked());
+        }
+    }
+
+    @Test public void filtersKeepWordsAndCanBeRemoved() {
+        var filter = new HushgramPreferenceFragment.SearchFilter(
+                new String[] {"IS:ON", "Reels", "title:", "audio"});
+        assertEquals("is:off title: Reels audio", filter.with(1));
+        assertEquals("is:off Reels audio", filter.with(2));
+        assertEquals("Reels audio", filter.with(3));
+    }
+
+    @Test public void quickAccessUsesTheExistingSmartBackupDialog() throws Exception {
+        try (ActivityController<Activity> activity = Robolectric.buildActivity(Activity.class).setup()) {
+            HushgramPreferenceFragment page = DownloadSettingsTest.pageIn(activity);
+            page.quickAccess();
+            android.app.AlertDialog menu = org.robolectric.shadows.ShadowAlertDialog.getLatestAlertDialog();
+            Shadows.shadowOf(menu).clickOnItem(4);
+            android.app.AlertDialog backup = org.robolectric.shadows.ShadowAlertDialog.getLatestAlertDialog();
+            assertNotSame(menu, backup);
+            assertEquals(L10n.t("Smart backup"), Shadows.shadowOf(backup).getTitle().toString());
+        }
+    }
+
     @Test public void presetDocumentNeedsSelectionBeforeSavingAndOffersUndo() throws Exception {
         try (ActivityController<Activity> activity = Robolectric.buildActivity(Activity.class).setup()) {
             HushgramPreferenceFragment page = DownloadSettingsTest.pageIn(activity);
