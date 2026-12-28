@@ -227,7 +227,8 @@ public class SettingsVisualCaptureTest {
         open();
         capturePage("00-overview", true);
         List<Preference> categories = categories();
-        assertEquals("Every category, Pause and diagnostics included, can expand in place", 25, categories.size());
+        assertEquals("Every category, Pause and diagnostics included, can expand in place", 26, categories.size());
+        assertTrue(categories.stream().anyMatch(row -> "Cosmetics".contentEquals(row.getTitle())));
         int number = 1;
         for (Preference category : categories) {
             tap(category);
