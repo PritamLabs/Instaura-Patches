@@ -141,7 +141,7 @@ final class CategoryGrid extends Preference {
         icon.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
         int glyphPad = Math.round(7 * density);
         icon.setPadding(glyphPad, glyphPad, glyphPad, glyphPad);
-        icon.setBackground(CategoryTiles.tile(context, hue, 11));
+        icon.setBackground(CategoryTiles.gradientTile(context, hue, 11));
         int size = Math.round(36 * density);
         tile.addView(icon, new LinearLayout.LayoutParams(size, size));
 

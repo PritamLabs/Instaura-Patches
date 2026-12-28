@@ -5560,7 +5560,7 @@ public final class HushgramPreferenceFragment extends AbstractPreferenceFragment
                 int pad = Math.round(5 * context.getResources().getDisplayMetrics().density);
                 quick.setBackground(new android.graphics.drawable.RippleDrawable(
                         ScreenColors.interactionRipple(colors.heading),
-                        new android.graphics.drawable.InsetDrawable(CategoryTiles.tile(context, 0xff8549a9, 13), pad), null));
+                        new android.graphics.drawable.InsetDrawable(CategoryTiles.gradientTile(context, 0xff8549a9, 13), pad), null));
                 int space = Math.round(14 * context.getResources().getDisplayMetrics().density);
                 quick.setPaddingRelative(space, 0, space, 0);
             }

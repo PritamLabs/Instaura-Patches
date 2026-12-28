@@ -154,6 +154,7 @@ public class SettingsHeaderLookTest {
     private static void renderPanel(String name, int width, List<View> parts) throws Exception {
         int total = 0;
         for (View view : parts) {
+            view.setLayoutDirection(View.LAYOUT_DIRECTION_LTR);
             view.measure(View.MeasureSpec.makeMeasureSpec(width, View.MeasureSpec.EXACTLY),
                     View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED));
             view.layout(0, 0, width, view.getMeasuredHeight());

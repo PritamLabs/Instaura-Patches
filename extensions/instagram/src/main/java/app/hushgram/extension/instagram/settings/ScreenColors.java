@@ -764,12 +764,7 @@ public final class ScreenColors {
         float top = dp(row, first ? CARD_RADIUS_DP : JOIN_RADIUS_DP);
         float bottom = dp(row, last ? CARD_RADIUS_DP : JOIN_RADIUS_DP);
         GradientDrawable surface = new GradientDrawable();
-        int hue = overview ? CategoryTiles.color(preference) : 0;
-        if (hue == 0) surface.setColor(rows);
-        else {
-            surface.setOrientation(GradientDrawable.Orientation.LEFT_RIGHT);
-            surface.setColors(new int[]{CategoryTiles.mix(rows, hue, light ? 5 : 12), rows, rows});
-        }
+        surface.setColor(rows);
         surface.setStroke(dp(row, 1), preference.isSelectable() ? rowOutline() : ColorStateList.valueOf(rows));
         surface.setCornerRadii(new float[]{top, top, top, top, bottom, bottom, bottom, bottom});
         // Cards keep clear of both screen edges, so no stroke runs along one.
@@ -1093,7 +1088,7 @@ public final class ScreenColors {
             } else {
                 GradientDrawable panel = new GradientDrawable();
                 panel.setColor(this.dialog);
-                panel.setCornerRadius(dp(window.getDecorView(), 22));
+                panel.setCornerRadius(dp(window.getDecorView(), 12));
                 panel.setStroke(dp(window.getDecorView(), 1), outline);
                 window.setBackgroundDrawable(panel);
             }

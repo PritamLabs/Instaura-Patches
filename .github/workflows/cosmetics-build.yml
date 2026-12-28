@@ -77,7 +77,7 @@ jobs:
           bash ./gradlew --dependency-verification strict :extensions:instagram:testDebugUnitTest --no-daemon --stacktrace \
             --tests '*UnfollowersTest.aWriteFailureLeavesTheSameListRetryable*' --tests '*L10nCatalogTest.noEnglishReachesTheScreenOutsideTheCatalog*' --tests '*DownloadHistoryTest' --tests '*SettingsHeaderLookTest' --tests '*CategoryGridTest' --tests '*GridJumpTest' --tests '*ReelsJumpTest' --tests '*ConfigurationBackupTest' --tests '*ConfigurationDocumentsTest' --tests '*ConfigurationGuardTest' --tests '*RiskNoticeTest.settingsBackupsOwnPageKeepsItsOrder*' \
             --tests '*PlainScrollHideTest' --tests '*TimerLifecycleTest' --tests '*ReelGapTest' --tests '*ReelFillTest' \
-            --tests '*ReelDownloadTest.downloadAudioSavesTheSoundTrack*'
+            --tests '*ReelDownloadTest.downloadAudioSavesTheSoundTrack*' --tests '*GlassMenuTest' --tests '*LightSettingsPageTest' --tests '*BlackSettingsPageTest' --tests '*SettingsRedesignTest'
       - name: Save Android settings component previews
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:

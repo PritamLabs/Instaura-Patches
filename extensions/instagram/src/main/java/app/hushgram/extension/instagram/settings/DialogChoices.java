@@ -45,7 +45,7 @@ final class DialogChoices extends BaseAdapter {
         int hue = palette[position % palette.length];
         android.graphics.drawable.LayerDrawable icon = new android.graphics.drawable.LayerDrawable(
                 new android.graphics.drawable.Drawable[]{
-                        CategoryTiles.tile(choice.getContext(), hue, 11),
+                        CategoryTiles.gradientTile(choice.getContext(), hue, 11),
                         SettingsIcons.icon(choice.getContext(), glyph, android.graphics.Color.WHITE)});
         icon.setLayerInset(1,inset,inset,inset,inset);
         icon.setBounds(0,0,size,size);
