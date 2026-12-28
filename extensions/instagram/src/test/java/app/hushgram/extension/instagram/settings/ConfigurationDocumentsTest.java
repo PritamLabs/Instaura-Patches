@@ -8,6 +8,7 @@ import static org.junit.Assert.*;
 import android.app.Activity;
 import android.os.Build;
 import android.content.ContentProvider;
+import android.content.Context;
 import android.content.ContentValues;
 import android.content.Intent;
 import android.database.Cursor;
@@ -163,6 +164,31 @@ public class ConfigurationDocumentsTest {
                 finish();
                 assertEquals(Settings.HIDE_ADS.defaultValue, Settings.HIDE_ADS.savedValue());
                 assertNotEquals(Settings.DATE_SETTINGS_EXPORT.defaultValue, Settings.DATE_SETTINGS_EXPORT.savedValue());
+            } finally {
+                pins.edit().clear().apply();
+            }
+        }
+    }
+
+    @Test public void pinPickerCommitsOnlyOnSave() throws Exception {
+        try (ActivityController<Activity> activity = Robolectric.buildActivity(Activity.class).setup()) {
+            HushgramPreferenceFragment page = DownloadSettingsTest.pageIn(activity);
+            var pins = activity.get().getSharedPreferences("instaura_quick_choices", Context.MODE_PRIVATE);
+            pins.edit().clear().apply();
+            try {
+                String title = page.findPreference(Settings.HIDE_ADS.key).getTitle().toString();
+                for (boolean save : new boolean[]{false, true}) {
+                    page.quickAccess();
+                    var menu = latestQuickDialog();
+                    Shadows.shadowOf(menu).clickOnItem(choiceIndex(menu, L10n.t("Pin settings")));
+                    var picker = latestQuickDialog();
+                    int i = choiceIndex(picker, title);
+                    picker.getListView().performItemClick(null, i, i);
+                    picker.getButton(save ? android.app.AlertDialog.BUTTON_POSITIVE
+                            : android.app.AlertDialog.BUTTON_NEGATIVE).performClick();
+                    ShadowLooper.idleMainLooper();
+                    assertEquals(save ? Settings.HIDE_ADS.key : "", pins.getString("pins", ""));
+                }
             } finally {
                 pins.edit().clear().apply();
             }

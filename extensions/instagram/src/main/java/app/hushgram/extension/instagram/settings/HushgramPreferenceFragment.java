@@ -1754,7 +1754,7 @@ public final class HushgramPreferenceFragment extends AbstractPreferenceFragment
                 Utils.showToastShort(message);
                 return;
             }
-            undoPage = page;
+            undoPage = single ? shownPage() : page;
             screen.showUndo(message, () -> undoReset(page, before, saved));
         }
     }
@@ -2132,6 +2132,7 @@ public final class HushgramPreferenceFragment extends AbstractPreferenceFragment
         shownDialogs.add(dialog);
         mutatingDialogs.add(dialog);
         dialog.setOnDismissListener(shownDialog -> {
+            if (libraryDialog == dialog) libraryDialog = null;
             shownDialogs.remove(dialog);
             mutatingDialogs.remove(dialog);
         });
@@ -3291,6 +3292,7 @@ public final class HushgramPreferenceFragment extends AbstractPreferenceFragment
             if (settingsLock != null) showLockRow(settingsLock, state);
             lockHolds = state == SettingsLock.State.LOCKED || state == SettingsLock.State.WAITING;
             if (lockHolds) {
+                closeLibrary();
                 for (Preference row : everyRow()) holdLocked(row);
                 holdLocked(resetRow);
                 closeMutatingDialogs();
@@ -11089,6 +11091,7 @@ public final class HushgramPreferenceFragment extends AbstractPreferenceFragment
         shownDialogs.add(dialog);
         if (mutating) mutatingDialogs.add(dialog);
         dialog.setOnDismissListener(shown -> {
+            if (libraryDialog == dialog) libraryDialog = null;
             shownDialogs.remove(dialog);
             mutatingDialogs.remove(dialog);
         });
