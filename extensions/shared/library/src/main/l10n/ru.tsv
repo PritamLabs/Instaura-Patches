@@ -119,8 +119,6 @@ A double tap on a message in a chat doesn't react to it. Starts off. A long pres
 A double tap on a post doesn't like it. Turn this off to keep double tap to like on posts.	Двойное нажатие на публикацию не ставит отметку «Нравится». Выключите, чтобы сохранить стандартное поведение.
 A double tap on a post or reel no longer likes it or shows a heart. A single tap and the Like button work as before.	Двойное нажатие на публикацию или Reels больше не ставит отметку «Нравится» и не показывает сердечко. Одиночное нажатие и кнопка «Нравится» работают как обычно.
 A double tap on a reel doesn't like it. Turn this off to keep double tap to like on reels.	Двойное нажатие на Reels не ставит отметку «Нравится». Выключите, чтобы сохранить стандартное поведение.
-A double tap on the left of a video story goes back and on the right goes ahead, as far as Skip length says. A single tap there waits a moment before it moves to another story.	Двойное нажатие слева от видеоистории перематывает назад, а справа вперёд на время, указанное в «Длина перемотки». Одиночное нажатие делает небольшую паузу перед переходом к другой истории.
-A double tap on the left side of a reel goes back, and on the right side it goes ahead, as far as Skip length says. A double tap in the middle still likes it. Reels no longer than that don't skip.	Двойное нажатие слева от Reels перематывает назад, а справа вперёд на время, указанное в «Длина перемотки». Двойное нажатие по центру по-прежнему ставит «Нравится». Короткие Reels не перематываются.
 A fainter bar and handle, so more of the video shows through.	Более прозрачная полоса и ползунок, чтобы видео было лучше видно.
 A feed video that keeps playing at 2x shows a 2x label at the top until it goes back to normal speed.	Видео в ленте, продолжающее играть на скорости 2x, показывает значок «2x» вверху, пока скорость не вернётся к обычной.
 A feed video you hold for 2x keeps playing at 2x after you let go. Hold it again to go back to normal speed.	Видео в ленте, ускоренное удержанием до 2x, продолжит воспроизводиться на этой скорости после того, как вы отпустите палец. Удержите снова, чтобы вернуть обычную скорость.
@@ -620,11 +618,7 @@ Don't send feed view history	Не отправлять историю просм
 Don't send reel watch history	Не отправлять историю просмотров Reels
 Don't vibrate in clear mode	Не вибрировать в чистом режиме
 Dots only	Только точки
-Double tap the left side of the video playing in a feed to go back, or the right side to go ahead, as far as Skip length says. A double tap in the middle works as before.	Дважды нажмите на левую часть видео в ленте, чтобы перемотать назад, или на правую, чтобы перемотать вперёд на заданный интервал. Двойное нажатие по центру работает как раньше.
 Double tap the same post again within a second and a half and the heart pops up bigger, up to nearly twice its size. A pause and it starts small again.	Нажмите дважды на ту же публикацию в течение полутора секунд, и сердечко будет появляться всё крупнее, почти вдвое больше обычного. После паузы размер снова станет прежним.
-Double tap to skip	Двойное нажатие для перемотки
-Double tap to skip on feed videos	Двойное нажатие для перемотки в ленте
-Double tap to skip on stories	Двойное нажатие для перемотки в историях
 Double-tap Messages for hidden chats	Двойное нажатие на «Сообщения» для скрытых чатов
 Download	Скачать
 Download as photo	Скачать как фото
@@ -1164,7 +1158,6 @@ HushGram PIN	PIN-код HushGram
 HushGram can't reach %1$s anymore, so saves go to Movies and Pictures. Pick the folder again.	HushGram больше не может получить доступ к %1$s, поэтому файлы сохраняются в Movies и Pictures. Выберите папку заново.
 HushGram is on	HushGram включён
 HushGram is paused	HushGram приостановлен
-HushGram launch screen	Экран запуска HushGram
 HushGram menu	Меню HushGram
 HushGram pauses when Instagram restarts.	HushGram приостановится после перезапуска Instagram.
 HushGram profile actions	Действия профиля HushGram
@@ -1289,7 +1282,6 @@ Keep the Reels top bar	Закрепить верхнюю панель Reels
 Keep the Stories tray in the feed	Оставить блок историй в ленте
 Keep the comment bar's space	Оставлять место под панель комментариев
 Keep the name while you hold	Показывать имя при удержании
-Keep the pill full size	Не сжимать капсулу при прокрутке
 Keep the reel above other sheets	Оставлять Reels над другими окнами
 Keep the reel speed	Сохранять скорость Reels
 Keep the tab bar on Favorites	Оставлять панель вкладок в «Избранном»
@@ -2017,7 +2009,6 @@ Rounder	Сильнее закруглённый
 Rounds the corners of a post's photo, video and carousel pages in Home and Following. Posts you scroll to after a change show it. Stories, profiles and Explore stay as they were.	Закругляет углы фото, видео и страниц карусели в публикациях на Главной и в «Подписках». Применяется к публикациям, до которых вы долистаете после изменения. Истории, профили и «Интересное» не меняются.
 Rounds the corners of a reel's video in the Reels tab and wherever a reel opens full screen. The seek bar, captions and buttons stay whole.	Закругляет углы видео Reels на вкладке Reels и везде, где Reels открываются на весь экран. Полоса перемотки, подписи и кнопки не обрезаются.
 Rounds the corners of a story's photo or video, from the tray, a profile or a highlight. The progress bar, names and stickers stay whole.	Закругляет углы фото и видео в историях из ленты, профиля или актуального. Полоса прогресса, имена и стикеры не обрезаются.
-Rounds the pill and its highlight and puts Search in a glass circle of its own. Scrolling a list down shrinks the bar to the tab you're on and Search, unless Hide the tab bar as you scroll is on. Restart Instagram after changing it.	Скругляет капсулу и её выделение, а «Поиск» помещает в отдельный стеклянный круг. При прокрутке списка вниз панель сжимается до текущей вкладки и «Поиска», если не включено «Скрывать панель вкладок при прокрутке». Перезапустите Instagram после изменения.
 Rows in Instagram's settings	Пункты в настройках Instagram
 Run Reels behind the tab bar	Отображать Reels под панелью вкладок
 SMS	SMS
@@ -2081,7 +2072,6 @@ Saving... You can cancel from Downloads in HushGram settings.	Сохранени
 Screens, panels, cards and menus take a dark or light shade of the color you picked. Story and reel viewers keep their own background. Wins over Pure black dark mode. Restart Instagram to see the change.	Экраны, панели, карточки и меню окрашиваются в тёмный или светлый оттенок выбранного цвета. Просмотр историй и Reels сохраняет собственный фон. Имеет приоритет над «Чисто чёрной тёмной темой». Перезапустите Instagram для применения.
 Screenshots and screen recordings work wherever Instagram blocks them, like disappearing photos and videos. Turn on Don't report screenshots too if the sender shouldn't hear about it.	Скриншоты и запись экрана работают везде, где Instagram их запрещает, включая исчезающие фото и видео. Включите также «Не сообщать о скриншотах», если отправитель не должен знать об этом.
 Script	Рукописный
-Scrolling a list down leaves the liquid pill as it is, every tab in place. Restart Instagram after changing it.	При прокрутке списка вниз жидкая капсула остаётся без изменений со всеми вкладками на месте. Перезапустите Instagram после изменения.
 Scrolling a list down slides the tab bar out of the way. Scrolling up, reaching the top, or changing tab brings it back. It works with or without Glass tab bar. Restart Instagram after changing it.	При прокрутке списка вниз панель вкладок плавно убирается. При прокрутке вверх, достижении начала или смене вкладки она возвращается. Работает со «Стеклянной панелью вкладок» и без неё. Перезапустите Instagram после изменения.
 Search	Поиск
 Search bar in the viewer list	Строка поиска в списке зрителей
@@ -2198,7 +2188,6 @@ Show the Friends tab on Reels	Показать вкладку «Друзья» �
 Show the Messages tab	Показать вкладку «Сообщения»
 Show the Reels tab	Показать вкладку Reels
 Show the pause button first	Сначала показывать кнопку паузы
-Show the skip arrows	Показывать стрелки перемотки
 Show the speed on the button	Показывать скорость на кнопке
 Show the time left	Показывать оставшееся время
 Show the whole reel	Показывать Reel целиком
@@ -2212,7 +2201,6 @@ Showing private accounts	Показаны закрытые аккаунты
 Showing public accounts	Показаны открытые аккаунты
 Showing reels with %1$s again	Reels с %1$s снова показываются
 Showing your hidden chats	Показаны ваши скрытые чаты
-Shows HushGram's logo instead of Instagram's on the screen you see while Instagram starts, on Android 13 and newer. It shows from the next start.	Показывает логотип HushGram вместо логотипа Instagram на экране запуска (на Android 13 и новее). Начнёт действовать со следующего запуска.
 Shows a bar along the bottom of the video playing in a feed. Drag it and let go to jump to that point in the video.	Показывает полосу внизу видео в ленте. Перетащите её и отпустите, чтобы перейти к нужному моменту.
 Shows a bar near the bottom of a video story. Drag it to jump to any point in the video. Photos don't get one.	Показывает полосу внизу видеоистории. Перетащите её, чтобы перейти к нужному моменту видео. На фото не отображается.
 Shows a handle at the right edge of Home while it scrolls. Drag it to jump down your feed and back to the top.	Показывает ползунок у правого края Главной при прокрутке. Потяните его, чтобы быстро пролистать ленту вниз или вернуться наверх.
@@ -2232,7 +2220,6 @@ Shows the time played and the story's length at the start of its seek bar, like 
 Shows the time played and the video's length over the seek bar on feed videos, like 0:12 / 0:45. Tap the time to see the time left instead.	Показывает прошедшее время и длительность видео над полосой перемотки в ленте, например 0:12 / 0:45. Нажмите на время, чтобы переключиться на оставшееся.
 Shows when a post and its comments went up, like Oct 2, 3:45 PM, instead of how long ago. Posts you load after a change show it.	Показывает точные дату и время публикации и комментариев, например 2 окт., 15:45, вместо относительного времени. Действует на публикации, загруженные после изменения.
 Shows your feed blurred under Home's top bar, like frosted glass.	Размывает ленту под верхней панелью Главной, создавая эффект матового стекла.
-Shrink the pill as you scroll	Уменьшать панель при прокрутке
 Side margin	Боковой отступ
 Since %s	С %s
 Size %1$d × %2$d	Размер %1$d × %2$d
@@ -2742,8 +2729,6 @@ Turns Instagram's blue, on Follow buttons, links and the like, into the color yo
 Turns off two helpers Instagram uses to keep running after you leave it. Android can then close it sooner. Instagram may open a little slower after a while away, and notifications still arrive.	Отключает два компонента, с помощью которых Instagram продолжает работать после выхода. Android сможет закрывать приложение быстрее. После долгого перерыва Instagram может открываться чуть медленнее, но уведомления продолжат приходить.
 Turns the switches that keep what you do to yourself on or off in one go, like View stories anonymously and Hide that you're typing. Each one keeps its own switch.	Одним нажатием включает или выключает параметры приватности, такие как анонимный просмотр историй и скрытие статуса набора текста. У каждого параметра сохраняется и свой переключатель.
 Twice as thick	В два раза толще
-Two arrows flash on the side you double tapped, with the seconds skipped under them, like on feed videos.	С той стороны, где вы дважды нажали, мигают две стрелки с числом пропущенных секунд под ними, как в видео ленты.
-Two arrows flash on the side you double tapped, with the seconds skipped under them.	С той стороны, где вы дважды нажали, мигают две стрелки с числом пропущенных секунд под ними.
 Two fingers	Два пальца
 Two fingers zoom into a playing reel, the way a photo zooms. Lift them and it goes back. Restart Instagram to see the change.	Разведите два пальца, чтобы приблизить воспроизводящийся Reels, как фото. Отпустите пальцы, и масштаб вернётся. Перезапустите Instagram, чтобы увидеть изменения.
 Two quick taps on the Messages button, on the tab bar or at the top of Home, show your hidden chats in your inbox after your screen lock or PIN. Two more taps hide them again. Long press a chat to hide or unhide it. One tap opens Messages as usual.	Два быстрых нажатия на кнопку «Сообщения» на панели вкладок или вверху Главной покажут скрытые чаты во входящих после ввода PIN-кода или блокировки экрана. Ещё два нажатия снова скроют их. Нажмите и удерживайте чат, чтобы скрыть или показать его. Одиночное нажатие открывает Сообщения как обычно.
@@ -2886,7 +2871,6 @@ Why you're seeing this post	Почему вы видите эту публика
 Wi-Fi stays as it is. Turn this off to save data on every network.	По Wi-Fi всё остаётся как есть. Выключите, чтобы экономить трафик в любых сетях.
 Wide	Широкая
 With Expandable categories on, a tap opens a category on a page of its own. Back takes you to the list.	При включённых разворачиваемых категориях нажатие открывает категорию на отдельной странице. Кнопка «Назад» возвращает к списку.
-With Liquid glass look off, scrolling a list down makes the pill smaller, and scrolling up or changing tab brings it back to full size. Hide the tab bar as you scroll takes over when it's on. Restart Instagram after changing it.	При выключенном «Эффекте жидкого стекла» прокрутка списка вниз уменьшает капсулу, а прокрутка вверх или смена вкладки возвращает её к полному размеру. Если включено «Скрывать панель вкладок при прокрутке», приоритет у него. Перезапустите Instagram после изменения.
 With Liquid glass look off, the pill looks like Android's own Material 3 bars. It's solid, with no blur, in your phone's colors on Android 12 and newer, and a round marker sits on the tab you're on. Restart Instagram after changing it.	При выключенном «Эффекте жидкого стекла» капсула выглядит как стандартные панели Material 3 в Android: сплошная, без размытия, в цветах телефона на Android 12 и новее, с круглым маркером на текущей вкладке. Перезапустите Instagram после изменения.
 With Liquid glass look on, Search stays in the pill with the other tabs instead of a glass circle of its own. Restart Instagram after changing it.	При включённом «Эффекте жидкого стекла» Поиск остаётся в общей капсуле с остальными вкладками вместо отдельного стеклянного круга. Перезапустите Instagram после изменения.
 With Name saves by account and post time on, only a save that doesn't know who posted or when is named this way.	При включённом «Называть сохранения по аккаунту и времени публикации» так именуются только сохранения, для которых неизвестен автор или время.
@@ -2977,7 +2961,6 @@ HushGram's own short messages, like Saved, show just above the tab bar and look 
 # context: Reels settings: switch that runs a reel up behind the status bar's clock, as See-through status bar does on Home (discussion #1078)
 See-through status bar on Reels	Прозрачная строка состояния в Reels
 # context: Reels settings: description of See-through status bar on Reels (discussion #1078). Full screen Reels is the switch of that name
-A reel plays up behind the clock instead of under a black strip, with a soft shade at the top so the clock stays easy to read. The Reels top bar sits below the clock. When Full screen Reels hides the status bar, that comes first.	Видео Reels идёт до самого верха за часами, а не под чёрной полосой, с мягкой тенью сверху, чтобы часы легко читались. Верхняя панель Reels остаётся под часами. Если «Reels на весь экран» скрывает строку состояния, приоритет у него.
 # context: Liquid glass settings, chats: switch that draws a clear rim round a chat's glass message bar (discussion #966). Message bar is the row Message bar tint names
 Rim around the message bar	Рамка вокруг панели ввода
 # context: Liquid glass settings, chats: description of Rim around the message bar (discussion #966)
@@ -3064,3 +3047,29 @@ Settings Meta can see	Настройки, которые видит Meta
 Every switch with the red ! in one list, each with the category it's in.	Все переключатели с красным «!» в одном списке, у каждого указан его раздел.
 # context: Reels page > title of a slider in dp: how much space a reel and its buttons keep above Instagram's tab bar at the bottom of the screen (#1092)
 Space above the tab bar	Отступ над панелью вкладок
+# Instaura
+Instaura on Telegram	Instaura в Telegram
+Cosmetics	Оформление
+Characters, colours and motion for videos, Stories, chats and likes.	Персонажи, цвета и анимация видео, историй, чатов и отметок «Нравится».
+Sync Characters	Синхронизировать персонажей
+Off keeps each character independent. On uses the Reels design without erasing your individual choices.	Если выключено, выбор независим. При включении используется стиль Reels с сохранением отдельных настроек.
+Match Reel Colours	Цвета ролика
+Tint the animated track using colours from the visible Reel.	Окрашивает анимированную полосу в цвета текущего ролика.
+Video seek bars	Полосы перемотки видео
+Enable the corresponding seek bar in Feed or Reels. Select Original style to remove its character.	Включите полосу в ленте или Reels. Чтобы убрать персонажа, выберите исходный стиль.
+Original style uses the native progress look. Custom ring colours and accent rings take priority over characters.	Исходный стиль использует стандартный индикатор. Свои цвета колец и акцентные кольца имеют приоритет над персонажами.
+A live wallpaper takes priority over the chat scene. Voice effects require a supported native waveform. Compose playback is not covered.	Живые обои заменяют сцену чата. Для эффектов голоса нужна поддерживаемая встроенная волна. Воспроизведение Compose не поддерживается.
+Voice effect status	Состояние голосового эффекта
+Double-tap Follows Characters	Персонажи при двойном касании
+Play a character on double-tap likes. Turn off Change the like animation in Instaura first.	Показывает персонажа при лайке двойным касанием. Сначала отключите изменение анимации лайка в Instaura.
+Double-tap uses Reels design	Стиль Reels при двойном касании
+For a separate like character, turn off this switch and Sync Characters.	Для отдельного персонажа отключите эту опцию и синхронизацию персонажей.
+Unavailable in this build	Недоступно в этой сборке
+Keeps every tab full size. Search follows your existing layout. Restart Instagram after changing the look.	Размер вкладок и расположение поиска сохраняются. После изменения перезапустите Instagram.
+Extend the video behind the system clock. Keep the Reels controls below the clock.	Видео заходит за часы, а элементы управления Reels остаются под ними.
+Clear status bar on Reels	Строка состояния без тени в Reels
+Show light system icons directly over the video, even in full screen. Requires See-through status bar on Reels. Turn off to restore the usual shade and Bars to hide.	Светлые значки поверх видео даже на весь экран. Нужна прозрачная строка состояния в Reels. Выключите, чтобы вернуть тень и выбор скрываемых панелей.
+Instaura launch screen	Заставка Instaura
+Shows the lavender Instaura camera on the screen you see while Instagram starts, on Android 13 and newer. It shows from the next start.	На Android 13 и новее при следующем запуске Instagram появится сиреневая камера Instaura.
+Using your phone's emoji. Choose the pack or file again to replace the unreadable font.	Используются эмодзи телефона. Снова выберите набор или файл для замены нечитаемого шрифта.
+Instaura	Instaura

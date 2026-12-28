@@ -1079,8 +1079,6 @@ Green	Xanh lục
 Teal	Xanh lam lục
 Material You	Material You
 Material You needs Android 12 or newer, so Instagram's blue stays.	Material You cần Android 12 trở lên nên màu xanh của Instagram vẫn giữ.
-HushGram launch screen	Màn hình khởi động HushGram
-Shows HushGram's logo instead of Instagram's on the screen you see while Instagram starts, on Android 13 and newer. It shows from the next start.	Hiện logo HushGram thay vì logo Instagram trên màn hình bạn thấy khi Instagram khởi động, trên Android 13 trở lên. Hiện từ lần khởi động sau.
 Download video covers	Tải ảnh bìa video
 Adds Download cover to the menu of a feed post with a video, and of a carousel showing one. It saves the still picture shown before the video plays, at its largest size.	Thêm Tải ảnh bìa vào menu của bài viết bảng feed có video và của ảnh nhiều trang đang hiện video. Lưu ảnh tĩnh hiện trước khi video phát, ở kích thước lớn nhất.
 Download button on feed posts	Nút tải xuống trên bài viết bảng feed
@@ -1114,7 +1112,6 @@ Blurs what's behind the pill on Android 12 and newer. Off, the pill is a frosted
 Slide across the tabs	Trượt qua các tab
 Put a finger on the tab bar and slide it sideways. A highlight follows your finger, and letting go opens the tab under it. Taps and long presses on a tab work as before. It works with or without Glass tab bar. Restart Instagram after changing it.	Đặt ngón tay lên thanh tab và trượt sang ngang. Vùng sáng đi theo ngón tay, thả ra sẽ mở tab bên dưới. Nhấn và nhấn giữ trên tab vẫn như trước. Dùng được dù có hay không có Thanh tab kính. Hãy khởi động lại Instagram sau khi thay đổi.
 Liquid glass look	Kiểu kính lỏng
-Rounds the pill and its highlight and puts Search in a glass circle of its own. Scrolling a list down shrinks the bar to the tab you're on and Search, unless Hide the tab bar as you scroll is on. Restart Instagram after changing it.	Bo tròn thanh và vùng sáng của nó, đặt Tìm kiếm trong một vòng kính riêng. Cuộn danh sách xuống sẽ thu thanh về tab đang mở và Tìm kiếm, trừ khi Ẩn thanh tab khi cuộn đang bật. Hãy khởi động lại Instagram sau khi thay đổi.
 Draws Instagram's tab bar as a floating, rounded glass pill with a highlight on the tab you're on. Restart Instagram after changing it.	Vẽ thanh tab của Instagram thành viên kính bo tròn nổi, với vùng sáng ở tab đang mở. Hãy khởi động lại Instagram sau khi thay đổi.
 Glass tab bar	Thanh tab kính
 Haptics on the tab bar	Rung phản hồi trên thanh tab
@@ -1597,11 +1594,7 @@ Hide Subscribe on profiles	Ẩn Đăng ký trên trang cá nhân
 Takes the Subscribe button off creators' profiles, and the other buttons stretch to fill the space.	Gỡ nút Đăng ký khỏi trang cá nhân của nhà sáng tạo và các nút khác giãn ra lấp chỗ trống.
 Hide the arrow at the end of the buttons	Ẩn mũi tên ở cuối hàng nút
 Takes the arrow off the end of a profile's row of buttons, along with the menu it opens, and the other buttons stretch to fill the space.	Gỡ mũi tên ở cuối hàng nút của trang cá nhân, cùng menu mà nó mở, và các nút khác giãn ra lấp chỗ trống.
-Keep the pill full size	Giữ viên thanh đủ cỡ
-Scrolling a list down leaves the liquid pill as it is, every tab in place. Restart Instagram after changing it.	Cuộn danh sách xuống để viên kính lỏng nguyên vẹn, mọi tab vẫn ở chỗ cũ. Hãy khởi động lại Instagram sau khi thay đổi.
 # context: a switch under Glass tab bar that makes the standard pill (the one without the liquid look) smaller while a list scrolls down, and its description. Liquid glass look and Hide the tab bar as you scroll are the names of two other switches on the same page (#638)
-Shrink the pill as you scroll	Thu nhỏ viên thanh khi cuộn
-With Liquid glass look off, scrolling a list down makes the pill smaller, and scrolling up or changing tab brings it back to full size. Hide the tab bar as you scroll takes over when it's on. Restart Instagram after changing it.	Khi tắt Kiểu kính lỏng, cuộn danh sách xuống sẽ làm viên thanh nhỏ lại, còn cuộn lên hoặc đổi tab sẽ đưa nó về đủ cỡ. Nếu Ẩn thanh tab khi cuộn đang bật thì cài đặt đó được ưu tiên. Hãy khởi động lại Instagram sau khi thay đổi.
 # context: a switch under Glass tab bar (#720) that gives the standard pill (the one without the liquid look) the look of Android's own Material 3 bars, and its description. Material is Google's design name, keep it; Liquid glass look is the name of another switch
 Material look	Kiểu Material
 With Liquid glass look off, the pill looks like Android's own Material 3 bars. It's solid, with no blur, in your phone's colors on Android 12 and newer, and a round marker sits on the tab you're on. Restart Instagram after changing it.	Khi tắt Kiểu kính lỏng, viên thanh trông giống các thanh Material 3 của Android. Nó có màu đặc, không làm mờ, dùng màu của điện thoại trên Android 12 trở lên, và có một dấu tròn trên tab bạn đang ở. Hãy khởi động lại Instagram sau khi thay đổi.
@@ -1777,10 +1770,6 @@ Only verified accounts	Chỉ tài khoản đã xác minh
 Only accounts that aren't verified	Chỉ tài khoản chưa xác minh
 Pinch to zoom	Chụm để thu phóng
 Two fingers zoom into a playing reel, the way a photo zooms. Lift them and it goes back. Restart Instagram to see the change.	Hai ngón tay phóng to reel đang phát, như cách ảnh phóng to. Nhấc ra thì trở lại. Hãy khởi động lại Instagram để thấy thay đổi.
-Double tap to skip	Nhấn đúp để tua
-A double tap on the left side of a reel goes back, and on the right side it goes ahead, as far as Skip length says. A double tap in the middle still likes it. Reels no longer than that don't skip.	Nhấn đúp vào bên trái reel để lùi, và bên phải để tới, theo Độ dài tua. Nhấn đúp ở giữa vẫn thích reel. Reel không dài hơn mức đó thì không tua.
-Show the skip arrows	Hiện mũi tên tua
-Two arrows flash on the side you double tapped, with the seconds skipped under them, like on feed videos.	Hai mũi tên hiện nhanh ở bên bạn nhấn đúp, kèm số giây đã tua bên dưới, giống video bảng feed.
 Hide the 2x popup	Ẩn thông báo 2x
 Takes the 2x label off a reel while you hold it to play faster. The speed-up still works.	Bỏ nhãn 2x khỏi reel khi bạn giữ để phát nhanh hơn. Tính năng tăng tốc vẫn hoạt động.
 Mute notification types	Tắt tiếng loại thông báo
@@ -2171,8 +2160,6 @@ Pill look	Kiểu viên thuốc
 # context: Feed and Stories settings: picks how the seek bar over a video looks (#471)
 Seek bar look	Kiểu thanh tua
 # context: Feed settings: a double tap on the left or right third of a feed video jumps 10 seconds (#562)
-Double tap to skip on feed videos	Nhấn đúp để tua video bảng feed
-Double tap the left side of the video playing in a feed to go back, or the right side to go ahead, as far as Skip length says. A double tap in the middle works as before.	Nhấn đúp vào bên trái video đang phát trong bảng feed để lùi, hoặc bên phải để tua tới, theo Độ dài tua. Nhấn đúp ở giữa vẫn hoạt động như trước.
 Skip length	Độ dài tua
 %1$d seconds	%1$d giây
 # context: a look for the page-dots pill and the seek bars: opaque, as before
@@ -2724,7 +2711,6 @@ Ask for VP9 instead of AV1	Yêu cầu VP9 thay vì AV1
 # context: summary under Ask for VP9 instead of AV1 in HushGram settings > Downloads; Convert to keep the full size is the switch of that name a few rows up (#546)
 Tells Instagram your phone has no AV1 decoder, which takes a restart. A public post or reel is saved from Instagram's website when that copy is VP9 where the app has AV1, or sharper or smoother, up to 1440p at 60 fps. Stories can still be AV1, and Convert to keep the full size turns those into H.264.	Báo cho Instagram là điện thoại của bạn không có bộ giải mã AV1, cần khởi động lại. Bài viết hoặc reel công khai sẽ được lưu từ trang web Instagram khi bản ở đó là VP9 trong khi ứng dụng chỉ có AV1, hoặc nét hơn hay mượt hơn, tối đa 1440p 60 fps. Tin vẫn có thể là AV1, và Chuyển đổi để giữ kích thước đầy đủ sẽ chuyển chúng sang H.264.
 # context: Summary of Show the skip arrows under Double tap to skip on feed videos in Feed settings (#562)
-Two arrows flash on the side you double tapped, with the seconds skipped under them.	Hai mũi tên hiện nhanh ở bên bạn nhấn đúp, kèm số giây đã tua bên dưới.
 # context: Feed settings: choice under Seek bar shape that gives the seek bar on feed videos a shape of its own (#567)
 Feed seek bar shape	Hình dạng thanh tua trên bảng feed
 # context: Choice in Feed seek bar shape: feed videos follow the shape picked in Seek bar shape (#567)
@@ -3280,9 +3266,7 @@ Tap the middle to pause	Chạm vào giữa để tạm dừng
 # context: Stories settings > summary of Tap the middle to pause (#887)
 A tap in the middle of a story pauses it, and a pause mark shows there. Another tap in the middle plays it on.	Chạm vào giữa tin sẽ tạm dừng tin và hiện dấu tạm dừng ở đó. Chạm vào giữa lần nữa để phát tiếp.
 # context: Stories settings, under Tap the middle to pause; a double tap on a side of a video story moves it back or ahead (#887)
-Double tap to skip on stories	Nhấn đúp để tua tin
 # context: Stories settings > summary of Double tap to skip on stories; Skip length is the slider right under it (#887)
-A double tap on the left of a video story goes back and on the right goes ahead, as far as Skip length says. A single tap there waits a moment before it moves to another story.	Nhấn đúp bên trái tin video để tua lùi và bên phải để tua tới, theo Độ dài tua. Chạm một lần ở đó sẽ chờ một chút trước khi chuyển sang tin khác.
 # context: Stories settings, under Skip length; two buttons on a story's edges that move to the story before or after (#887)
 Previous and next story buttons	Nút tin trước và tin sau
 # context: Stories settings > summary of Previous and next story buttons; Stop story side taps is the switch above (#887)
@@ -3724,7 +3708,6 @@ HushGram's own short messages, like Saved, show just above the tab bar and look 
 # context: Reels settings: switch that runs a reel up behind the status bar's clock, as See-through status bar does on Home (discussion #1078)
 See-through status bar on Reels	Thanh trạng thái trong suốt trên Reels
 # context: Reels settings: description of See-through status bar on Reels (discussion #1078). Full screen Reels is the switch of that name
-A reel plays up behind the clock instead of under a black strip, with a soft shade at the top so the clock stays easy to read. The Reels top bar sits below the clock. When Full screen Reels hides the status bar, that comes first.	Reel phát lên tận phía sau đồng hồ thay vì nằm dưới một dải đen, với một lớp bóng mờ nhẹ ở trên cùng để đồng hồ vẫn dễ đọc. Thanh trên cùng của Reels nằm dưới đồng hồ. Khi "Reels toàn màn hình" ẩn thanh trạng thái, tùy chọn đó được ưu tiên.
 # context: Liquid glass settings, chats: switch that draws a clear rim round a chat's glass message bar (discussion #966). Message bar is the row Message bar tint names
 Rim around the message bar	Viền quanh thanh tin nhắn
 # context: Liquid glass settings, chats: description of Rim around the message bar (discussion #966)
@@ -3831,3 +3814,29 @@ Settings Meta can see	Cài đặt mà Meta có thể thấy
 Every switch with the red ! in one list, each with the category it's in.	Mọi công tắc có dấu ! màu đỏ trong một danh sách, kèm danh mục chứa nó.
 # context: Reels page > title of a slider in dp: how much space a reel and its buttons keep above Instagram's tab bar at the bottom of the screen (#1092)
 Space above the tab bar	Khoảng cách trên thanh tab
+# Instaura
+Instaura on Telegram	Instaura trên Telegram
+Cosmetics	Diện mạo
+Characters, colours and motion for videos, Stories, chats and likes.	Nhân vật, màu sắc và chuyển động cho video, tin, đoạn chat và lượt thích.
+Sync Characters	Đồng bộ nhân vật
+Off keeps each character independent. On uses the Reels design without erasing your individual choices.	Tắt để chọn riêng. Bật để dùng thiết kế Reels mà vẫn giữ các lựa chọn riêng.
+Match Reel Colours	Khớp màu thước phim
+Tint the animated track using colours from the visible Reel.	Tô màu thanh động theo thước phim đang xem.
+Video seek bars	Thanh tua video
+Enable the corresponding seek bar in Feed or Reels. Select Original style to remove its character.	Bật thanh tua trong Bảng feed hoặc Reels. Chọn kiểu gốc để bỏ nhân vật.
+Original style uses the native progress look. Custom ring colours and accent rings take priority over characters.	Kiểu gốc dùng thanh tiến trình mặc định. Màu vòng tùy chỉnh và vòng nhấn được ưu tiên hơn nhân vật.
+A live wallpaper takes priority over the chat scene. Voice effects require a supported native waveform. Compose playback is not covered.	Hình nền động được ưu tiên hơn cảnh chat. Hiệu ứng giọng nói cần dạng sóng gốc được hỗ trợ. Không áp dụng cho phát bằng Compose.
+Voice effect status	Trạng thái hiệu ứng giọng nói
+Double-tap Follows Characters	Nhân vật khi nhấn đúp
+Play a character on double-tap likes. Turn off Change the like animation in Instaura first.	Hiện nhân vật khi nhấn đúp để thích. Trước tiên hãy tắt thay đổi hoạt ảnh thích trong Instaura.
+Double-tap uses Reels design	Nhấn đúp dùng thiết kế Reels
+For a separate like character, turn off this switch and Sync Characters.	Để chọn nhân vật riêng cho lượt thích, hãy tắt tùy chọn này và đồng bộ nhân vật.
+Unavailable in this build	Không có trong bản này
+Keeps every tab full size. Search follows your existing layout. Restart Instagram after changing the look.	Các tab giữ nguyên kích thước và tìm kiếm theo bố cục hiện tại. Khởi động lại Instagram sau khi đổi.
+Extend the video behind the system clock. Keep the Reels controls below the clock.	Video mở rộng ra sau đồng hồ, các nút Reels ở dưới đồng hồ.
+Clear status bar on Reels	Thanh trạng thái không bóng trên Reels
+Show light system icons directly over the video, even in full screen. Requires See-through status bar on Reels. Turn off to restore the usual shade and Bars to hide.	Hiện biểu tượng sáng trên video ngay cả khi toàn màn hình. Cần thanh trạng thái trong suốt trên Reels. Tắt để khôi phục bóng và tùy chọn ẩn thanh.
+Instaura launch screen	Màn hình khởi động Instaura
+Shows the lavender Instaura camera on the screen you see while Instagram starts, on Android 13 and newer. It shows from the next start.	Từ Android 13, máy ảnh màu tím nhạt của Instaura sẽ hiện khi mở Instagram lần tới.
+Using your phone's emoji. Choose the pack or file again to replace the unreadable font.	Đang dùng emoji của điện thoại. Chọn lại gói hoặc tệp để thay phông chữ không đọc được.
+Instaura	Instaura

@@ -90,7 +90,7 @@ final class SettingsHeader extends Preference {
         super(context);
         setKey(KEY);
         // What it shows, for anything that reads rows by their titles.
-        setTitle("Instaura");
+        setTitle(L10n.t("Instaura"));
         setPersistent(false);
         setSelectable(false);
     }

@@ -1069,8 +1069,6 @@ Orange	橘色
 Green	绿色
 Teal	蓝绿色
 # context: Layout switch; it puts HushGram's logo on the screen Android shows while Instagram starts
-HushGram launch screen	HushGram 启动画面
-Shows HushGram's logo instead of Instagram's on the screen you see while Instagram starts, on Android 13 and newer. It shows from the next start.	在 Android 13 以上版本，将 Instagram 启动画面的标志改为 HushGram。下次启动时显示。
 # context: Downloads switch under Download feed videos; it adds Download cover to a feed video post's menu
 Download video covers	下载视频封面
 Adds Download cover to the menu of a feed post with a video, and of a carousel showing one. It saves the still picture shown before the video plays, at its largest size.	在动态首页视频帖子与目前显示视频的轮播帖子菜单中添加“下载封面”，以最大尺寸保存视频播放前的静态图片。
@@ -1109,7 +1107,6 @@ Blurs what's behind the pill on Android 12 and newer. Off, the pill is a frosted
 Slide across the tabs	滑动选择标签页
 Put a finger on the tab bar and slide it sideways. A highlight follows your finger, and letting go opens the tab under it. Taps and long presses on a tab work as before. It works with or without Glass tab bar. Restart Instagram after changing it.	将手指放在标签栏上左右滑动，标示会跟随手指，放开后打开下方的标签页。点击与长按标签页的操作不变，无论是否启用“玻璃标签栏”都可使用。变更后请重新启动 Instagram。
 Liquid glass look	液态玻璃外观
-Rounds the pill and its highlight and puts Search in a glass circle of its own. Scrolling a list down shrinks the bar to the tab you're on and Search, unless Hide the tab bar as you scroll is on. Restart Instagram after changing it.	将胶囊与标示变得更圆，并将搜索放入独立的玻璃圆圈。向下卷动清单时，标签栏会缩成目前标签页与搜索，除非已启用“卷动时隐藏标签栏”。变更后请重新启动 Instagram。
 Draws Instagram's tab bar as a floating, rounded glass pill with a highlight on the tab you're on. Restart Instagram after changing it.	将 Instagram 标签栏改为浮动的圆角玻璃胶囊，并标示目前标签页。变更后请重新启动 Instagram。
 Glass tab bar	玻璃标签栏
 Haptics on the tab bar	标签栏触觉回馈
@@ -1627,11 +1624,7 @@ Takes the Subscribe button off creators' profiles, and the other buttons stretch
 Hide the arrow at the end of the buttons	隐藏按钮栏尾端的箭头
 Takes the arrow off the end of a profile's row of buttons, along with the menu it opens, and the other buttons stretch to fill the space.	移除主页按钮栏尾端的箭头及其打开的菜单，并将其他按钮加宽以填满空间。
 # context: Layout: Glass tab bar's switch that stops the liquid pill shrinking as you scroll (#256)
-Keep the pill full size	保持胶囊完整大小
-Scrolling a list down leaves the liquid pill as it is, every tab in place. Restart Instagram after changing it.	向下卷动清单时，液态胶囊会维持原样，所有标签页皆保留在原位。变更后请重新启动 Instagram。
 # context: a switch under Glass tab bar that makes the standard pill (the one without the liquid look) smaller while a list scrolls down, and its description. Liquid glass look and Hide the tab bar as you scroll are the names of two other switches on the same page (#638)
-Shrink the pill as you scroll	卷动时缩小胶囊
-With Liquid glass look off, scrolling a list down makes the pill smaller, and scrolling up or changing tab brings it back to full size. Hide the tab bar as you scroll takes over when it's on. Restart Instagram after changing it.	关闭液态玻璃外观时，向下卷动清单会让胶囊变小，向上卷动或切换标签页就会恢复完整大小。打开卷动时隐藏标签栏时，以该设置为准。变更后请重新启动 Instagram。
 # context: a switch under Glass tab bar (#720) that gives the standard pill (the one without the liquid look) the look of Android's own Material 3 bars, and its description. Material is Google's design name, keep it; Liquid glass look is the name of another switch
 Material look	Material 外观
 With Liquid glass look off, the pill looks like Android's own Material 3 bars. It's solid, with no blur, in your phone's colors on Android 12 and newer, and a round marker sits on the tab you're on. Restart Instagram after changing it.	关闭液态玻璃外观时，胶囊会像 Android 的 Material 3 栏一样。它是实色、没有模糊，在 Android 12 及以上会使用手机的配色，当前所在的标签页上会有一个圆形标记。变更后请重新启动 Instagram。
@@ -1838,10 +1831,6 @@ Only verified accounts	仅限已验证账户
 Only accounts that aren't verified	仅限未验证账户
 Pinch to zoom	双指缩放
 Two fingers zoom into a playing reel, the way a photo zooms. Lift them and it goes back. Restart Instagram to see the change.	用两指放大正在播放的 Reels，就像放大照片一样。放开手指就会恢复原状。请重新启动 Instagram 以应用变更。
-Double tap to skip	点两下快转
-A double tap on the left side of a reel goes back, and on the right side it goes ahead, as far as Skip length says. A double tap in the middle still likes it. Reels no longer than that don't skip.	在 Reel 左侧点两下会倒退，在右侧点两下会快转，幅度依跳转长度而定。在中间点两下仍会点赞。不比这更长的 Reel 不会跳转。
-Show the skip arrows	显示跳转箭头
-Two arrows flash on the side you double tapped, with the seconds skipped under them, like on feed videos.	在你点两下的那一侧闪现两个箭头，下方显示跳过的秒数，和动态视频一样。
 Hide the 2x popup	隐藏 2 倍速提示
 Takes the 2x label off a reel while you hold it to play faster. The speed-up still works.	长按 Reels 加快播放时，不显示 2x 标签。加速播放仍然有效。
 Mute notification types	将通知类型设为静音
@@ -2259,8 +2248,6 @@ Pill look	胶囊样式
 # context: Feed and Stories settings: picks how the seek bar over a video looks (#471)
 Seek bar look	拖动条样式
 # context: Feed settings: a double tap on the left or right third of a feed video jumps 10 seconds (#562)
-Double tap to skip on feed videos	点两下即可在动态视频中跳转
-Double tap the left side of the video playing in a feed to go back, or the right side to go ahead, as far as Skip length says. A double tap in the middle works as before.	在动态中播放的视频左侧点两下可倒退，右侧点两下可快转，幅度依跳转长度而定。在中间点两下则和以前一样。
 Skip length	跳转长度
 %1$d seconds	%1$d 秒
 # context: a look for the page-dots pill and the seek bars: opaque, as before
@@ -2812,7 +2799,6 @@ Ask for VP9 instead of AV1	改为请求 VP9 而非 AV1
 # context: summary under Ask for VP9 instead of AV1 in HushGram settings > Downloads; Convert to keep the full size is the switch of that name a few rows up (#546)
 Tells Instagram your phone has no AV1 decoder, which takes a restart. A public post or reel is saved from Instagram's website when that copy is VP9 where the app has AV1, or sharper or smoother, up to 1440p at 60 fps. Stories can still be AV1, and Convert to keep the full size turns those into H.264.	告诉 Instagram 你的手机没有 AV1 解码器，需要重新启动。公开帖子或 Reels 若网站上的版本是 VP9 而 App 只有 AV1，或画面更清晰、更流畅，会改从 Instagram 网站保存，最高 1440p 60 fps。快拍仍可能是 AV1，转换格式以保留完整尺寸会把它们转成 H.264。
 # context: Summary of Show the skip arrows under Double tap to skip on feed videos in Feed settings (#562)
-Two arrows flash on the side you double tapped, with the seconds skipped under them.	在你点两下的那一侧闪现两个箭头，下方显示跳过的秒数.
 # context: Feed settings: choice under Seek bar shape that gives the seek bar on feed videos a shape of its own (#567)
 Feed seek bar shape	动态拖动条形状
 # context: Choice in Feed seek bar shape: feed videos follow the shape picked in Seek bar shape (#567)
@@ -3368,9 +3354,7 @@ Tap the middle to pause	点一下中间即可暂停
 # context: Stories settings > summary of Tap the middle to pause (#887)
 A tap in the middle of a story pauses it, and a pause mark shows there. Another tap in the middle plays it on.	点一下快拍中间即可暂停，并在该处显示暂停标记。再点一下中间即可继续播放.
 # context: Stories settings, under Tap the middle to pause; a double tap on a side of a video story moves it back or ahead (#887)
-Double tap to skip on stories	点两下即可在快拍中跳转
 # context: Stories settings > summary of Double tap to skip on stories; Skip length is the slider right under it (#887)
-A double tap on the left of a video story goes back and on the right goes ahead, as far as Skip length says. A single tap there waits a moment before it moves to another story.	在视频快拍左侧点两下会后退，右侧点两下会快进，长度取决于跳转长度。在该处点一下会稍等片刻再切换到其他快拍.
 # context: Stories settings, under Skip length; two buttons on a story's edges that move to the story before or after (#887)
 Previous and next story buttons	上一个和下一个快拍按钮
 # context: Stories settings > summary of Previous and next story buttons; Stop story side taps is the switch above (#887)
@@ -3812,7 +3796,6 @@ HushGram's own short messages, like Saved, show just above the tab bar and look 
 # context: Reels settings: switch that runs a reel up behind the status bar's clock, as See-through status bar does on Home (discussion #1078)
 See-through status bar on Reels	Reels 透明状态栏
 # context: Reels settings: description of See-through status bar on Reels (discussion #1078). Full screen Reels is the switch of that name
-A reel plays up behind the clock instead of under a black strip, with a soft shade at the top so the clock stays easy to read. The Reels top bar sits below the clock. When Full screen Reels hides the status bar, that comes first.	Reels 视频会延伸到时钟后方，而不是停在黑色横条下方，顶部有淡淡的阴影让时钟保持清晰。Reels 的顶部栏留在时钟下方。当“全屏幕 Reels”隐藏状态栏时，以它为优先。
 # context: Liquid glass settings, chats: switch that draws a clear rim round a chat's glass message bar (discussion #966). Message bar is the row Message bar tint names
 Rim around the message bar	消息栏边框
 # context: Liquid glass settings, chats: description of Rim around the message bar (discussion #966)
@@ -3919,3 +3902,29 @@ Settings Meta can see	Meta 可以看到的设置
 Every switch with the red ! in one list, each with the category it's in.	所有带红色 ! 的开关集中在一个列表中，并注明各自所在的类别.
 # context: Reels page > title of a slider in dp: how much space a reel and its buttons keep above Instagram's tab bar at the bottom of the screen (#1092)
 Space above the tab bar	标签栏上方的间距
+# Instaura
+Instaura on Telegram	Telegram 上的 Instaura
+Cosmetics	外观
+Characters, colours and motion for videos, Stories, chats and likes.	自定义视频、快拍、聊天和点赞的角色、颜色及动画。
+Sync Characters	同步角色
+Off keeps each character independent. On uses the Reels design without erasing your individual choices.	关闭时可独立选择角色。开启后使用 Reels 样式，保留各项选择。
+Match Reel Colours	匹配 Reel 颜色
+Tint the animated track using colours from the visible Reel.	用当前 Reel 的颜色为动态进度条着色。
+Video seek bars	视频进度条
+Enable the corresponding seek bar in Feed or Reels. Select Original style to remove its character.	在动态或 Reels 中启用对应进度条。选择原始样式可移除角色。
+Original style uses the native progress look. Custom ring colours and accent rings take priority over characters.	原始样式使用原生进度条。自定义圆环颜色和强调色圆环优先于角色。
+A live wallpaper takes priority over the chat scene. Voice effects require a supported native waveform. Compose playback is not covered.	动态壁纸优先于聊天场景。语音效果需要支持的原生波形，不支持 Compose 播放。
+Voice effect status	语音效果状态
+Double-tap Follows Characters	双击显示角色
+Play a character on double-tap likes. Turn off Change the like animation in Instaura first.	双击点赞时播放角色动画。请先关闭 Instaura 的更改点赞动画选项。
+Double-tap uses Reels design	双击使用 Reels 样式
+For a separate like character, turn off this switch and Sync Characters.	如需单独设置点赞角色，请关闭此开关和同步角色。
+Unavailable in this build	此版本不可用
+Keeps every tab full size. Search follows your existing layout. Restart Instagram after changing the look.	所有标签保持完整大小，搜索沿用现有布局。更改后请重启 Instagram。
+Extend the video behind the system clock. Keep the Reels controls below the clock.	视频延伸至系统时钟后方，Reels 控件保留在时钟下方。
+Clear status bar on Reels	Reels 无阴影状态栏
+Show light system icons directly over the video, even in full screen. Requires See-through status bar on Reels. Turn off to restore the usual shade and Bars to hide.	直接在视频上显示浅色系统图标，全屏时也显示。需先启用 Reels 透明状态栏。关闭即可恢复阴影和隐藏栏选择。
+Instaura launch screen	Instaura 启动画面
+Shows the lavender Instaura camera on the screen you see while Instagram starts, on Android 13 and newer. It shows from the next start.	在 Android 13 及以上版本，下次启动 Instagram 时显示淡紫色 Instaura 相机。
+Using your phone's emoji. Choose the pack or file again to replace the unreadable font.	正在使用手机表情符号。请重新选择表情包或文件以替换无法读取的字体。
+Instaura	Instaura

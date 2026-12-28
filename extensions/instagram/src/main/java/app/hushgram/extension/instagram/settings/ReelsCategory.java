@@ -387,9 +387,9 @@ final class ReelsCategory {
                     L10n.t("A reel stays black until its video starts, instead of showing its cover picture first. "
                             + "Works without Full screen Reels.")));
             reels.add(toggle(context, Settings.SEE_THROUGH_STATUS_BAR_REELS, L10n.t("See-through status bar on Reels"),
-                    "Extend the video behind the system clock. Keep the Reels controls below the clock."));
-            reels.add(toggle(context, Settings.CLEAR_REELS_STATUS, "Clear status bar on Reels",
-                    "Show light system icons directly over the video, even in full screen. Requires See-through status bar on Reels. Turn off to restore the usual shade and Bars to hide."));
+                    L10n.t("Extend the video behind the system clock. Keep the Reels controls below the clock.")));
+            reels.add(toggle(context, Settings.CLEAR_REELS_STATUS, L10n.t("Clear status bar on Reels"),
+                    L10n.t("Show light system icons directly over the video, even in full screen. Requires See-through status bar on Reels. Turn off to restore the usual shade and Bars to hide.")));
             reels.add(reelTabBarGapRow(context));
         }
         if (build.contains(PatchFamily.KEEP_REEL_SPEED)) {

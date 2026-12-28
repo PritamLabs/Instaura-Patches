@@ -1089,8 +1089,6 @@ Teal	Camgöbeği
 Material You	Material You
 Material You needs Android 12 or newer, so Instagram's blue stays.	Material You için Android 12 veya daha yenisi gerekiyor, bu yüzden Instagram mavisi kalıyor.
 # context: Layout switch; it puts HushGram's logo on the screen Android shows while Instagram starts
-HushGram launch screen	HushGram açılış ekranı
-Shows HushGram's logo instead of Instagram's on the screen you see while Instagram starts, on Android 13 and newer. It shows from the next start.	Instagram açılırken gördüğün ekranda Instagram'ın logosu yerine HushGram'ın logosunu gösterir. Android 13 ve sonrasında çalışır. Bir sonraki açılıştan itibaren görünür.
 # context: Downloads switch under Download feed videos; it adds Download cover to a feed video post's menu
 Download video covers	Video kapaklarını indir
 Adds Download cover to the menu of a feed post with a video, and of a carousel showing one. It saves the still picture shown before the video plays, at its largest size.	Videolu bir akış gönderisinin ve video gösteren bir karuselin menüsüne Kapağı indir ekler. Video oynatılmadan önce görünen hareketsiz görüntüyü en büyük boyutunda kaydeder.
@@ -1129,7 +1127,6 @@ Blurs what's behind the pill on Android 12 and newer. Off, the pill is a frosted
 Slide across the tabs	Sekmeler arasında kaydır
 Put a finger on the tab bar and slide it sideways. A highlight follows your finger, and letting go opens the tab under it. Taps and long presses on a tab work as before. It works with or without Glass tab bar. Restart Instagram after changing it.	Parmağını sekme çubuğuna koyup yana kaydır. Bir vurgu parmağını takip eder ve bıraktığında altındaki sekme açılır. Sekmeye dokunmak ve basılı tutmak eskisi gibi çalışır. Cam sekme çubuğu açık da kapalı da çalışır. Değiştirdikten sonra Instagram'ı yeniden başlatın.
 Liquid glass look	Sıvı cam görünümü
-Rounds the pill and its highlight and puts Search in a glass circle of its own. Scrolling a list down shrinks the bar to the tab you're on and Search, unless Hide the tab bar as you scroll is on. Restart Instagram after changing it.	Çubuğu ve vurgusunu tamamen yuvarlar, Ara'yı kendi cam dairesine koyar. Bir listeyi aşağı kaydırınca çubuk, bulunduğun sekme ile Ara'ya küçülür. Kaydırırken sekme çubuğunu gizle açıksa küçülmez. Değiştirdikten sonra Instagram'ı yeniden başlatın.
 Draws Instagram's tab bar as a floating, rounded glass pill with a highlight on the tab you're on. Restart Instagram after changing it.	Instagram'ın sekme çubuğunu, bulunduğun sekmeyi vurgulayan yüzen, yuvarlak bir cam hap olarak çizer. Değiştirdikten sonra Instagram'ı yeniden başlat.
 Glass tab bar	Cam sekme çubuğu
 Haptics on the tab bar	Sekme çubuğunda titreşim
@@ -1651,11 +1648,7 @@ Takes the Subscribe button off creators' profiles, and the other buttons stretch
 Hide the arrow at the end of the buttons	Düğmelerin sonundaki oku gizle
 Takes the arrow off the end of a profile's row of buttons, along with the menu it opens, and the other buttons stretch to fill the space.	Bir profilin düğme sırasının sonundaki oku, açtığı menüyle birlikte kaldırır, diğer düğmeler de boşluğu dolduracak şekilde genişler.
 # context: Layout: Glass tab bar's switch that stops the liquid pill shrinking as you scroll (#256)
-Keep the pill full size	Hapı tam boyutta tut
-Scrolling a list down leaves the liquid pill as it is, every tab in place. Restart Instagram after changing it.	Bir listeyi aşağı kaydırınca sıvı cam hap olduğu gibi kalır, her sekme yerinde durur. Değiştirdikten sonra Instagram'ı yeniden başlat.
 # context: a switch under Glass tab bar that makes the standard pill (the one without the liquid look) smaller while a list scrolls down, and its description. Liquid glass look and Hide the tab bar as you scroll are the names of two other switches on the same page (#638)
-Shrink the pill as you scroll	Kaydırırken hapı küçült
-With Liquid glass look off, scrolling a list down makes the pill smaller, and scrolling up or changing tab brings it back to full size. Hide the tab bar as you scroll takes over when it's on. Restart Instagram after changing it.	Sıvı cam görünümü kapalıyken bir listeyi aşağı kaydırınca hap küçülür, yukarı kaydırınca ya da sekme değiştirince tam boyutuna döner. Kaydırırken sekme çubuğunu gizle açıksa o geçerli olur. Değiştirdikten sonra Instagram'ı yeniden başlat.
 # context: a switch under Glass tab bar (#720) that gives the standard pill (the one without the liquid look) the look of Android's own Material 3 bars, and its description. Material is Google's design name, keep it; Liquid glass look is the name of another switch
 Material look	Material görünümü
 With Liquid glass look off, the pill looks like Android's own Material 3 bars. It's solid, with no blur, in your phone's colors on Android 12 and newer, and a round marker sits on the tab you're on. Restart Instagram after changing it.	Sıvı cam görünümü kapalıyken hap, Android'in Material 3 çubukları gibi görünür. Bulanıklık olmadan düz renktir, Android 12 ve sonrasında telefonunun renklerini alır ve bulunduğun sekmede yuvarlak bir işaret durur. Değiştirdikten sonra Instagram'ı yeniden başlat.
@@ -1835,10 +1828,6 @@ Only verified accounts	Yalnızca doğrulanmış hesaplar
 Only accounts that aren't verified	Yalnızca doğrulanmamış hesaplar
 Pinch to zoom	İki parmakla yakınlaştır
 Two fingers zoom into a playing reel, the way a photo zooms. Lift them and it goes back. Restart Instagram to see the change.	Oynayan bir reel'i bir fotoğraf gibi iki parmakla yakınlaştırırsın. Parmaklarını kaldırınca eski haline döner. Değişikliği görmek için Instagram'ı yeniden başlat.
-Double tap to skip	Atlamak için çift dokun
-A double tap on the left side of a reel goes back, and on the right side it goes ahead, as far as Skip length says. A double tap in the middle still likes it. Reels no longer than that don't skip.	Bir reel'in sol tarafına çift dokunmak Atlama süresi kadar geri, sağ tarafına çift dokunmak o kadar ileri gider. Ortaya çift dokunmak yine beğenir. Bundan uzun olmayan reel'ler atlamaz.
-Show the skip arrows	Atlama oklarını göster
-Two arrows flash on the side you double tapped, with the seconds skipped under them, like on feed videos.	Çift dokunduğun tarafta iki ok kısa bir süre görünür, altında atlanan saniyeler yazar, akış videolarındaki gibi.
 Hide the 2x popup	2x açılır yazısını gizle
 Takes the 2x label off a reel while you hold it to play faster. The speed-up still works.	Daha hızlı oynatmak için bir reel'i basılı tutarken 2x etiketini kaldırır. Hızlandırma çalışmaya devam eder.
 Mute notification types	Bildirim türlerini sessize al
@@ -2256,8 +2245,6 @@ Pill look	Hap görünümü
 # context: Feed and Stories settings: picks how the seek bar over a video looks (#471)
 Seek bar look	İlerleme çubuğu görünümü
 # context: Feed settings: a double tap on the left or right third of a feed video jumps 10 seconds (#562)
-Double tap to skip on feed videos	Akış videolarında atlamak için iki kez dokun
-Double tap the left side of the video playing in a feed to go back, or the right side to go ahead, as far as Skip length says. A double tap in the middle works as before.	Akışta oynayan videonun sol tarafına iki kez dokunarak Atlama süresi kadar geri, sağ tarafına iki kez dokunarak o kadar ileri git. Ortaya iki kez dokunmak eskisi gibi çalışır.
 Skip length	Atlama süresi
 %1$d seconds	%1$d saniye
 # context: a look for the page-dots pill and the seek bars: opaque, as before
@@ -2809,7 +2796,6 @@ Ask for VP9 instead of AV1	AV1 yerine VP9 iste
 # context: summary under Ask for VP9 instead of AV1 in HushGram settings > Downloads; Convert to keep the full size is the switch of that name a few rows up (#546)
 Tells Instagram your phone has no AV1 decoder, which takes a restart. A public post or reel is saved from Instagram's website when that copy is VP9 where the app has AV1, or sharper or smoother, up to 1440p at 60 fps. Stories can still be AV1, and Convert to keep the full size turns those into H.264.	Instagram'a telefonunda AV1 kod çözücü olmadığını söyler, bunun için yeniden başlatma gerekir. Herkese açık bir gönderi veya reels, uygulamada AV1 varken web sitesindeki kopya VP9 ise ya da daha net veya daha akıcıysa, 60 fps'de 1440p'ye kadar Instagram'ın web sitesinden kaydedilir. Hikayeler yine AV1 olabilir, Tam boyutu korumak için dönüştür onları H.264'e çevirir.
 # context: Summary of Show the skip arrows under Double tap to skip on feed videos in Feed settings (#562)
-Two arrows flash on the side you double tapped, with the seconds skipped under them.	Çift dokunduğun tarafta iki ok kısa bir süre görünür, altında atlanan saniyeler yazar.
 # context: Feed settings: choice under Seek bar shape that gives the seek bar on feed videos a shape of its own (#567)
 Feed seek bar shape	Akıştaki ilerleme çubuğu şekli
 # context: Choice in Feed seek bar shape: feed videos follow the shape picked in Seek bar shape (#567)
@@ -3365,9 +3351,7 @@ Tap the middle to pause	Duraklatmak için ortaya dokun
 # context: Stories settings > summary of Tap the middle to pause (#887)
 A tap in the middle of a story pauses it, and a pause mark shows there. Another tap in the middle plays it on.	Hikayenin ortasına dokunmak onu duraklatır ve orada bir duraklatma işareti görünür. Ortaya tekrar dokunmak oynatmaya devam eder.
 # context: Stories settings, under Tap the middle to pause; a double tap on a side of a video story moves it back or ahead (#887)
-Double tap to skip on stories	Hikayelerde atlamak için iki kez dokun
 # context: Stories settings > summary of Double tap to skip on stories; Skip length is the slider right under it (#887)
-A double tap on the left of a video story goes back and on the right goes ahead, as far as Skip length says. A single tap there waits a moment before it moves to another story.	Video hikayenin soluna iki kez dokunmak geri, sağına dokunmak ileri atlar, Atlama süresi kadar. Oraya tek dokunuş başka bir hikayeye geçmeden önce kısa bir süre bekler.
 # context: Stories settings, under Skip length; two buttons on a story's edges that move to the story before or after (#887)
 Previous and next story buttons	Önceki ve sonraki hikaye düğmeleri
 # context: Stories settings > summary of Previous and next story buttons; Stop story side taps is the switch above (#887)
@@ -3809,7 +3793,6 @@ HushGram's own short messages, like Saved, show just above the tab bar and look 
 # context: Reels settings: switch that runs a reel up behind the status bar's clock, as See-through status bar does on Home (discussion #1078)
 See-through status bar on Reels	Reels'te saydam durum çubuğu
 # context: Reels settings: description of See-through status bar on Reels (discussion #1078). Full screen Reels is the switch of that name
-A reel plays up behind the clock instead of under a black strip, with a soft shade at the top so the clock stays easy to read. The Reels top bar sits below the clock. When Full screen Reels hides the status bar, that comes first.	Reel siyah bir şeridin altında kalmak yerine saatin arkasına kadar uzanır, saat kolay okunsun diye üstte hafif bir gölge olur. Reels'in üst çubuğu saatin altında kalır. "Tam ekran Reels" durum çubuğunu gizlediğinde o önceliklidir.
 # context: Liquid glass settings, chats: switch that draws a clear rim round a chat's glass message bar (discussion #966). Message bar is the row Message bar tint names
 Rim around the message bar	Mesaj çubuğunun çevresinde kenarlık
 # context: Liquid glass settings, chats: description of Rim around the message bar (discussion #966)
@@ -3916,3 +3899,29 @@ Settings Meta can see	Meta'nın görebildiği ayarlar
 Every switch with the red ! in one list, each with the category it's in.	Kırmızı ! işaretli her anahtar tek bir listede, her biri bulunduğu kategoriyle.
 # context: Reels page > title of a slider in dp: how much space a reel and its buttons keep above Instagram's tab bar at the bottom of the screen (#1092)
 Space above the tab bar	Sekme çubuğunun üstündeki boşluk
+# Instaura
+Instaura on Telegram	Telegram’da Instaura
+Cosmetics	Görünüm
+Characters, colours and motion for videos, Stories, chats and likes.	Videolar, hikâyeler, sohbetler ve beğeniler için karakterler, renkler ve hareket.
+Sync Characters	Karakterleri eşitle
+Off keeps each character independent. On uses the Reels design without erasing your individual choices.	Kapalıyken seçimler bağımsızdır. Açıkken seçimlerin silinmeden Reels tasarımı kullanılır.
+Match Reel Colours	Reel renklerini eşleştir
+Tint the animated track using colours from the visible Reel.	Hareketli çubuğu görünen videonun renkleriyle boyar.
+Video seek bars	Video ilerleme çubukları
+Enable the corresponding seek bar in Feed or Reels. Select Original style to remove its character.	Akışta veya Reels’ta çubuğu aç. Karakteri kaldırmak için özgün stili seç.
+Original style uses the native progress look. Custom ring colours and accent rings take priority over characters.	Özgün stil yerleşik ilerleme görünümünü kullanır. Özel halka renkleri ve vurgu halkaları karakterlerden önceliklidir.
+A live wallpaper takes priority over the chat scene. Voice effects require a supported native waveform. Compose playback is not covered.	Canlı duvar kâğıdı sohbet sahnesinden önceliklidir. Ses efektleri desteklenen yerleşik dalga biçimini gerektirir. Compose oynatma hariçtir.
+Voice effect status	Ses efekti durumu
+Double-tap Follows Characters	Çift dokunmada karakterler
+Play a character on double-tap likes. Turn off Change the like animation in Instaura first.	Çift dokunarak beğenince karakter gösterir. Önce Instaura’da beğeni animasyonunu değiştirmeyi kapat.
+Double-tap uses Reels design	Çift dokunmada Reels tasarımı
+For a separate like character, turn off this switch and Sync Characters.	Ayrı bir beğeni karakteri için bu seçeneği ve karakter eşitlemeyi kapat.
+Unavailable in this build	Bu sürümde kullanılamıyor
+Keeps every tab full size. Search follows your existing layout. Restart Instagram after changing the look.	Sekmeler tam boy kalır ve arama mevcut düzeni izler. Değişiklikten sonra Instagram’ı yeniden başlat.
+Extend the video behind the system clock. Keep the Reels controls below the clock.	Video saatin arkasına uzanır, Reels denetimleri saatin altında kalır.
+Clear status bar on Reels	Reels’ta gölgesiz durum çubuğu
+Show light system icons directly over the video, even in full screen. Requires See-through status bar on Reels. Turn off to restore the usual shade and Bars to hide.	Tam ekranda bile videonun üzerinde açık renkli simgeler gösterir. Reels’ta saydam durum çubuğu gerekir. Gölgeyi ve gizlenecek çubuk seçimini geri getirmek için kapat.
+Instaura launch screen	Instaura açılış ekranı
+Shows the lavender Instaura camera on the screen you see while Instagram starts, on Android 13 and newer. It shows from the next start.	Android 13 ve üstünde Instagram sonraki açılışta lavanta renkli Instaura kamerasını gösterir.
+Using your phone's emoji. Choose the pack or file again to replace the unreadable font.	Telefonun emojileri kullanılıyor. Okunamayan yazı tipini değiştirmek için paketi veya dosyayı yeniden seç.
+Instaura	Instaura

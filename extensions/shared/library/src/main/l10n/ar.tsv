@@ -105,7 +105,6 @@ A double tap on a message in a chat doesn't react to it. Starts off. A long pres
 A double tap on a post doesn't like it. Turn this off to keep double tap to like on posts.	النقر المزدوج على منشور لا يُعجبه. أوقف هذا للإبقاء على النقر المزدوج للإعجاب بالمنشورات.
 A double tap on a post or reel no longer likes it or shows a heart. A single tap and the Like button work as before.	لم يعد النقر المزدوج على منشور أو reel يُعجبه أو يُظهر قلبًا. وتعمل النقرة الواحدة وزر الإعجاب كما كانا.
 A double tap on a reel doesn't like it. Turn this off to keep double tap to like on reels.	النقر المزدوج على reel لا يُعجبه. أوقف هذا للإبقاء على النقر المزدوج للإعجاب بـ Reels.
-A double tap on the left side of a reel goes back, and on the right side it goes ahead, as far as Skip length says. A double tap in the middle still likes it. Reels no longer than that don't skip.	النقر المزدوج على يسار reel يرجع، وعلى يمينه يتقدم، بقدر ما يحدده طول التخطي. والنقر المزدوج في الوسط لا يزال يُعجبه. لا يتم تخطي Reels التي لا تزيد مدتها على ذلك.
 A fainter bar and handle, so more of the video shows through.	شريط ومقبض أخفّ، ليظهر المزيد من الفيديو.
 A feed video that keeps playing at 2x shows a 2x label at the top until it goes back to normal speed.	يعرض فيديو المتابَعات الذي يستمر بسرعة 2x علامة 2x في الأعلى حتى يعود إلى السرعة العادية.
 A feed video you hold for 2x keeps playing at 2x after you let go. Hold it again to go back to normal speed.	فيديو في آخر الأخبار تضغط عليه مطوّلًا للسرعة 2x يواصل التشغيل بسرعة 2x بعد أن ترفع إصبعك. اضغط مطوّلًا مرة أخرى للعودة إلى السرعة العادية.
@@ -609,10 +608,7 @@ Don't save recent searches	عدم حفظ عمليات البحث الأخيرة
 Don't send feed view history	عدم إرسال سجل مشاهدات الخلاصة
 Don't send reel watch history	عدم إرسال سجل مشاهدة Reels
 Don't vibrate in clear mode	عدم الاهتزاز في الوضع الواضح
-Double tap the left side of the video playing in a feed to go back, or the right side to go ahead, as far as Skip length says. A double tap in the middle works as before.	انقر نقراً مزدوجاً على الجانب الأيسر من الفيديو الجاري تشغيله في الخلاصة للرجوع، أو على الجانب الأيمن للتقدم، بالمقدار الذي يحدده طول التخطي. النقر المزدوج في الوسط يعمل كما في السابق.
 Double tap the same post again within a second and a half and the heart pops up bigger, up to nearly twice its size. A pause and it starts small again.	انقر نقراً مزدوجاً على المنشور نفسه مرة أخرى خلال ثانية ونصف ويظهر القلب بحجم أكبر يصل إلى ضعف حجمه تقريباً. ومع التوقف يبدأ صغيراً من جديد.
-Double tap to skip	نقر مزدوج للتخطي
-Double tap to skip on feed videos	نقر مزدوج للتخطي في مقاطع الخلاصة
 Double-tap Messages for hidden chats	نقر مزدوج على الرسائل للمحادثات المخفية
 Download	تنزيل
 Download as photo	تنزيل كصورة
@@ -1068,7 +1064,6 @@ HushGram PIN	رمز PIN لـHushGram
 HushGram can't reach %1$s anymore, so saves go to Movies and Pictures. Pick the folder again.	لم يعد بإمكان HushGram الوصول إلى %1$s، لذا تُحفظ الملفات في Movies وPictures. اختر المجلد مجددًا.
 HushGram is on	HushGram مُفعّل
 HushGram is paused	HushGram متوقف مؤقتًا
-HushGram launch screen	شاشة تشغيل HushGram
 HushGram menu	قائمة HushGram
 HushGram pauses when Instagram restarts.	يتوقف HushGram مؤقتًا عند إعادة تشغيل Instagram.
 HushGram profile actions	إجراءات ملف HushGram الشخصي
@@ -1180,7 +1175,6 @@ Keep the Reels top bar	أبقِ الشريط العلوي في Reels
 Keep the Stories tray in the feed	أبقِ شريط القصص في الموجز
 Keep the comment bar's space	أبقِ مساحة شريط التعليقات
 Keep the name while you hold	أبقِ الاسم أثناء الضغط المطول
-Keep the pill full size	أبقِ الشكل الحبلي بحجمه الكامل
 Keep the reel speed	أبقِ سرعة Reels
 Keep the tab bar on Favorites	أبقِ شريط التبويبات في المفضلة
 Keep the tab bar on a reel's profile	أبقِ شريط التبويبات في ملف Reels الشخصي
@@ -1808,7 +1802,6 @@ Rounder	أكثر استدارة
 Rounds the corners of a post's photo, video and carousel pages in Home and Following. Posts you scroll to after a change show it. Stories, profiles and Explore stay as they were.	يدوّر زوايا صورة المنشور والفيديو وصفحات السلايد في الرئيسية والمتابَعين. أما المنشورات التي تنتقل إليها بعد التغيير فتظهر به. وتبقى القصص والملفات الشخصية والاستكشاف كما كانت.
 Rounds the corners of a reel's video in the Reels tab and wherever a reel opens full screen. The seek bar, captions and buttons stay whole.	يدوّر زوايا فيديو Reel في تبويب Reels وفي كل موضع يفتح فيه Reel بملء الشاشة. ويبقى شريط التمرير والنصوص التوضيحية والأزرار كاملة.
 Rounds the corners of a story's photo or video, from the tray, a profile or a highlight. The progress bar, names and stickers stay whole.	يدوّر زوايا صورة القصة أو فيديوها، سواء من شريط القصص أو من ملف شخصي أو من Highlight. ويبقى شريط التقدم والأسماء والملصقات كاملة.
-Rounds the pill and its highlight and puts Search in a glass circle of its own. Scrolling a list down shrinks the bar to the tab you're on and Search, unless Hide the tab bar as you scroll is on. Restart Instagram after changing it.	يدوّر الحبة وإبرازها، ويضع البحث في دائرة زجاجية خاصة به. وعند التمرير لأسفل في قائمة يتقلص الشريط إلى التبويب الذي أنت فيه وإلى البحث، إلا إذا كان خيار إخفاء شريط التبويبات أثناء التمرير مفعلاً. أعد تشغيل Instagram بعد تغييره.
 Rows in Instagram's settings	صفوف في إعدادات Instagram
 Run Reels behind the tab bar	تشغيل Reels خلف شريط التبويبات
 SMS	SMS
@@ -1879,7 +1872,6 @@ Saving... You can cancel from Downloads in HushGram settings.	جارٍ الحف�
 Screens, panels, cards and menus take a dark or light shade of the color you picked. Story and reel viewers keep their own background. Wins over Pure black dark mode. Restart Instagram to see the change.	الشاشات واللوحات والبطاقات والقوائم تأخذ درجة داكنة أو فاتحة من اللون الذي اخترته. عارض Story وreel يحافظان على خلفيتهما. تتفوق على الوضع الداكن الأسود النقي. أعد تشغيل Instagram لرؤية التغيير.
 Screenshots and screen recordings work wherever Instagram blocks them, like disappearing photos and videos. Turn on Don't report screenshots too if the sender shouldn't hear about it.	لقطات الشاشة وتسجيلات الشاشة تعمل حيثما يحجبها Instagram، مثل الصور والفيديوهات المختفية. فعّل أيضًا خيار عدم الإبلاغ عن لقطات الشاشة إذا لم يكن يجب أن يعلم المُرسِل بذلك.
 Script	سكربت
-Scrolling a list down leaves the liquid pill as it is, every tab in place. Restart Instagram after changing it.	التمرير لأسفل القائمة يُبقي الكبسولة السائلة كما هي، وكل تبويب في مكانه. أعد تشغيل Instagram بعد تغييره.
 Scrolling a list down slides the tab bar out of the way. Scrolling up, reaching the top, or changing tab brings it back. It works with or without Glass tab bar. Restart Instagram after changing it.	التمرير لأسفل القائمة يزيح شريط التبويبات جانباً. التمرير للأعلى أو الوصول إلى الأعلى أو تغيير التبويب يعيده. يعمل مع Glass tab bar أو بدونه. أعد تشغيل Instagram بعد تغييره.
 Search	بحث
 Search blocked accounts	البحث في الحسابات المحظورة
@@ -1974,13 +1966,11 @@ Show the Activity tab	إظهار تبويب النشاط
 Show the Friends tab on Reels	إظهار تبويب الأصدقاء في Reels
 Show the Messages tab	إظهار تبويب الرسائل
 Show the Reels tab	إظهار تبويب Reels
-Show the skip arrows	إظهار أسهم التخطي
 Show the time left	إظهار الوقت المتبقي
 Show the whole reel	إظهار مقطع Reel كاملاً
 Show when someone was last active	إظهار آخر مرة كان فيها شخص نشطًا
 Showing reels with %1$s again	جارٍ إظهار مقاطع Reels باستخدام %1$s مرة أخرى
 Showing your hidden chats	جارٍ إظهار محادثاتك المخفية
-Shows HushGram's logo instead of Instagram's on the screen you see while Instagram starts, on Android 13 and newer. It shows from the next start.	يعرض شعار HushGram بدلاً من شعار Instagram على الشاشة التي تظهر أثناء بدء تشغيل Instagram، على Android 13 والإصدارات الأحدث. يظهر بدءًا من التشغيل التالي.
 Shows a bar along the bottom of the video playing in a feed. Drag it and let go to jump to that point in the video.	يعرض شريطًا على طول أسفل الفيديو الذي يُشغَّل في الخلاصة. اسحبه ثم أفلته للانتقال إلى تلك النقطة في الفيديو.
 Shows a bar near the bottom of a video story. Drag it to jump to any point in the video. Photos don't get one.	يعرض شريطًا بالقرب من أسفل قصة فيديو. اسحبه للانتقال إلى أي نقطة في الفيديو. لا تحصل الصور على ذلك.
 Shows a handle at the right edge of Saved and your collections while they scroll. Drag it to jump through them.	يعرض مقبضًا عند الحافة اليمنى من المحفوظات ومجموعاتك أثناء التمرير. اسحبه للتنقل بينها بسرعة.
@@ -1996,7 +1986,6 @@ Shows the time played and the story's length at the start of its seek bar, like 
 Shows the time played and the video's length over the seek bar on feed videos, like 0:12 / 0:45. Tap the time to see the time left instead.	يعرض الوقت المار ومدة الفيديو فوق شريط التقدم على فيديوهات الخلاصة، مثل 0:12 / 0:45. اضغط على الوقت لعرض الوقت المتبقي بدلاً من ذلك.
 Shows when a post and its comments went up, like Oct 2, 3:45 PM, instead of how long ago. Posts you load after a change show it.	يعرض وقت نشر المنشور وتعليقاته، مثل 2 أكتوبر، 3:45 م، بدلاً من المدة المنقضية. المنشورات التي تحمّلها بعد إجراء تغيير تعرضه.
 Shows your feed blurred under Home's top bar, like frosted glass.	يعرض خلاصتك ضبابية تحت الشريط العلوي في الرئيسية، مثل الزجاج المثلج.
-Shrink the pill as you scroll	قلّص الحبة أثناء التمرير
 Size %1$d × %2$d	المقاس %1$d × %2$d
 Skip length	مدة التخطي
 Skip the ad data reminder	تخطَّ تذكير بيانات الإعلان
@@ -2471,8 +2460,6 @@ Turn the lock off	أوقف القفل
 Turns Instagram's blue, on Follow buttons, links and the like, into the color you pick below. Restart Instagram to see the change.	يحول أزرق إنستغرام، في أزرار المتابعة والروابط وما شابهها، إلى اللون الذي تختاره أدناه. أعد تشغيل Instagram لرؤية التغيير.
 Turns the switches that keep what you do to yourself on or off in one go, like View stories anonymously and Hide that you're typing. Each one keeps its own switch.	يشغل أو يوقف المفاتيح التي تحافظ على خصوصيتك بضغطة واحدة، مثل «عرض القصص متخفياً» و«إخفاء أنك تكتب». كل مفتاح يحتفظ بحالته الخاصة.
 Twice as thick	ضعف السمك
-Two arrows flash on the side you double tapped, with the seconds skipped under them, like on feed videos.	وميضان سهمان على الجانب الذي نقرته مرتين، مع تخطي الثواني تحتهما، مثل فيديوهات التغذية.
-Two arrows flash on the side you double tapped, with the seconds skipped under them.	وميضان سهمان على الجانب الذي نقرته مرتين، مع تخطي الثواني تحتهما.
 Two fingers	إصبعان
 Two fingers zoom into a playing reel, the way a photo zooms. Lift them and it goes back. Restart Instagram to see the change.	إصبعان يقربان ريلاً جاري التشغيل كما تُقرّب الصورة. ارفعهما ويعود إلى سابق عهده. أعد تشغيل Instagram لرؤية التغيير.
 Two quick taps on the Messages button, on the tab bar or at the top of Home, show your hidden chats in your inbox after your screen lock or PIN. Two more taps hide them again. Long press a chat to hide or unhide it. One tap opens Messages as usual.	نقرتان سريعتان على زر الرسائل، في شريط التبويبات أو أعلى الرئيسية، تظهر محادثاتك المخفية في صندوق الوارد بعد قفل الشاشة أو رمز الدخول. نقرتان إضافيتان تخفيهما ثانية. ضغطة طويلة على محادثة لإخفائها أو إظهارها. نقرة واحدة تفتح الرسائل كالمعتاد.
@@ -2598,7 +2585,6 @@ Why you're seeing this post	لماذا تشاهد هذا المنشور
 Wi-Fi stays as it is. Turn this off to save data on every network.	يظل Wi-Fi كما هو. أوقف هذا لتوفير البيانات على كل شبكة.
 Wide	عريض
 With Expandable categories on, a tap opens a category on a page of its own. Back takes you to the list.	مع تفعيل Expandable categories، تفتح لمسة فئة في صفحة خاصة بها. تأخذك العودة إلى القائمة.
-With Liquid glass look off, scrolling a list down makes the pill smaller, and scrolling up or changing tab brings it back to full size. Hide the tab bar as you scroll takes over when it's on. Restart Instagram after changing it.	عند إيقاف مظهر Liquid glass، يقلّص التمرير لأسفل في القائمة الحبة، ويعيدها التمرير لأعلى أو تغيير التبويب إلى الحجم الكامل. وعند تشغيله، تتولى ميزة إخفاء شريط التبويب أثناء التمرير الأمر. أعد تشغيل Instagram بعد تغييره.
 With Liquid glass look off, the pill looks like Android's own Material 3 bars. It's solid, with no blur, in your phone's colors on Android 12 and newer, and a round marker sits on the tab you're on. Restart Instagram after changing it.	عند إيقاف مظهر Liquid glass، تبدو الحبة كأشرطة Material 3 الخاصة بنظام Android، فهي صلبة بلا تمويه، بألوان هاتفك على Android 12 فأحدث، وتوجد علامة دائرية على التبويب الذي تستخدمه. أعد تشغيل Instagram بعد تغييره.
 With Name saves by account and post time on, only a save that doesn't know who posted or when is named this way.	مع تشغيل تسمية الحفظات حسب الحساب ووقت النشر، لا يُسمّى بهذه الطريقة إلا الحفظ الذي لا يعرف من نشره أو متى.
 With Stop Reels scrolling on, reels you open from Search, Explore, a hashtag or a place still move on when you swipe.	مع تشغيل إيقاف تمرير Reels، تظل Reels التي تفتحها من Search أو Explore أو هاشتاغ أو مكان تتحرك عند التمرير.
@@ -2904,9 +2890,7 @@ Tap the middle to pause	انقر في المنتصف للإيقاف المؤقت
 # context: Stories settings > summary of Tap the middle to pause (#887)
 A tap in the middle of a story pauses it, and a pause mark shows there. Another tap in the middle plays it on.	النقر في منتصف القصة يوقفها مؤقتًا وتظهر علامة إيقاف هناك. نقرة أخرى في المنتصف تكمل تشغيلها.
 # context: Stories settings, under Tap the middle to pause; a double tap on a side of a video story moves it back or ahead (#887)
-Double tap to skip on stories	نقر مزدوج للتخطي في القصص
 # context: Stories settings > summary of Double tap to skip on stories; Skip length is the slider right under it (#887)
-A double tap on the left of a video story goes back and on the right goes ahead, as far as Skip length says. A single tap there waits a moment before it moves to another story.	النقر المزدوج على يسار قصة فيديو يرجع بها وعلى يمينها يقدّمها، بقدر ما تحدده مدة التخطي. النقرة الواحدة هناك تنتظر لحظة قبل الانتقال إلى قصة أخرى.
 # context: Stories settings, under Skip length; two buttons on a story's edges that move to the story before or after (#887)
 Previous and next story buttons	زرّا القصة السابقة والتالية
 # context: Stories settings > summary of Previous and next story buttons; Stop story side taps is the switch above (#887)
@@ -3348,7 +3332,6 @@ HushGram's own short messages, like Saved, show just above the tab bar and look 
 # context: Reels settings: switch that runs a reel up behind the status bar's clock, as See-through status bar does on Home (discussion #1078)
 See-through status bar on Reels	شريط حالة شفاف في Reels
 # context: Reels settings: description of See-through status bar on Reels (discussion #1078). Full screen Reels is the switch of that name
-A reel plays up behind the clock instead of under a black strip, with a soft shade at the top so the clock stays easy to read. The Reels top bar sits below the clock. When Full screen Reels hides the status bar, that comes first.	يُعرض المقطع حتى خلف الساعة بدلًا من أسفل شريط أسود، مع تظليل خفيف في الأعلى لتبقى الساعة سهلة القراءة. يبقى الشريط العلوي لـ Reels أسفل الساعة. عندما يُخفي «ملء الشاشة لـ Reels» شريط الحالة، تكون له الأولوية.
 # context: Liquid glass settings, chats: switch that draws a clear rim round a chat's glass message bar (discussion #966). Message bar is the row Message bar tint names
 Rim around the message bar	إطار حول شريط الرسائل
 # context: Liquid glass settings, chats: description of Rim around the message bar (discussion #966)
@@ -3455,3 +3438,29 @@ Settings Meta can see	إعدادات يمكن لـ Meta رؤيتها
 Every switch with the red ! in one list, each with the category it's in.	كل مفتاح عليه علامة ! الحمراء في قائمة واحدة، مع الفئة التي يوجد فيها.
 # context: Reels page > title of a slider in dp: how much space a reel and its buttons keep above Instagram's tab bar at the bottom of the screen (#1092)
 Space above the tab bar	المسافة فوق شريط التبويبات
+# Instaura
+Instaura on Telegram	Instaura على تيليجرام
+Cosmetics	المظهر
+Characters, colours and motion for videos, Stories, chats and likes.	الشخصيات والألوان والحركة للفيديو والقصص والمحادثات والإعجابات.
+Sync Characters	مزامنة الشخصيات
+Off keeps each character independent. On uses the Reels design without erasing your individual choices.	عند الإيقاف تختار كل شخصية بشكل مستقل. يستخدم التشغيل تصميم ريلز مع حفظ اختياراتك.
+Match Reel Colours	مطابقة ألوان الريل
+Tint the animated track using colours from the visible Reel.	يلوّن الشريط المتحرك بألوان الريل الظاهر.
+Video seek bars	أشرطة تقدم الفيديو
+Enable the corresponding seek bar in Feed or Reels. Select Original style to remove its character.	فعّل الشريط في الموجز أو ريلز. اختر النمط الأصلي لإزالة الشخصية.
+Original style uses the native progress look. Custom ring colours and accent rings take priority over characters.	يستخدم النمط الأصلي مؤشر التقدم المعتاد. لألوان الحلقات المخصصة والحلقات المميزة أولوية على الشخصيات.
+A live wallpaper takes priority over the chat scene. Voice effects require a supported native waveform. Compose playback is not covered.	للخلفية المتحركة أولوية على مشهد المحادثة. تتطلب مؤثرات الصوت موجة أصلية مدعومة ولا تشمل التشغيل في Compose.
+Voice effect status	حالة المؤثر الصوتي
+Double-tap Follows Characters	الشخصيات عند النقر مرتين
+Play a character on double-tap likes. Turn off Change the like animation in Instaura first.	يعرض شخصية عند الإعجاب بنقرتين. أوقف تغيير حركة الإعجاب في Instaura أولاً.
+Double-tap uses Reels design	استخدام تصميم ريلز للنقر المزدوج
+For a separate like character, turn off this switch and Sync Characters.	لشخصية إعجاب مستقلة أوقف هذا الخيار ومزامنة الشخصيات.
+Unavailable in this build	غير متاح في هذا الإصدار
+Keeps every tab full size. Search follows your existing layout. Restart Instagram after changing the look.	تبقى التبويبات بحجمها الكامل والبحث في مكانه. أعد تشغيل Instagram بعد تغيير المظهر.
+Extend the video behind the system clock. Keep the Reels controls below the clock.	يمتد الفيديو خلف الساعة وتبقى عناصر تحكم ريلز أسفلها.
+Clear status bar on Reels	شريط حالة بلا ظل في ريلز
+Show light system icons directly over the video, even in full screen. Requires See-through status bar on Reels. Turn off to restore the usual shade and Bars to hide.	يعرض رموزاً فاتحة فوق الفيديو حتى بملء الشاشة. يتطلب شريط الحالة الشفاف في ريلز. أوقفه لاستعادة الظل واختيار الأشرطة المخفية.
+Instaura launch screen	شاشة بدء Instaura
+Shows the lavender Instaura camera on the screen you see while Instagram starts, on Android 13 and newer. It shows from the next start.	على Android 13 والأحدث ستظهر كاميرا Instaura البنفسجية الفاتحة عند تشغيل Instagram في المرة التالية.
+Using your phone's emoji. Choose the pack or file again to replace the unreadable font.	تُستخدم رموز الهاتف التعبيرية. اختر الحزمة أو الملف مجدداً لاستبدال الخط غير المقروء.
+Instaura	Instaura

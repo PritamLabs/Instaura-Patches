@@ -130,7 +130,7 @@ final class LiquidGlassCategory {
         glass.addPreference(outline);
         // The sample shows Search in its own circle as each of these two changes.
         Preference liquid = toggle(context, Settings.GLASS_TAB_BAR_LIQUID, L10n.t("Liquid glass look"),
-                slowsOlderPhones("Keeps every tab full size. Search follows your existing layout. Restart Instagram after changing the look."));
+                slowsOlderPhones(L10n.t("Keeps every tab full size. Search follows your existing layout. Restart Instagram after changing the look.")));
         preview.redrawOn(liquid);
         glass.addPreference(liquid);
         glass.addPreference(toggle(context, Settings.GLASS_TAB_BAR_STRETCH, L10n.t("Stretch between tabs"),

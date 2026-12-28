@@ -1088,8 +1088,6 @@ Teal	청록색
 Material You	Material You
 Material You needs Android 12 or newer, so Instagram's blue stays.	Material You는 Android 12 이상이 필요해서 Instagram 파란색이 그대로 유지됩니다.
 # context: Layout switch; it puts HushGram's logo on the screen Android shows while Instagram starts
-HushGram launch screen	HushGram 시작 화면
-Shows HushGram's logo instead of Instagram's on the screen you see while Instagram starts, on Android 13 and newer. It shows from the next start.	Instagram이 시작되는 동안 보이는 화면에 Instagram 로고 대신 HushGram 로고를 표시합니다. Android 13 이상에서 작동하며, 다음 시작부터 적용됩니다.
 # context: Downloads switch under Download feed videos; it adds Download cover to a feed video post's menu
 Download video covers	동영상 커버 다운로드
 Adds Download cover to the menu of a feed post with a video, and of a carousel showing one. It saves the still picture shown before the video plays, at its largest size.	동영상이 있는 피드 게시물과 동영상을 보여 주는 캐러셀의 메뉴에 커버 다운로드를 추가합니다. 동영상이 재생되기 전에 보이는 정지 이미지를 가장 큰 크기로 저장합니다.
@@ -1128,7 +1126,6 @@ Blurs what's behind the pill on Android 12 and newer. Off, the pill is a frosted
 Slide across the tabs	탭 사이 밀어서 이동
 Put a finger on the tab bar and slide it sideways. A highlight follows your finger, and letting go opens the tab under it. Taps and long presses on a tab work as before. It works with or without Glass tab bar. Restart Instagram after changing it.	탭 바에 손가락을 대고 옆으로 미세요. 하이라이트가 손가락을 따라가고, 손을 떼면 그 아래의 탭이 열립니다. 탭을 누르거나 길게 누르는 동작은 그대로입니다. 유리 탭 바를 켜든 끄든 작동합니다. 변경한 뒤에는 Instagram을 다시 시작하세요.
 Liquid glass look	리퀴드 글래스 스타일
-Rounds the pill and its highlight and puts Search in a glass circle of its own. Scrolling a list down shrinks the bar to the tab you're on and Search, unless Hide the tab bar as you scroll is on. Restart Instagram after changing it.	알약 모양 바와 하이라이트를 둥글게 만들고 검색을 별도의 유리 원에 둡니다. 목록을 아래로 스크롤하면 바가 지금 보고 있는 탭과 검색만 남기고 줄어듭니다. 스크롤할 때 탭 바 숨기기가 켜져 있으면 줄어들지 않습니다. 변경한 뒤에는 Instagram을 다시 시작하세요.
 Draws Instagram's tab bar as a floating, rounded glass pill with a highlight on the tab you're on. Restart Instagram after changing it.	Instagram의 탭 바를 현재 탭이 강조된 둥근 유리 알약 모양으로 띄워 그립니다. 변경한 뒤에는 Instagram을 다시 시작하세요.
 Glass tab bar	유리 탭 바
 Haptics on the tab bar	탭 바 햅틱
@@ -1650,11 +1647,7 @@ Takes the Subscribe button off creators' profiles, and the other buttons stretch
 Hide the arrow at the end of the buttons	버튼 끝의 화살표 숨기기
 Takes the arrow off the end of a profile's row of buttons, along with the menu it opens, and the other buttons stretch to fill the space.	프로필 버튼 줄 끝의 화살표와 그 화살표가 여는 메뉴를 숨기고, 다른 버튼이 늘어나 빈 공간을 채웁니다.
 # context: Layout: Glass tab bar's switch that stops the liquid pill shrinking as you scroll (#256)
-Keep the pill full size	알약 크기 그대로 유지
-Scrolling a list down leaves the liquid pill as it is, every tab in place. Restart Instagram after changing it.	목록을 아래로 스크롤해도 리퀴드 글래스 알약이 그대로 유지되고 모든 탭이 제자리에 있습니다. 변경한 뒤에는 Instagram을 다시 시작하세요.
 # context: a switch under Glass tab bar that makes the standard pill (the one without the liquid look) smaller while a list scrolls down, and its description. Liquid glass look and Hide the tab bar as you scroll are the names of two other switches on the same page (#638)
-Shrink the pill as you scroll	스크롤할 때 알약 줄이기
-With Liquid glass look off, scrolling a list down makes the pill smaller, and scrolling up or changing tab brings it back to full size. Hide the tab bar as you scroll takes over when it's on. Restart Instagram after changing it.	리퀴드 글래스 스타일이 꺼져 있을 때 목록을 아래로 스크롤하면 알약이 작아지고, 위로 스크롤하거나 탭을 바꾸면 원래 크기로 돌아옵니다. 스크롤할 때 탭 바 숨기기가 켜져 있으면 그 설정이 우선합니다. 변경한 뒤에는 Instagram을 다시 시작하세요.
 # context: a switch under Glass tab bar (#720) that gives the standard pill (the one without the liquid look) the look of Android's own Material 3 bars, and its description. Material is Google's design name, keep it; Liquid glass look is the name of another switch
 Material look	머티리얼 스타일
 With Liquid glass look off, the pill looks like Android's own Material 3 bars. It's solid, with no blur, in your phone's colors on Android 12 and newer, and a round marker sits on the tab you're on. Restart Instagram after changing it.	리퀴드 글래스 스타일이 꺼져 있을 때 알약이 Android의 머티리얼 3 바처럼 보입니다. 흐림 없이 단색이고, Android 12 이상에서는 휴대폰 색상을 따르며, 지금 있는 탭에 둥근 표시가 놓입니다. 변경한 뒤에는 Instagram을 다시 시작하세요.
@@ -1834,10 +1827,6 @@ Only verified accounts	인증된 계정만
 Only accounts that aren't verified	인증되지 않은 계정만
 Pinch to zoom	두 손가락으로 확대
 Two fingers zoom into a playing reel, the way a photo zooms. Lift them and it goes back. Restart Instagram to see the change.	재생 중인 릴스를 사진처럼 두 손가락으로 확대합니다. 손가락을 떼면 원래대로 돌아갑니다. 변경 사항을 보려면 Instagram을 다시 시작하세요.
-Double tap to skip	두 번 탭하여 건너뛰기
-A double tap on the left side of a reel goes back, and on the right side it goes ahead, as far as Skip length says. A double tap in the middle still likes it. Reels no longer than that don't skip.	릴스 왼쪽을 두 번 탭하면 뒤로, 오른쪽을 두 번 탭하면 앞으로 건너뛰기 길이만큼 이동합니다. 가운데를 두 번 탭하면 그대로 좋아요가 눌립니다. 그보다 길지 않은 릴스는 건너뛰지 않습니다.
-Show the skip arrows	건너뛰기 화살표 표시
-Two arrows flash on the side you double tapped, with the seconds skipped under them, like on feed videos.	두 번 탭한 쪽에 화살표 두 개가 잠깐 나타나고, 그 아래에 건너뛴 초가 표시됩니다. 피드 동영상과 같습니다.
 Hide the 2x popup	2배속 팝업 숨기기
 Takes the 2x label off a reel while you hold it to play faster. The speed-up still works.	릴스를 길게 눌러 빠르게 재생하는 동안 2x 표시를 없앱니다. 빠른 재생은 그대로 작동합니다.
 Mute notification types	알림 유형 무음
@@ -2255,8 +2244,6 @@ Pill look	알약 스타일
 # context: Feed and Stories settings: picks how the seek bar over a video looks (#471)
 Seek bar look	탐색 막대 스타일
 # context: Feed settings: a double tap on the left or right third of a feed video jumps 10 seconds (#562)
-Double tap to skip on feed videos	피드 동영상 두 번 탭하여 건너뛰기
-Double tap the left side of the video playing in a feed to go back, or the right side to go ahead, as far as Skip length says. A double tap in the middle works as before.	피드에서 재생 중인 동영상의 왼쪽을 두 번 탭하면 뒤로, 오른쪽을 두 번 탭하면 앞으로 건너뛰기 길이만큼 이동합니다. 가운데를 두 번 탭하면 전과 같이 작동합니다.
 Skip length	건너뛰기 길이
 %1$d seconds	%1$d초
 # context: a look for the page-dots pill and the seek bars: opaque, as before
@@ -2808,7 +2795,6 @@ Ask for VP9 instead of AV1	AV1 대신 VP9 요청
 # context: summary under Ask for VP9 instead of AV1 in HushGram settings > Downloads; Convert to keep the full size is the switch of that name a few rows up (#546)
 Tells Instagram your phone has no AV1 decoder, which takes a restart. A public post or reel is saved from Instagram's website when that copy is VP9 where the app has AV1, or sharper or smoother, up to 1440p at 60 fps. Stories can still be AV1, and Convert to keep the full size turns those into H.264.	휴대폰에 AV1 디코더가 없다고 Instagram에 알리며, 다시 시작해야 적용됩니다. 공개 게시물이나 릴스는 앱에는 AV1만 있는데 Instagram 웹사이트에 VP9가 있거나, 웹사이트 사본이 더 선명하거나 더 부드러우면 최대 1440p 60fps로 웹사이트에서 저장됩니다. 스토리는 여전히 AV1일 수 있으며, 원본 크기를 유지하도록 변환을 켜면 H.264로 바뀝니다.
 # context: Summary of Show the skip arrows under Double tap to skip on feed videos in Feed settings (#562)
-Two arrows flash on the side you double tapped, with the seconds skipped under them.	두 번 탭한 쪽에 화살표 두 개가 잠깐 나타나고, 그 아래에 건너뛴 초가 표시됩니다.
 # context: Feed settings: choice under Seek bar shape that gives the seek bar on feed videos a shape of its own (#567)
 Feed seek bar shape	피드 탐색 막대 모양
 # context: Choice in Feed seek bar shape: feed videos follow the shape picked in Seek bar shape (#567)
@@ -3364,9 +3350,7 @@ Tap the middle to pause	가운데를 탭하여 일시정지
 # context: Stories settings > summary of Tap the middle to pause (#887)
 A tap in the middle of a story pauses it, and a pause mark shows there. Another tap in the middle plays it on.	스토리 가운데를 탭하면 일시정지되고 그 자리에 일시정지 표시가 나타납니다. 가운데를 다시 탭하면 이어서 재생됩니다.
 # context: Stories settings, under Tap the middle to pause; a double tap on a side of a video story moves it back or ahead (#887)
-Double tap to skip on stories	스토리 두 번 탭하여 건너뛰기
 # context: Stories settings > summary of Double tap to skip on stories; Skip length is the slider right under it (#887)
-A double tap on the left of a video story goes back and on the right goes ahead, as far as Skip length says. A single tap there waits a moment before it moves to another story.	동영상 스토리의 왼쪽을 두 번 탭하면 뒤로, 오른쪽을 두 번 탭하면 앞으로 건너뛰기 길이만큼 이동합니다. 그곳을 한 번 탭하면 잠시 기다렸다가 다른 스토리로 넘어갑니다.
 # context: Stories settings, under Skip length; two buttons on a story's edges that move to the story before or after (#887)
 Previous and next story buttons	이전 및 다음 스토리 버튼
 # context: Stories settings > summary of Previous and next story buttons; Stop story side taps is the switch above (#887)
@@ -3808,7 +3792,6 @@ HushGram's own short messages, like Saved, show just above the tab bar and look 
 # context: Reels settings: switch that runs a reel up behind the status bar's clock, as See-through status bar does on Home (discussion #1078)
 See-through status bar on Reels	릴스에서 투명한 상태 표시줄
 # context: Reels settings: description of See-through status bar on Reels (discussion #1078). Full screen Reels is the switch of that name
-A reel plays up behind the clock instead of under a black strip, with a soft shade at the top so the clock stays easy to read. The Reels top bar sits below the clock. When Full screen Reels hides the status bar, that comes first.	릴스가 검은 띠 아래가 아니라 시계 뒤까지 재생되며, 시계가 잘 보이도록 위쪽에 은은한 그림자가 생깁니다. 릴스 상단 바는 시계 아래에 있습니다. "릴스 전체 화면"이 상태 표시줄을 숨기면 그쪽이 우선합니다.
 # context: Liquid glass settings, chats: switch that draws a clear rim round a chat's glass message bar (discussion #966). Message bar is the row Message bar tint names
 Rim around the message bar	메시지 입력 바 테두리
 # context: Liquid glass settings, chats: description of Rim around the message bar (discussion #966)
@@ -3915,3 +3898,29 @@ Settings Meta can see	Meta가 볼 수 있는 설정
 Every switch with the red ! in one list, each with the category it's in.	빨간 ! 표시가 있는 모든 스위치를 한 목록에 모으고, 각각 속한 카테고리를 함께 보여 줍니다.
 # context: Reels page > title of a slider in dp: how much space a reel and its buttons keep above Instagram's tab bar at the bottom of the screen (#1092)
 Space above the tab bar	탭 바 위 간격
+# Instaura
+Instaura on Telegram	텔레그램의 Instaura
+Cosmetics	꾸미기
+Characters, colours and motion for videos, Stories, chats and likes.	동영상, 스토리, 채팅, 좋아요의 캐릭터와 색상 및 움직임을 설정합니다.
+Sync Characters	캐릭터 동기화
+Off keeps each character independent. On uses the Reels design without erasing your individual choices.	끄면 각각 선택할 수 있습니다. 켜면 개별 설정을 지우지 않고 릴스 디자인을 사용합니다.
+Match Reel Colours	릴스 색상 맞추기
+Tint the animated track using colours from the visible Reel.	현재 릴스 색상으로 움직이는 막대를 물들입니다.
+Video seek bars	동영상 탐색 막대
+Enable the corresponding seek bar in Feed or Reels. Select Original style to remove its character.	피드 또는 릴스에서 탐색 막대를 켜세요. 기본 스타일을 선택하면 캐릭터가 사라집니다.
+Original style uses the native progress look. Custom ring colours and accent rings take priority over characters.	기본 스타일은 원래 진행 표시를 사용합니다. 맞춤 링 색상과 강조 링이 캐릭터보다 우선합니다.
+A live wallpaper takes priority over the chat scene. Voice effects require a supported native waveform. Compose playback is not covered.	라이브 배경화면이 채팅 장면보다 우선합니다. 음성 효과에는 지원되는 기본 파형이 필요하며 Compose 재생은 제외됩니다.
+Voice effect status	음성 효과 상태
+Double-tap Follows Characters	두 번 눌러 캐릭터 표시
+Play a character on double-tap likes. Turn off Change the like animation in Instaura first.	두 번 눌러 좋아요를 누르면 캐릭터가 움직입니다. 먼저 Instaura에서 좋아요 애니메이션 변경을 끄세요.
+Double-tap uses Reels design	두 번 누를 때 릴스 디자인 사용
+For a separate like character, turn off this switch and Sync Characters.	별도 좋아요 캐릭터를 사용하려면 이 옵션과 캐릭터 동기화를 끄세요.
+Unavailable in this build	이 버전에서 사용할 수 없음
+Keeps every tab full size. Search follows your existing layout. Restart Instagram after changing the look.	탭 크기와 기존 검색 배치를 유지합니다. 변경 후 Instagram을 다시 시작하세요.
+Extend the video behind the system clock. Keep the Reels controls below the clock.	시계 뒤까지 영상을 늘리고 릴스 컨트롤은 시계 아래에 둡니다.
+Clear status bar on Reels	릴스 상태 표시줄 그림자 제거
+Show light system icons directly over the video, even in full screen. Requires See-through status bar on Reels. Turn off to restore the usual shade and Bars to hide.	전체 화면에서도 영상 위에 밝은 아이콘을 표시합니다. 릴스 투명 상태 표시줄이 필요합니다. 끄면 그림자와 숨길 표시줄 설정이 복원됩니다.
+Instaura launch screen	Instaura 시작 화면
+Shows the lavender Instaura camera on the screen you see while Instagram starts, on Android 13 and newer. It shows from the next start.	Android 13 이상에서 다음 Instagram 시작 시 연보라색 Instaura 카메라가 표시됩니다.
+Using your phone's emoji. Choose the pack or file again to replace the unreadable font.	휴대폰 이모지를 사용 중입니다. 읽을 수 없는 글꼴을 바꾸려면 팩이나 파일을 다시 선택하세요.
+Instaura	Instaura

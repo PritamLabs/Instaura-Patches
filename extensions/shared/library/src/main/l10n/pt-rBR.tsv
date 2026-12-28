@@ -1089,8 +1089,6 @@ Teal	Azul-petróleo
 Material You	Material You
 Material You needs Android 12 or newer, so Instagram's blue stays.	O Material You precisa do Android 12 ou mais recente, então o azul do Instagram continua.
 # context: Layout switch; it puts HushGram's logo on the screen Android shows while Instagram starts
-HushGram launch screen	Tela de abertura do HushGram
-Shows HushGram's logo instead of Instagram's on the screen you see while Instagram starts, on Android 13 and newer. It shows from the next start.	Mostra o logotipo do HushGram em vez do logotipo do Instagram na tela que aparece enquanto o Instagram abre, no Android 13 ou mais recente. Ele aparece a partir da próxima abertura.
 # context: Downloads switch under Download feed videos; it adds Download cover to a feed video post's menu
 Download video covers	Baixar capas de vídeos
 Adds Download cover to the menu of a feed post with a video, and of a carousel showing one. It saves the still picture shown before the video plays, at its largest size.	Adiciona Baixar capa ao menu de um post do feed com vídeo e de um carrossel mostrando um. Salva a imagem estática exibida antes de o vídeo começar, no maior tamanho.
@@ -1129,7 +1127,6 @@ Blurs what's behind the pill on Android 12 and newer. Off, the pill is a frosted
 Slide across the tabs	Deslizar pelas abas
 Put a finger on the tab bar and slide it sideways. A highlight follows your finger, and letting go opens the tab under it. Taps and long presses on a tab work as before. It works with or without Glass tab bar. Restart Instagram after changing it.	Coloque um dedo na barra de abas e deslize para o lado. Um destaque acompanha seu dedo, e ao soltar abre a aba que está embaixo. Tocar e manter pressionada uma aba funcionam como antes. Funciona com ou sem a Barra de abas de vidro. Reinicie o Instagram depois de alterar.
 Liquid glass look	Visual de vidro líquido
-Rounds the pill and its highlight and puts Search in a glass circle of its own. Scrolling a list down shrinks the bar to the tab you're on and Search, unless Hide the tab bar as you scroll is on. Restart Instagram after changing it.	Arredonda a pílula e o destaque e coloca a Pesquisa em um círculo de vidro próprio. Ao rolar uma lista para baixo, a barra encolhe para a aba em que você está e a Pesquisa, a menos que Ocultar a barra de abas ao rolar esteja ativado. Reinicie o Instagram depois de alterar.
 Draws Instagram's tab bar as a floating, rounded glass pill with a highlight on the tab you're on. Restart Instagram after changing it.	Desenha a barra de abas do Instagram como uma pílula de vidro flutuante e arredondada, com destaque na aba atual. Reinicie o Instagram depois de alterar.
 Glass tab bar	Barra de abas de vidro
 Haptics on the tab bar	Vibração na barra de abas
@@ -1651,11 +1648,7 @@ Takes the Subscribe button off creators' profiles, and the other buttons stretch
 Hide the arrow at the end of the buttons	Ocultar a seta no fim dos botões
 Takes the arrow off the end of a profile's row of buttons, along with the menu it opens, and the other buttons stretch to fill the space.	Tira a seta do fim da fileira de botões de um perfil, junto com o menu que ela abre, e os outros botões esticam para ocupar o espaço.
 # context: Layout: Glass tab bar's switch that stops the liquid pill shrinking as you scroll (#256)
-Keep the pill full size	Manter a pílula no tamanho cheio
-Scrolling a list down leaves the liquid pill as it is, every tab in place. Restart Instagram after changing it.	Rolar uma lista para baixo deixa a pílula de vidro líquido como está, com cada aba no lugar. Reinicie o Instagram depois de alterar.
 # context: a switch under Glass tab bar that makes the standard pill (the one without the liquid look) smaller while a list scrolls down, and its description. Liquid glass look and Hide the tab bar as you scroll are the names of two other switches on the same page (#638)
-Shrink the pill as you scroll	Diminuir a pílula ao rolar
-With Liquid glass look off, scrolling a list down makes the pill smaller, and scrolling up or changing tab brings it back to full size. Hide the tab bar as you scroll takes over when it's on. Restart Instagram after changing it.	Com Visual de vidro líquido desligado, rolar uma lista para baixo deixa a pílula menor, e rolar para cima ou trocar de aba a traz de volta ao tamanho cheio. Se Ocultar a barra de abas ao rolar estiver ligado, ele vale. Reinicie o Instagram depois de alterar.
 # context: a switch under Glass tab bar (#720) that gives the standard pill (the one without the liquid look) the look of Android's own Material 3 bars, and its description. Material is Google's design name, keep it; Liquid glass look is the name of another switch
 Material look	Visual Material
 With Liquid glass look off, the pill looks like Android's own Material 3 bars. It's solid, with no blur, in your phone's colors on Android 12 and newer, and a round marker sits on the tab you're on. Restart Instagram after changing it.	Com Visual de vidro líquido desligado, a pílula fica parecida com as barras Material 3 do Android. Ela é sólida, sem desfoque, nas cores do seu celular no Android 12 ou mais recente, e uma marca redonda fica na aba em que você está. Reinicie o Instagram depois de alterar.
@@ -1835,10 +1828,6 @@ Only verified accounts	Só contas verificadas
 Only accounts that aren't verified	Só contas não verificadas
 Pinch to zoom	Pinçar para dar zoom
 Two fingers zoom into a playing reel, the way a photo zooms. Lift them and it goes back. Restart Instagram to see the change.	Com dois dedos você dá zoom em um reel que está tocando, como numa foto. Solte e ele volta ao normal. Reinicie o Instagram para ver a mudança.
-Double tap to skip	Toque duplo para pular
-A double tap on the left side of a reel goes back, and on the right side it goes ahead, as far as Skip length says. A double tap in the middle still likes it. Reels no longer than that don't skip.	Um toque duplo no lado esquerdo de um reel volta, e no lado direito avança, o quanto Tamanho do salto disser. Um toque duplo no meio ainda curte. Reels que não são mais longos que isso não pulam.
-Show the skip arrows	Mostrar as setas do salto
-Two arrows flash on the side you double tapped, with the seconds skipped under them, like on feed videos.	Duas setas piscam no lado em que você tocou duas vezes, com os segundos pulados embaixo, como nos vídeos do feed.
 Hide the 2x popup	Ocultar o aviso de 2x
 Takes the 2x label off a reel while you hold it to play faster. The speed-up still works.	Tira a etiqueta 2x de um reel enquanto você o segura para reproduzir mais rápido. A aceleração continua funcionando.
 Mute notification types	Silenciar tipos de notificação
@@ -2256,8 +2245,6 @@ Pill look	Visual da pílula
 # context: Feed and Stories settings: picks how the seek bar over a video looks (#471)
 Seek bar look	Visual da barra de progresso
 # context: Feed settings: a double tap on the left or right third of a feed video jumps 10 seconds (#562)
-Double tap to skip on feed videos	Tocar duas vezes para pular nos vídeos do feed
-Double tap the left side of the video playing in a feed to go back, or the right side to go ahead, as far as Skip length says. A double tap in the middle works as before.	Toque duas vezes no lado esquerdo do vídeo que está tocando no feed para voltar, ou no lado direito para avançar, o quanto Tamanho do salto disser. Tocar duas vezes no meio funciona como antes.
 Skip length	Tamanho do salto
 %1$d seconds	%1$d segundos
 # context: a look for the page-dots pill and the seek bars: opaque, as before
@@ -2809,7 +2796,6 @@ Ask for VP9 instead of AV1	Pedir VP9 em vez de AV1
 # context: summary under Ask for VP9 instead of AV1 in HushGram settings > Downloads; Convert to keep the full size is the switch of that name a few rows up (#546)
 Tells Instagram your phone has no AV1 decoder, which takes a restart. A public post or reel is saved from Instagram's website when that copy is VP9 where the app has AV1, or sharper or smoother, up to 1440p at 60 fps. Stories can still be AV1, and Convert to keep the full size turns those into H.264.	Diz ao Instagram que seu celular não tem decodificador AV1, o que precisa reiniciar. Uma publicação ou reel público é salvo pelo site do Instagram quando a cópia de lá é VP9 onde o app tem AV1, ou mais nítida ou mais fluida, até 1440p a 60 fps. Os stories ainda podem vir em AV1, e Converter para manter o tamanho original os transforma em H.264.
 # context: Summary of Show the skip arrows under Double tap to skip on feed videos in Feed settings (#562)
-Two arrows flash on the side you double tapped, with the seconds skipped under them.	Duas setas piscam no lado em que você tocou duas vezes, com os segundos pulados embaixo.
 # context: Feed settings: choice under Seek bar shape that gives the seek bar on feed videos a shape of its own (#567)
 Feed seek bar shape	Forma da barra de progresso no feed
 # context: Choice in Feed seek bar shape: feed videos follow the shape picked in Seek bar shape (#567)
@@ -3365,9 +3351,7 @@ Tap the middle to pause	Tocar no meio para pausar
 # context: Stories settings > summary of Tap the middle to pause (#887)
 A tap in the middle of a story pauses it, and a pause mark shows there. Another tap in the middle plays it on.	Um toque no meio de um story o pausa, e um sinal de pausa aparece ali. Outro toque no meio volta a reproduzir.
 # context: Stories settings, under Tap the middle to pause; a double tap on a side of a video story moves it back or ahead (#887)
-Double tap to skip on stories	Tocar duas vezes para pular nos stories
 # context: Stories settings > summary of Double tap to skip on stories; Skip length is the slider right under it (#887)
-A double tap on the left of a video story goes back and on the right goes ahead, as far as Skip length says. A single tap there waits a moment before it moves to another story.	Um toque duplo à esquerda de um story em vídeo volta e à direita avança, quanto diz Tamanho do salto. Um toque único ali espera um momento antes de passar para outro story.
 # context: Stories settings, under Skip length; two buttons on a story's edges that move to the story before or after (#887)
 Previous and next story buttons	Botões de story anterior e próximo
 # context: Stories settings > summary of Previous and next story buttons; Stop story side taps is the switch above (#887)
@@ -3809,7 +3793,6 @@ HushGram's own short messages, like Saved, show just above the tab bar and look 
 # context: Reels settings: switch that runs a reel up behind the status bar's clock, as See-through status bar does on Home (discussion #1078)
 See-through status bar on Reels	Barra de status translúcida no Reels
 # context: Reels settings: description of See-through status bar on Reels (discussion #1078). Full screen Reels is the switch of that name
-A reel plays up behind the clock instead of under a black strip, with a soft shade at the top so the clock stays easy to read. The Reels top bar sits below the clock. When Full screen Reels hides the status bar, that comes first.	O reel vai até atrás do relógio em vez de ficar sob uma faixa preta, com uma sombra suave no topo para o relógio continuar fácil de ler. A barra superior do Reels fica abaixo do relógio. Quando "Reels em tela cheia" esconde a barra de status, ele tem prioridade.
 # context: Liquid glass settings, chats: switch that draws a clear rim round a chat's glass message bar (discussion #966). Message bar is the row Message bar tint names
 Rim around the message bar	Borda em volta da barra de mensagem
 # context: Liquid glass settings, chats: description of Rim around the message bar (discussion #966)
@@ -3916,3 +3899,29 @@ Settings Meta can see	Configurações que a Meta pode ver
 Every switch with the red ! in one list, each with the category it's in.	Cada chave com o ! vermelho em uma só lista, cada uma com a categoria em que está.
 # context: Reels page > title of a slider in dp: how much space a reel and its buttons keep above Instagram's tab bar at the bottom of the screen (#1092)
 Space above the tab bar	Espaço acima da barra de abas
+# Instaura
+Instaura on Telegram	Instaura no Telegram
+Cosmetics	Aparência
+Characters, colours and motion for videos, Stories, chats and likes.	Personagens, cores e movimento para vídeos, stories, conversas e curtidas.
+Sync Characters	Sincronizar personagens
+Off keeps each character independent. On uses the Reels design without erasing your individual choices.	Desative para manter escolhas independentes. Ative para usar o visual dos Reels sem apagar suas escolhas.
+Match Reel Colours	Usar cores do reel
+Tint the animated track using colours from the visible Reel.	Colore a barra animada com as cores do reel visível.
+Video seek bars	Barras de vídeo
+Enable the corresponding seek bar in Feed or Reels. Select Original style to remove its character.	Ative a barra no Feed ou nos Reels. Selecione o estilo original para remover o personagem.
+Original style uses the native progress look. Custom ring colours and accent rings take priority over characters.	O estilo original usa o progresso nativo. Cores personalizadas e anéis de destaque têm prioridade sobre personagens.
+A live wallpaper takes priority over the chat scene. Voice effects require a supported native waveform. Compose playback is not covered.	O papel de parede animado tem prioridade sobre a cena do chat. Efeitos de voz exigem uma onda nativa compatível. Não inclui reprodução no Compose.
+Voice effect status	Status do efeito de voz
+Double-tap Follows Characters	Personagens no toque duplo
+Play a character on double-tap likes. Turn off Change the like animation in Instaura first.	Mostra um personagem ao curtir com dois toques. Antes, desative a alteração da animação de curtida no Instaura.
+Double-tap uses Reels design	Toque duplo usa o visual dos Reels
+For a separate like character, turn off this switch and Sync Characters.	Para outro personagem de curtida, desative esta opção e a sincronização de personagens.
+Unavailable in this build	Indisponível nesta versão
+Keeps every tab full size. Search follows your existing layout. Restart Instagram after changing the look.	As abas mantêm o tamanho e a pesquisa segue seu layout. Reinicie o Instagram após a mudança.
+Extend the video behind the system clock. Keep the Reels controls below the clock.	O vídeo passa atrás do relógio e os controles dos Reels ficam abaixo.
+Clear status bar on Reels	Barra de status sem sombra nos Reels
+Show light system icons directly over the video, even in full screen. Requires See-through status bar on Reels. Turn off to restore the usual shade and Bars to hide.	Ícones claros sobre o vídeo mesmo em tela cheia. Requer a barra transparente nos Reels. Desative para restaurar a sombra e a escolha das barras a ocultar.
+Instaura launch screen	Tela de abertura do Instaura
+Shows the lavender Instaura camera on the screen you see while Instagram starts, on Android 13 and newer. It shows from the next start.	No Android 13 ou superior, a câmera lavanda do Instaura aparece na próxima abertura do Instagram.
+Using your phone's emoji. Choose the pack or file again to replace the unreadable font.	Usando os emojis do celular. Escolha o pacote ou arquivo de novo para substituir a fonte ilegível.
+Instaura	Instaura

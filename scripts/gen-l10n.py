@@ -393,7 +393,8 @@ def validate_keys(entries, keys, others):
     missing = set(keys) - entries.keys()
     unknown = entries.keys() - allowed_keys(keys, others)
     if missing or unknown:
-        raise ValueError(f"catalog mismatch: {len(missing)} missing keys, {len(unknown)} unknown or unreachable keys")
+        raise ValueError(f"catalog mismatch: {len(missing)} missing keys, {len(unknown)} unknown or unreachable keys"
+                         f"\nMissing: {sorted(missing)}\nUnreachable: {sorted(unknown)}")
 
 
 def literal(text):

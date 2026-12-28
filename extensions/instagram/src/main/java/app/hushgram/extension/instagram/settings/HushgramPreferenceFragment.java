@@ -914,7 +914,7 @@ public final class HushgramPreferenceFragment extends AbstractPreferenceFragment
         Row donate = support = new Row(context);
         donate.setKey(SUPPORT_ROW_KEY);
         // Its name alone, with no line under it.
-        donate.setTitle("Instaura on Telegram");
+        donate.setTitle(L10n.t("Instaura on Telegram"));
         donate.setPersistent(false);
         // Native Preference.compareTo subtracts orders, so leave room for negative header orders.
         donate.setOrder(Integer.MAX_VALUE / 2);
@@ -9437,8 +9437,8 @@ public final class HushgramPreferenceFragment extends AbstractPreferenceFragment
 
     /** A native Look category. Keep hidden patch controls out of the actionable rows. */
     private static void addCosmetics(PreferenceScreen screen, Context c, Set<PatchFamily> build) {
-        PreferenceCategory page = category(screen, "Cosmetics", SettingsIcons.COSMETICS,
-                "Characters, colours and motion for videos, Stories, chats and likes.");
+        PreferenceCategory page = category(screen, L10n.t("Cosmetics"), SettingsIcons.COSMETICS,
+                L10n.t("Characters, colours and motion for videos, Stories, chats and likes."));
         boolean feed = build.contains(PatchFamily.FEED_SEEK_BAR);
         boolean reels = build.contains(PatchFamily.REEL_SEEK_BAR);
         boolean story = SettingsStatus.cosmeticStoryProgress();
@@ -9449,18 +9449,18 @@ public final class HushgramPreferenceFragment extends AbstractPreferenceFragment
         boolean refresh = SettingsStatus.cosmeticRefresh();
         boolean likes = build.contains(PatchFamily.LIKE_ANIMATION);
 
-        page.addPreference(toggle(c, Settings.COSMETIC_SYNC, "Sync Characters",
-                "Off keeps each character independent. On uses the Reels design without erasing your individual choices."));
+        page.addPreference(toggle(c, Settings.COSMETIC_SYNC, L10n.t("Sync Characters"),
+                L10n.t("Off keeps each character independent. On uses the Reels design without erasing your individual choices.")));
         page.addPreference(cosmeticCharacterRow(c, 1));
         if (reels) page.addPreference(toggle(c, Settings.COSMETIC_MATCH_REEL_COLOURS,
-                "Match Reel Colours", "Tint the animated track using colours from the visible Reel."));
+                L10n.t("Match Reel Colours"), L10n.t("Tint the animated track using colours from the visible Reel.")));
         if (feed) page.addPreference(cosmeticCharacterRow(c, 0));
         if (refresh) page.addPreference(cosmeticCharacterRow(c, 5));
-        if (feed || reels) page.addPreference(info(c, "Video seek bars",
-                "Enable the corresponding seek bar in Feed or Reels. Select Original style to remove its character."));
+        if (feed || reels) page.addPreference(info(c, L10n.t("Video seek bars"),
+                L10n.t("Enable the corresponding seek bar in Feed or Reels. Select Original style to remove its character.")));
 
-        if (story || ring) page.addPreference(info(c, "Stories",
-                "Original style uses the native progress look. Custom ring colours and accent rings take priority over characters."));
+        if (story || ring) page.addPreference(info(c, L10n.t("Stories"),
+                L10n.t("Original style uses the native progress look. Custom ring colours and accent rings take priority over characters.")));
         if (story) {
             page.addPreference(cosmeticCharacterRow(c, 2));
             page.addPreference(cosmeticLookRow(c, true));
@@ -9469,8 +9469,8 @@ public final class HushgramPreferenceFragment extends AbstractPreferenceFragment
             page.addPreference(cosmeticCharacterRow(c, 3));
             page.addPreference(cosmeticRingSpeedRow(c));
         }
-        if (chat || typing || voice) page.addPreference(info(c, "Messages",
-                "A live wallpaper takes priority over the chat scene. Voice effects require a supported native waveform. Compose playback is not covered."));
+        if (chat || typing || voice) page.addPreference(info(c, L10n.t("Messages"),
+                L10n.t("A live wallpaper takes priority over the chat scene. Voice effects require a supported native waveform. Compose playback is not covered.")));
         if (chat) {
             page.addPreference(cosmeticCharacterRow(c, 4));
             page.addPreference(cosmeticWallpaperRow(c));
@@ -9481,14 +9481,14 @@ public final class HushgramPreferenceFragment extends AbstractPreferenceFragment
         }
         if (voice) {
             page.addPreference(cosmeticCharacterRow(c, 7));
-            page.addPreference(info(c, "Voice effect status",
+            page.addPreference(info(c, L10n.t("Voice effect status"),
                     app.hushgram.extension.instagram.cosmetics.VoiceCharacters.status()));
         }
         if (likes) {
-            page.addPreference(toggle(c, Settings.COSMETIC_LIKE_FOLLOWS, "Double-tap Follows Characters",
-                    "Play a character on double-tap likes. Turn off Change the like animation in Instaura first."));
-            page.addPreference(toggle(c, Settings.COSMETIC_LIKE_USE_REELS, "Double-tap uses Reels design",
-                    "For a separate like character, turn off this switch and Sync Characters."));
+            page.addPreference(toggle(c, Settings.COSMETIC_LIKE_FOLLOWS, L10n.t("Double-tap Follows Characters"),
+                    L10n.t("Play a character on double-tap likes. Turn off Change the like animation in Instaura first.")));
+            page.addPreference(toggle(c, Settings.COSMETIC_LIKE_USE_REELS, L10n.t("Double-tap uses Reels design"),
+                    L10n.t("For a separate like character, turn off this switch and Sync Characters.")));
             page.addPreference(cosmeticCharacterRow(c, 8));
         }
         List<String> missing = new ArrayList<>();
@@ -9501,7 +9501,7 @@ public final class HushgramPreferenceFragment extends AbstractPreferenceFragment
         if (!typing) missing.add("Typing");
         if (!voice) missing.add("Voice waveform hook");
         if (!likes) missing.add("Double-tap likes");
-        if (!missing.isEmpty()) page.addPreference(info(c, "Unavailable in this build",
+        if (!missing.isEmpty()) page.addPreference(info(c, L10n.t("Unavailable in this build"),
                 android.text.TextUtils.join(", ", missing)));
     }
 

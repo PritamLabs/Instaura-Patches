@@ -1089,8 +1089,6 @@ Teal	Hijau kebiruan
 Material You	Material You
 Material You needs Android 12 or newer, so Instagram's blue stays.	Material You butuh Android 12 atau yang lebih baru, jadi biru Instagram tetap dipakai.
 # context: Layout switch; it puts HushGram's logo on the screen Android shows while Instagram starts
-HushGram launch screen	Layar pembuka HushGram
-Shows HushGram's logo instead of Instagram's on the screen you see while Instagram starts, on Android 13 and newer. It shows from the next start.	Menampilkan logo HushGram, bukan logo Instagram, di layar yang kamu lihat saat Instagram dimulai, di Android 13 dan yang lebih baru. Logo ini muncul mulai dari pembukaan berikutnya.
 # context: Downloads switch under Download feed videos; it adds Download cover to a feed video post's menu
 Download video covers	Unduh sampul video
 Adds Download cover to the menu of a feed post with a video, and of a carousel showing one. It saves the still picture shown before the video plays, at its largest size.	Menambahkan Unduh sampul ke menu postingan feed berisi video, dan ke carousel yang sedang menampilkan video. Ini menyimpan gambar diam yang tampil sebelum video diputar, dalam ukuran terbesarnya.
@@ -1129,7 +1127,6 @@ Blurs what's behind the pill on Android 12 and newer. Off, the pill is a frosted
 Slide across the tabs	Geser di antara tab
 Put a finger on the tab bar and slide it sideways. A highlight follows your finger, and letting go opens the tab under it. Taps and long presses on a tab work as before. It works with or without Glass tab bar. Restart Instagram after changing it.	Letakkan jari di bilah tab lalu geser ke samping. Sorotan mengikuti jarimu, dan saat dilepas tab di bawahnya terbuka. Ketuk dan tekan lama pada tab tetap seperti biasa. Bisa dipakai dengan atau tanpa Bilah tab kaca. Mulai ulang Instagram setelah mengubahnya.
 Liquid glass look	Tampilan kaca cair
-Rounds the pill and its highlight and puts Search in a glass circle of its own. Scrolling a list down shrinks the bar to the tab you're on and Search, unless Hide the tab bar as you scroll is on. Restart Instagram after changing it.	Membulatkan pil dan sorotannya, lalu menaruh Cari di lingkaran kaca sendiri. Menggulir daftar ke bawah mengecilkan bilah menjadi tab yang sedang dibuka dan Cari, kecuali Sembunyikan bilah tab saat menggulir aktif. Mulai ulang Instagram setelah mengubahnya.
 Draws Instagram's tab bar as a floating, rounded glass pill with a highlight on the tab you're on. Restart Instagram after changing it.	Menggambar bilah tab Instagram sebagai pil kaca bulat yang melayang dengan sorotan pada tab yang sedang dibuka. Mulai ulang Instagram setelah mengubahnya.
 Glass tab bar	Bilah tab kaca
 Haptics on the tab bar	Getaran pada bilah tab
@@ -1651,11 +1648,7 @@ Takes the Subscribe button off creators' profiles, and the other buttons stretch
 Hide the arrow at the end of the buttons	Sembunyikan panah di ujung tombol
 Takes the arrow off the end of a profile's row of buttons, along with the menu it opens, and the other buttons stretch to fill the space.	Menghapus panah di ujung deretan tombol profil, beserta menu yang dibukanya, dan tombol lainnya melebar mengisi ruangnya.
 # context: Layout: Glass tab bar's switch that stops the liquid pill shrinking as you scroll (#256)
-Keep the pill full size	Pertahankan pil dalam ukuran penuh
-Scrolling a list down leaves the liquid pill as it is, every tab in place. Restart Instagram after changing it.	Menggulir daftar ke bawah membiarkan pil kaca cair apa adanya, setiap tab tetap di tempatnya. Mulai ulang Instagram setelah mengubahnya.
 # context: a switch under Glass tab bar that makes the standard pill (the one without the liquid look) smaller while a list scrolls down, and its description. Liquid glass look and Hide the tab bar as you scroll are the names of two other switches on the same page (#638)
-Shrink the pill as you scroll	Perkecil pil saat menggulir
-With Liquid glass look off, scrolling a list down makes the pill smaller, and scrolling up or changing tab brings it back to full size. Hide the tab bar as you scroll takes over when it's on. Restart Instagram after changing it.	Saat Tampilan kaca cair mati, menggulir daftar ke bawah membuat pil lebih kecil, dan menggulir ke atas atau berganti tab mengembalikannya ke ukuran penuh. Jika Sembunyikan bilah tab saat menggulir aktif, pengaturan itu yang berlaku. Mulai ulang Instagram setelah mengubahnya.
 # context: a switch under Glass tab bar (#720) that gives the standard pill (the one without the liquid look) the look of Android's own Material 3 bars, and its description. Material is Google's design name, keep it; Liquid glass look is the name of another switch
 Material look	Tampilan Material
 With Liquid glass look off, the pill looks like Android's own Material 3 bars. It's solid, with no blur, in your phone's colors on Android 12 and newer, and a round marker sits on the tab you're on. Restart Instagram after changing it.	Saat Tampilan kaca cair mati, pil terlihat seperti bilah Material 3 milik Android. Pilnya padat, tanpa buram, memakai warna ponselmu di Android 12 dan yang lebih baru, dan penanda bulat ada di tab yang sedang kamu buka. Mulai ulang Instagram setelah mengubahnya.
@@ -1835,10 +1828,6 @@ Only verified accounts	Hanya akun terverifikasi
 Only accounts that aren't verified	Hanya akun yang tidak terverifikasi
 Pinch to zoom	Cubit untuk memperbesar
 Two fingers zoom into a playing reel, the way a photo zooms. Lift them and it goes back. Restart Instagram to see the change.	Dua jari memperbesar reel yang sedang diputar, seperti memperbesar foto. Angkat jari dan reel kembali seperti semula. Mulai ulang Instagram untuk melihat perubahannya.
-Double tap to skip	Ketuk dua kali untuk melompat
-A double tap on the left side of a reel goes back, and on the right side it goes ahead, as far as Skip length says. A double tap in the middle still likes it. Reels no longer than that don't skip.	Ketuk dua kali di sisi kiri reel untuk mundur, dan di sisi kanan untuk maju, sejauh Panjang lompatan. Ketuk dua kali di tengah tetap menyukainya. Reel yang tidak lebih panjang dari itu tidak dilompati.
-Show the skip arrows	Tampilkan panah lompatan
-Two arrows flash on the side you double tapped, with the seconds skipped under them, like on feed videos.	Dua panah muncul sebentar di sisi yang kamu ketuk dua kali, dengan detik yang dilompati di bawahnya, seperti di video feed.
 Hide the 2x popup	Sembunyikan popup 2x
 Takes the 2x label off a reel while you hold it to play faster. The speed-up still works.	Menghapus label 2x dari reel saat kamu menahannya untuk memutar lebih cepat. Percepatannya tetap berfungsi.
 Mute notification types	Bisukan jenis notifikasi
@@ -2256,8 +2245,6 @@ Pill look	Tampilan pil
 # context: Feed and Stories settings: picks how the seek bar over a video looks (#471)
 Seek bar look	Tampilan bilah geser
 # context: Feed settings: a double tap on the left or right third of a feed video jumps 10 seconds (#562)
-Double tap to skip on feed videos	Ketuk dua kali untuk melompat di video feed
-Double tap the left side of the video playing in a feed to go back, or the right side to go ahead, as far as Skip length says. A double tap in the middle works as before.	Ketuk dua kali sisi kiri video yang diputar di feed untuk mundur, atau sisi kanan untuk maju, sejauh Panjang lompatan. Ketuk dua kali di tengah tetap berfungsi seperti biasa.
 Skip length	Panjang lompatan
 %1$d seconds	%1$d detik
 # context: a look for the page-dots pill and the seek bars: opaque, as before
@@ -2809,7 +2796,6 @@ Ask for VP9 instead of AV1	Minta VP9, bukan AV1
 # context: summary under Ask for VP9 instead of AV1 in HushGram settings > Downloads; Convert to keep the full size is the switch of that name a few rows up (#546)
 Tells Instagram your phone has no AV1 decoder, which takes a restart. A public post or reel is saved from Instagram's website when that copy is VP9 where the app has AV1, or sharper or smoother, up to 1440p at 60 fps. Stories can still be AV1, and Convert to keep the full size turns those into H.264.	Memberi tahu Instagram bahwa ponselmu tidak punya dekoder AV1, dan perlu dimulai ulang. Kiriman atau reel publik disimpan dari situs web Instagram jika salinan di sana VP9 sementara aplikasi punya AV1, atau lebih tajam atau lebih mulus, hingga 1440p 60 fps. Cerita masih bisa AV1, dan Konversi agar tetap ukuran penuh mengubahnya menjadi H.264.
 # context: Summary of Show the skip arrows under Double tap to skip on feed videos in Feed settings (#562)
-Two arrows flash on the side you double tapped, with the seconds skipped under them.	Dua panah muncul sebentar di sisi yang kamu ketuk dua kali, dengan detik yang dilompati di bawahnya.
 # context: Feed settings: choice under Seek bar shape that gives the seek bar on feed videos a shape of its own (#567)
 Feed seek bar shape	Bentuk bilah geser di feed
 # context: Choice in Feed seek bar shape: feed videos follow the shape picked in Seek bar shape (#567)
@@ -3365,9 +3351,7 @@ Tap the middle to pause	Ketuk bagian tengah untuk menjeda
 # context: Stories settings > summary of Tap the middle to pause (#887)
 A tap in the middle of a story pauses it, and a pause mark shows there. Another tap in the middle plays it on.	Ketukan di tengah cerita menjedanya, dan tanda jeda muncul di sana. Ketukan lain di tengah melanjutkannya.
 # context: Stories settings, under Tap the middle to pause; a double tap on a side of a video story moves it back or ahead (#887)
-Double tap to skip on stories	Ketuk dua kali untuk melompat di cerita
 # context: Stories settings > summary of Double tap to skip on stories; Skip length is the slider right under it (#887)
-A double tap on the left of a video story goes back and on the right goes ahead, as far as Skip length says. A single tap there waits a moment before it moves to another story.	Ketuk dua kali di kiri cerita video untuk mundur dan di kanan untuk maju, sejauh Panjang lompatan. Satu ketukan di sana menunggu sebentar sebelum pindah ke cerita lain.
 # context: Stories settings, under Skip length; two buttons on a story's edges that move to the story before or after (#887)
 Previous and next story buttons	Tombol cerita sebelumnya dan berikutnya
 # context: Stories settings > summary of Previous and next story buttons; Stop story side taps is the switch above (#887)
@@ -3809,7 +3793,6 @@ HushGram's own short messages, like Saved, show just above the tab bar and look 
 # context: Reels settings: switch that runs a reel up behind the status bar's clock, as See-through status bar does on Home (discussion #1078)
 See-through status bar on Reels	Bilah status tembus pandang di Reels
 # context: Reels settings: description of See-through status bar on Reels (discussion #1078). Full screen Reels is the switch of that name
-A reel plays up behind the clock instead of under a black strip, with a soft shade at the top so the clock stays easy to read. The Reels top bar sits below the clock. When Full screen Reels hides the status bar, that comes first.	Reel diputar sampai ke belakang jam, bukan di bawah strip hitam, dengan bayangan lembut di bagian atas agar jam tetap mudah dibaca. Bilah atas Reels tetap di bawah jam. Saat "Reels layar penuh" menyembunyikan bilah status, itu yang didahulukan.
 # context: Liquid glass settings, chats: switch that draws a clear rim round a chat's glass message bar (discussion #966). Message bar is the row Message bar tint names
 Rim around the message bar	Garis tepi di sekitar bilah pesan
 # context: Liquid glass settings, chats: description of Rim around the message bar (discussion #966)
@@ -3916,3 +3899,29 @@ Settings Meta can see	Pengaturan yang bisa dilihat Meta
 Every switch with the red ! in one list, each with the category it's in.	Setiap sakelar dengan tanda ! merah dalam satu daftar, masing-masing dengan kategorinya.
 # context: Reels page > title of a slider in dp: how much space a reel and its buttons keep above Instagram's tab bar at the bottom of the screen (#1092)
 Space above the tab bar	Jarak di atas bilah tab
+# Instaura
+Instaura on Telegram	Instaura di Telegram
+Cosmetics	Tampilan
+Characters, colours and motion for videos, Stories, chats and likes.	Karakter, warna, dan gerakan untuk video, cerita, obrolan, dan suka.
+Sync Characters	Sinkronkan karakter
+Off keeps each character independent. On uses the Reels design without erasing your individual choices.	Matikan untuk memilih secara terpisah. Aktifkan untuk memakai desain Reels tanpa menghapus pilihanmu.
+Match Reel Colours	Sesuaikan warna Reel
+Tint the animated track using colours from the visible Reel.	Warnai bilah animasi dengan warna Reel yang terlihat.
+Video seek bars	Bilah pencarian video
+Enable the corresponding seek bar in Feed or Reels. Select Original style to remove its character.	Aktifkan bilah di Beranda atau Reels. Pilih gaya asli untuk menghapus karakter.
+Original style uses the native progress look. Custom ring colours and accent rings take priority over characters.	Gaya asli memakai indikator progres bawaan. Warna cincin khusus dan cincin aksen lebih diutamakan daripada karakter.
+A live wallpaper takes priority over the chat scene. Voice effects require a supported native waveform. Compose playback is not covered.	Wallpaper animasi diutamakan daripada latar obrolan. Efek suara memerlukan gelombang bawaan yang didukung. Pemutaran Compose tidak termasuk.
+Voice effect status	Status efek suara
+Double-tap Follows Characters	Karakter saat mengetuk dua kali
+Play a character on double-tap likes. Turn off Change the like animation in Instaura first.	Tampilkan karakter saat menyukai dengan dua ketukan. Matikan dulu perubahan animasi suka di Instaura.
+Double-tap uses Reels design	Ketukan ganda memakai desain Reels
+For a separate like character, turn off this switch and Sync Characters.	Untuk karakter suka tersendiri, matikan opsi ini dan sinkronisasi karakter.
+Unavailable in this build	Tidak tersedia di versi ini
+Keeps every tab full size. Search follows your existing layout. Restart Instagram after changing the look.	Ukuran tab tetap penuh dan pencarian mengikuti tata letakmu. Mulai ulang Instagram setelah mengubah tampilan.
+Extend the video behind the system clock. Keep the Reels controls below the clock.	Video menjangkau belakang jam dan kontrol Reels tetap di bawah jam.
+Clear status bar on Reels	Bilah status Reels tanpa bayangan
+Show light system icons directly over the video, even in full screen. Requires See-through status bar on Reels. Turn off to restore the usual shade and Bars to hide.	Tampilkan ikon terang di atas video meski layar penuh. Memerlukan bilah status transparan Reels. Matikan untuk memulihkan bayangan dan pilihan bilah yang disembunyikan.
+Instaura launch screen	Layar pembuka Instaura
+Shows the lavender Instaura camera on the screen you see while Instagram starts, on Android 13 and newer. It shows from the next start.	Di Android 13 ke atas, kamera ungu muda Instaura muncul saat Instagram dibuka berikutnya.
+Using your phone's emoji. Choose the pack or file again to replace the unreadable font.	Memakai emoji ponsel. Pilih ulang paket atau berkas untuk mengganti font yang tidak terbaca.
+Instaura	Instaura
