@@ -414,7 +414,10 @@ public class UnfollowersTest {
         FakeList list = new FakeList();
         list.count = 2;
         try {
-            assertTrue(Unfollowers.seen(users("ana", "bo"), list, list, ON, Unfollowers.STORED, 100));
+            // Check acceptance before the deliberately failing writer can clear this generation.
+            whileWorkersHeld(() -> {
+                assertTrue(Unfollowers.seen(users("ana", "bo"), list, list, ON, Unfollowers.STORED, 100));
+            });
             Utils.awaitBackgroundTasksForTests();
             assertEquals(0, Unfollowers.shown(context).checked);
         } finally {
