@@ -1197,7 +1197,6 @@ Tab long presses keep Instagram's own action. Choose one to pick the playback qu
 Long press %1$s to pick the playback quality instead of that tab's usual action. Normal taps and other tabs stay the same. Needs Default playback quality on. If the same tab opens HushGram, that comes first.	กด %1$s ค้างไว้เพื่อเลือกคุณภาพการเล่นแทนการดำเนินการตามปกติของแท็บนั้น การแตะตามปกติและแท็บอื่นๆ จะยังคงเหมือนเดิม ต้องเปิด "คุณภาพการเล่นเริ่มต้น" ไว้ หากแท็บเดียวกันนั้นตั้งไว้ให้เปิด HushGram การเปิด HushGram จะมีความสำคัญเป็นอันดับแรก
 Playback quality: %1$s. The next video uses it.	คุณภาพการเล่น: %1$s วิดีโอถัดไปจะใช้คุณภาพนี้
 Couldn't save the quality. Set it in HushGram settings.	ไม่สามารถบันทึกคุณภาพได้ โปรดตั้งค่าในการตั้งค่า HushGram
-Support HushGram	สนับสนุน HushGram
 Hide the Home tab	ซ่อนแท็บหน้าหลัก
 Takes Home off the tab bar. Your Start tab opens wherever Home would, so pick one other than Home that's on the bar, or Home stays. Restart Instagram to see the change.	นำ "หน้าหลัก" ออกจากแถบแท็บ โดยแท็บเริ่มต้นของคุณจะเปิดขึ้นในทุกที่ที่ควรจะเป็นหน้าหลัก ดังนั้นโปรดเลือกแท็บอื่นบนแถบแท็บที่ไม่ใช่หน้าหลัก มิฉะนั้นหน้าหลักจะยังคงอยู่ โปรดรีสตาร์ท Instagram เพื่อดูการเปลี่ยนแปลง
 Hide the Search tab	ซ่อนแท็บค้นหา
@@ -1948,7 +1947,6 @@ Downloading the emoji...	กำลังดาวน์โหลดอิโม�
 Couldn't download the emoji. Try again.	ไม่สามารถดาวน์โหลดอิโมจิได้ โปรดลองอีกครั้ง
 Emoji saved. Restart Instagram to see them.	บันทึกอิโมจิแล้ว รีสตาร์ท Instagram เพื่อดูการเปลี่ยนแปลง
 No color emoji in that file. Nothing changed.	ไม่มีอิโมจิแบบสีในไฟล์ดังกล่าว ไม่มีการเปลี่ยนแปลงใดๆ
-Couldn't load your emoji, so the phone's show.	ไม่สามารถโหลดอิโมจิของคุณได้ จึงจะแสดงอิโมจิของโทรศัพท์แทน
 # context: Stories settings: the Ambient light in stories switch (#420)
 Ambient light in stories	แสงรอบข้างในสตอรี่
 Fills the bands above and below a story that doesn't fill the screen with a soft glow in its own colors. Glow spread and Glow speed, under Feed, set it too.	เติมแถบด้านบนและด้านล่างของสตอรี่ที่ไม่เต็มหน้าจอด้วยแสงเรืองนุ่มนวลตามโทนสีของสตอรี่ การตั้งค่า "การกระจายของแสงเรือง" และ "ความเร็วของแสงเรือง" ในส่วนฟีดจะมีผลกับส่วนนี้ด้วยเช่นกัน

@@ -47,11 +47,23 @@ import app.hushgram.extension.shared.settings.preference.LogBufferManager;
 public class ReelDownloadTest {
     @Rule public final SettingsContextRule settingsContext = new SettingsContextRule();
 
-    @After
-    public void tearDown() throws InterruptedException {
+    private static void awaitSaves() throws InterruptedException {
         // A save a test started ends before the next test, so none of them holds a slot.
         long deadline = System.currentTimeMillis() + 10_000;
         while (MediaSave.savesInFlight() > 0 && System.currentTimeMillis() < deadline) Thread.sleep(20);
+    }
+
+    private static void drainSaveFeedback() throws InterruptedException {
+        // The refused fetch posts its own network error from MediaSave's worker.
+        awaitSaves();
+        assertEquals("the first download finished", 0, MediaSave.savesInFlight());
+        Shadows.shadowOf(Looper.getMainLooper()).idle();
+        ShadowToast.reset();
+    }
+
+    @After
+    public void tearDown() throws InterruptedException {
+        awaitSaves();
         MediaSave.policyForTests = null;
         Item.videos = null;
         Item.manifest = null;
@@ -414,7 +426,7 @@ public class ReelDownloadTest {
     /** Download audio saves the manifest's sound track, and a manifest with no sound saves nothing and says so. */
     @Test
     @Config(shadows = Item.class)
-    public void downloadAudioSavesTheSoundTrack() {
+    public void downloadAudioSavesTheSoundTrack() throws InterruptedException {
         Item.manifest = WITH_SOUND;
         refuseEveryFetch();
         Activity activity = Robolectric.buildActivity(Activity.class).setup().get();
@@ -424,10 +436,7 @@ public class ReelDownloadTest {
         assertTrue(String.valueOf(HookStatus.report()), String.valueOf(HookStatus.report()).contains("saved audio 1"));
         assertEquals("sound.mp4", Uri.parse(DashManifest.bestAudio(DashManifest.parse(WITH_SOUND)).url).getLastPathSegment());
 
-        // Drain the intentionally refused first download before checking the no-audio error.
-        Utils.awaitBackgroundTasksForTests();
-        Shadows.shadowOf(Looper.getMainLooper()).idle();
-        ShadowToast.reset();
+        drainSaveFeedback();
         Item.manifest = WITH_SOUND.replaceAll("<AdaptationSet mimeType=\"audio/mp4\">.*?</AdaptationSet>", "");
         assertTrue(ReelDownload.save(Ours.HUSHGRAM_DOWNLOAD_AUDIO, new Object(), activity));
         Shadows.shadowOf(Looper.getMainLooper()).idle();
@@ -479,7 +488,7 @@ public class ReelDownloadTest {
     /** Download full song saves the song's own file, and a reel whose song has none saves nothing and says so. */
     @Test
     @Config(shadows = Item.class)
-    public void downloadFullSongSavesTheSongsOwnFile() {
+    public void downloadFullSongSavesTheSongsOwnFile() throws InterruptedException {
         Item.manifest = WITH_SOUND;
         Item.music = true;
         Item.trackUrl = "https://scontent.cdninstagram.com/o1/v/t2/f2/m69/track.mp4";
@@ -491,7 +500,7 @@ public class ReelDownloadTest {
         assertTrue(ReelDownload.save(Ours.HUSHGRAM_DOWNLOAD_SONG, new Object(), activity));
         assertTrue(String.valueOf(HookStatus.report()), String.valueOf(HookStatus.report()).contains("saved full song 1"));
 
-        ShadowToast.reset();
+        drainSaveFeedback();
         Item.trackUrl = null;
         assertTrue(ReelDownload.save(Ours.HUSHGRAM_DOWNLOAD_SONG, new Object(), activity));
         Shadows.shadowOf(Looper.getMainLooper()).idle();

@@ -1190,7 +1190,6 @@ Tab long presses keep Instagram's own action. Choose one to pick the playback qu
 Long press %1$s to pick the playback quality instead of that tab's usual action. Normal taps and other tabs stay the same. Needs Default playback quality on. If the same tab opens HushGram, that comes first.	長按 %1$s 會選擇播放畫質，取代該分頁原本的操作。一般點擊與其他分頁不受影響。需啟用「預設播放畫質」。若同一分頁也用來開啟 HushGram，會優先開啟 HushGram。
 Playback quality: %1$s. The next video uses it.	播放畫質：%1$s。下一部開啟的影片會使用此畫質。
 Couldn't save the quality. Set it in HushGram settings.	無法儲存播放畫質，請開啟 HushGram 設定進行設定。
-Support HushGram	支持 HushGram
 Hide the Home tab	隱藏首頁分頁
 Takes Home off the tab bar. Your Start tab opens wherever Home would, so pick one other than Home that's on the bar, or Home stays. Restart Instagram to see the change.	從分頁列移除首頁。原本開啟首頁的位置會改為開啟「啟動分頁」，因此請選擇分頁列上首頁以外的分頁，否則首頁仍會保留。請重新啟動 Instagram 以套用變更。
 Hide the Search tab	隱藏搜尋分頁
@@ -1968,7 +1967,6 @@ Downloading the emoji...	正在下載表情符號...
 Couldn't download the emoji. Try again.	無法下載表情符號，請再試一次。
 Emoji saved. Restart Instagram to see them.	表情符號已儲存。請重新啟動 Instagram 以查看。
 No color emoji in that file. Nothing changed.	該檔案中沒有彩色表情符號，未做任何變更。
-Couldn't load your emoji, so the phone's show.	無法載入你的表情符號，因此顯示手機的表情符號。
 # context: Stories settings: the Ambient light in stories switch (#420)
 Ambient light in stories	限時動態環境光
 Fills the bands above and below a story that doesn't fill the screen with a soft glow in its own colors. Glow spread and Glow speed, under Feed, set it too.	用限時動態自己的顏色，以柔和光暈填滿未佔滿螢幕的限時動態上下方的空白。動態首頁裡的光暈範圍和光暈速度也會套用。

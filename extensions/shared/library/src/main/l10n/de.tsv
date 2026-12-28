@@ -1210,7 +1210,6 @@ Tab long presses keep Instagram's own action. Choose one to pick the playback qu
 Long press %1$s to pick the playback quality instead of that tab's usual action. Normal taps and other tabs stay the same. Needs Default playback quality on. If the same tab opens HushGram, that comes first.	Drücke lange auf %1$s, um statt der üblichen Tab-Aktion die Wiedergabequalität zu wählen. Normales Tippen und andere Tabs bleiben wie sie sind. Standard-Wiedergabequalität muss an sein. Öffnet derselbe Tab HushGram, hat das Vorrang.
 Playback quality: %1$s. The next video uses it.	Qualität: %1$s. Gilt ab dem nächsten Video.
 Couldn't save the quality. Set it in HushGram settings.	Qualität nicht gespeichert. Stell sie in HushGram ein.
-Support HushGram	HushGram unterstützen
 Hide the Home tab	Den Startseite-Tab ausblenden
 Takes Home off the tab bar. Your Start tab opens wherever Home would, so pick one other than Home that's on the bar, or Home stays. Restart Instagram to see the change.	Entfernt die Startseite aus der Tab-Leiste. Dein Starttab öffnet sich überall dort, wo sonst die Startseite käme. Wähle also einen anderen Starttab als die Startseite, der in der Leiste ist, sonst bleibt die Startseite. Starte Instagram neu, um die Änderung zu sehen.
 Hide the Search tab	Den Suche-Tab ausblenden
@@ -1965,7 +1964,6 @@ Downloading the emoji...	Emojis werden heruntergeladen...
 Couldn't download the emoji. Try again.	Download fehlgeschlagen. Versuch es erneut.
 Emoji saved. Restart Instagram to see them.	Emojis gespeichert. Starte Instagram neu.
 No color emoji in that file. Nothing changed.	Keine Farb-Emojis in der Datei. Nichts geändert.
-Couldn't load your emoji, so the phone's show.	Emojis nicht geladen. Du siehst die des Handys.
 # context: Stories settings: the Ambient light in stories switch (#420)
 Ambient light in stories	Umgebungslicht in Stories
 Fills the bands above and below a story that doesn't fill the screen with a soft glow in its own colors. Glow spread and Glow speed, under Feed, set it too.	Füllt die Streifen über und unter einer Story, die den Bildschirm nicht ausfüllt, mit einem weichen Leuchten in ihren eigenen Farben. Reichweite des Leuchtens und Tempo des Leuchtens unter Feed gelten auch dafür.
