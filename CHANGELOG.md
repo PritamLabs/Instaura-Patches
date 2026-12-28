@@ -1,5 +1,21 @@
 # Instaura · Release history
 
+## 1.0.8 (2026-12-28)
+
+### Navigation and Reels
+- Keep all tabs full size, even after restoring older settings. List scrolling and timed hiding on Reels work independently.
+- Choose Never or a 2, 3, 5 or 8 second delay. Tap the bottom of a Reel to bring the bar back.
+- Keep the video and seek bar in place as the bar moves. Clear status icons and the optional shade are both supported.
+
+### Settings and Cosmetics
+- Pause character effects without losing your choices. Keep side double-tap seeking out of settings and backups.
+- Improve dark control contrast, support search and translations across 14 languages.
+
+### Compatibility
+- Instagram 460.0.0.45.74 · ARM64 build 386614099 · 217 patches
+
+[Verification and rollback](https://github.com/PritamLabs/Instaura-Patches/blob/v1.0.8/docs/cosmetics-port/V1.0.8.md)
+
 ## 1.0.7 (2026-12-27)
 
 ### Performance Improvements

@@ -1,8 +1,8 @@
 {
-  "created_at": "2026-12-27T01:25:09",
-  "description": "### Performance Improvements\n- Scroll through Cosmetics with reusable preview rows. Artwork loads when a row needs to draw.\n- Stop pending animation callbacks when a row leaves the screen. Share character labels and dialog colors instead of rebuilding them for every choice.\n\n### Bug Fixes\n- Clear stale artwork if a preview fails. Returning to the row retries the preview.\n- Keep the selected label and check mark together as rows are reused.\n\n### Improvements\n- The Morphe source now includes a lavender camera icon and grouped release history. Instagram keeps its stock launcher icon by default.\n- Already on 1.0.7 RC1? The stable patch bundle is identical. No repatch is needed.\n\n### Updated App Support\n- Instagram 460.0.0.45.74 · ARM64 build 386614099 · 217 patches",
-  "download_url": "https://raw.githubusercontent.com/PritamLabs/Instaura-Patches/f23d9aeb5596a2843f4b5171f917b0ecdc3ff451/Instaura-Patches-V1.0.7.mpp",
+  "created_at": "2026-12-28T08:41:38",
+  "description": "### Navigation and Reels\n- Keep all tabs full size, even after restoring older settings. List scrolling and timed hiding on Reels work independently.\n- Choose Never or a 2, 3, 5 or 8 second delay. Tap the bottom of a Reel to bring the bar back.\n- Keep the video and seek bar in place as the bar moves. Clear status icons and the optional shade are both supported.\n\n### Settings and Cosmetics\n- Pause character effects without losing your choices. Keep side double-tap seeking out of settings and backups.\n- Improve dark control contrast, support search and translations across 14 languages.\n\n### Compatibility\n- Instagram 460.0.0.45.74 · ARM64 build 386614099 · 217 patches",
+  "download_url": "https://raw.githubusercontent.com/PritamLabs/Instaura-Patches/0c0b18bb2c2edfa36af27728780413e1925bd740/Instaura-Patches-V1.0.8.mpp",
   "signature_download_url": "",
-  "version": "1.0.7",
-  "page_url": "https://github.com/PritamLabs/Instaura-Patches/releases/tag/v1.0.7"
+  "version": "1.0.8",
+  "page_url": "https://github.com/PritamLabs/Instaura-Patches/releases/tag/v1.0.8"
 }
