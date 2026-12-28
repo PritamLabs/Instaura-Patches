@@ -78,6 +78,8 @@ public class ReelSeekBarTest {
 
     @Before
     public void enable() {
+        // Exercise the underlying renderer without the default character overlay.
+        Settings.COSMETIC_REELS.save(app.hushgram.extension.instagram.cosmetics.CharacterStyle.OFF);
         ApplicationInfo info = RuntimeEnvironment.getApplication().getApplicationInfo();
         info.flags |= ApplicationInfo.FLAG_SUPPORTS_RTL;
         BaseSettings.PAUSED.save(false);
@@ -91,6 +93,7 @@ public class ReelSeekBarTest {
 
     @After
     public void restore() {
+        Settings.COSMETIC_REELS.resetToDefault();
         activity.close();
         Settings.REEL_SEEK_BAR.resetToDefault();
         BaseSettings.PAUSED.save(false);

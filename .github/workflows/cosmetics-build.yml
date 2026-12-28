@@ -1,6 +1,12 @@
 name: Build Instaura V1.0.8
 on:
   workflow_dispatch:
+  push:
+    branches: [dev/instaura-1.0.8]
+    paths:
+      - 'extensions/**'
+      - 'patches/src/**'
+      - '.github/workflows/cosmetics-build.yml'
 permissions:
   contents: read
   packages: read
@@ -52,17 +58,17 @@ jobs:
           test -s gradle/verification-metadata.xml
       - name: Check build tools
         run: |
-          chmod +x gradlew
-          ./gradlew --version
+          git diff --exit-code --stat
+          bash ./gradlew --version
       - name: Generate patch list, compile and verify bundle
         env:
           GITHUB_TOKEN: ${{ secrets.MORPHE_PACKAGES_TOKEN || github.token }}
         run: |
-          ./gradlew --dependency-verification strict :patches:generatePatchesList :patches:buildAndroid :patches:releaseSbom --no-daemon --stacktrace
+          bash ./gradlew --dependency-verification strict :patches:generatePatchesList :patches:buildAndroid :patches:releaseSbom --no-daemon --stacktrace
       - name: Run extension unit tests (no APK fixtures)
         env:
           GITHUB_TOKEN: ${{ secrets.MORPHE_PACKAGES_TOKEN || github.token }}
-        run: ./gradlew --dependency-verification strict :extensions:instagram:testDebugUnitTest --no-daemon --stacktrace
+        run: bash ./gradlew --dependency-verification strict :extensions:instagram:testDebugUnitTest --no-daemon --stacktrace
       - name: Validate new MPP and collect outputs
         shell: bash
         run: |

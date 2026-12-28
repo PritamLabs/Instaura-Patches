@@ -112,7 +112,7 @@ public final class L10n {
         String value = lookUp(tags(context), english);
         if (value == null || !value.contains("HushGram") || english.contains("HushGram launch screen")
                 || english.contains("HushGram badge") || english.contains("HushGram's logo")) return value;
-        return value.replace("HushGram", "Instaura");
+        return value.replace("a HushGram PIN", "an Instaura PIN").replace("HushGram", "Instaura");
     }
 
     /** {@link String#format} over the translated form of {@code english}. */

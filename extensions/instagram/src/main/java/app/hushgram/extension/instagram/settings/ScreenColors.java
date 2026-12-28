@@ -255,10 +255,9 @@ public final class ScreenColors {
         title = 0xFFF8F5F8;
         summary = 0xFFAAA5AF;
         hint = 0xFF8C8792;
-        // Instagram's own blues (AccentColor.role): its link on a dark screen, 7:1 on the charcoal,
-        // and its Prism indigo button fill, which white text reads on at 5:1.
+        // Keep lavender headings. Filled controls need contrast against both charcoal and white text.
         heading = 0xFFE5B5FF;
-        accent = 0xFF79409C;
+        accent = 0xFF9556B8;
         // 3.6:1 on the cards, 4.5:1 on the black page and 3.8:1 on a dialog, with the grey knob at
         // 3.4:1 on it.
         switchOff = 0xFF737379;

@@ -55,6 +55,8 @@ public class SeekShapesTest {
 
     @Before
     public void createBar() {
+        // Exercise the underlying renderer without the default character overlay.
+        Settings.COSMETIC_STORY.save(app.hushgram.extension.instagram.cosmetics.CharacterStyle.OFF);
         Settings.SEEK_BAR_SHAPE.resetToDefault();
         bar = new SeekBar(RuntimeEnvironment.getApplication());
         bar.setPadding(16, 3, 24, 5);
@@ -62,6 +64,7 @@ public class SeekShapesTest {
 
     @After
     public void restore() {
+        Settings.COSMETIC_STORY.resetToDefault();
         PauseForTests.resume();
         Settings.SEEK_BAR_SHAPE.resetToDefault();
         SeekShapes.resetForTests();

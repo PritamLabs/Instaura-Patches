@@ -160,10 +160,10 @@ public class WaysIntoSettingsTest {
         // A tab long press was the only way in, and turning it off leaves the row as the way back.
         Settings.NAVIGATION_SETTINGS_TARGET.save(NavigationTarget.OFF);
         page.updateUIAvailability();
-        assertEquals("No other way into HushGram is on, so the row stays in Instagram's menu.",
+        assertEquals("No other way into Instaura is on, so the row stays in Instagram's menu.",
                 String.valueOf(hide.getSummary()));
         Activity activity = controller.get();
-        assertTrue("nothing else opens HushGram, yet the row went",
+        assertTrue("nothing else opens Instaura, yet the row went",
                 SettingsEntry.withSettingsRow(SettingsScreenRowTest.mainScreen(), new FrameLayout(activity))
                         instanceof android.widget.LinearLayout);
     }
@@ -178,7 +178,7 @@ public class WaysIntoSettingsTest {
         SwitchPreference shortcut = switchRow(Settings.SETTINGS_SHORTCUT.key);
         SwitchPreference hide = switchRow(Settings.HIDE_MENU_ROW.key);
         assertTrue("a shortcut the launcher never shows was kept on as the last way in", shortcut.isEnabled());
-        assertEquals("No other way into HushGram is on, so the row stays in Instagram's menu.",
+        assertEquals("No other way into Instaura is on, so the row stays in Instagram's menu.",
                 String.valueOf(hide.getSummary()));
         assertTrue("the row went with only a shortcut nobody sees left",
                 SettingsEntry.withSettingsRow(SettingsScreenRowTest.mainScreen(), new FrameLayout(controller.get()))
@@ -190,7 +190,7 @@ public class WaysIntoSettingsTest {
         page.updateUIAvailability();
         assertFalse("the pinned shortcut is the last way in, and it can still be turned off", shortcut.isEnabled());
         assertEquals(LAST, String.valueOf(shortcut.getSummary()));
-        assertFalse("the pinned shortcut opens HushGram and the row stayed",
+        assertFalse("the pinned shortcut opens Instaura and the row stayed",
                 SettingsEntry.withSettingsRow(SettingsScreenRowTest.mainScreen(), new FrameLayout(controller.get()))
                         instanceof android.widget.LinearLayout);
     }

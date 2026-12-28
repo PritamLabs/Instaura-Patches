@@ -150,7 +150,7 @@ public class SaveTextL10nTest {
 
         SaveControl.begin(context, false).end();
         NotificationChannel renamed = notifications().getNotificationChannel(SaveControl.CHANNEL);
-        assertEquals(L10nTablesForTests.of("de").get("HushGram saves"), String.valueOf(renamed.getName()));
+        assertEquals(L10nTablesForTests.of("de").get("HushGram saves").replace("HushGram", "Instaura"), String.valueOf(renamed.getName()));
         assertEquals(NotificationManager.IMPORTANCE_LOW, renamed.getImportance());
     }
 

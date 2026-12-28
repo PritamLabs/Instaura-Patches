@@ -157,7 +157,7 @@ public final class HomeMenuButton {
             ghost.setCheckable(true);
             ghost.setChecked(GhostMode.on(switches));
         }
-        menu.add(Menu.NONE, SETTINGS, Menu.NONE, L10n.t("Instaura settings"));
+        menu.add(Menu.NONE, SETTINGS, Menu.NONE, L10n.t("HushGram settings"));
         if (Settings.LOGOUT_IN_HOME_MENU.get() && logout.wired()) {
             menu.add(Menu.NONE, LOGOUT, Menu.NONE, L10n.t("Log out"));
         }

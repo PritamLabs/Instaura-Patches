@@ -60,6 +60,8 @@ public class ReelSeekThumbTest {
     private Drawable original;
 
     @Before public void createBar() {
+        // Exercise the underlying renderer without the default character overlay.
+        Settings.COSMETIC_REELS.save(app.hushgram.extension.instagram.cosmetics.CharacterStyle.OFF);
         Settings.REEL_SEEK_BAR.save(true);
         Settings.REEL_SEEK_THUMB.save(false);
         activity = Robolectric.buildActivity(Activity.class).setup().visible();
@@ -87,6 +89,7 @@ public class ReelSeekThumbTest {
     }
 
     @After public void restore() {
+        Settings.COSMETIC_REELS.resetToDefault();
         activity.close();
         Settings.REEL_SEEK_THUMB.resetToDefault();
         Settings.BIG_REEL_SEEK_BAR.resetToDefault();
@@ -864,6 +867,20 @@ public class ReelSeekThumbTest {
         refresh();
         assertSame(instagrams, bar.getProgressDrawable());
         assertEquals(0, bar.getPaddingLeft());
+    }
+
+    @Test public void defaultCharacterReusesItsTrackAndCanReturnToTheNativeBar() {
+        Drawable nativeTrack = bar.getProgressDrawable();
+        Settings.COSMETIC_REELS.resetToDefault();
+        refresh();
+        Drawable animated = bar.getProgressDrawable();
+        assertEquals("CharacterSeekDrawable", animated.getClass().getSimpleName());
+        refresh();
+        assertSame(animated, bar.getProgressDrawable());
+        Settings.COSMETIC_REELS.save(app.hushgram.extension.instagram.cosmetics.CharacterStyle.OFF);
+        refresh();
+        assertSame(nativeTrack, bar.getProgressDrawable());
+        assertSame(original, bar.getThumb());
     }
 
     private void refresh() {

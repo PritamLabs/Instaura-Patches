@@ -304,8 +304,7 @@ public class ReelOriginTest {
         Bitmap pixels = drawOnWhite(tile, mark);
         try {
             int corner = pixels.getPixel(1, 1);
-            assertTrue("the edge is the accent, not white: " + Integer.toHexString(corner),
-                    Color.blue(corner) > Color.red(corner) + 60);
+            assertEquals("the edge uses the active theme accent", mark.accent, corner);
             int dimmed = pixels.getPixel(tile.getWidth() / 2, tile.getHeight() - 20);
             assertTrue("a white thumbnail is dimmed: " + Integer.toHexString(dimmed),
                     Color.red(dimmed) < 170 && Color.red(dimmed) > 100);

@@ -145,7 +145,7 @@ public class CategoryPagesSettingsTest {
      * page shows no name (Matt, 2026-12-03), so this checks the bar too.
      */
     private String pageName() {
-        assertNotEquals("no HushGram name over a page", View.VISIBLE, toolbarTitleView().getVisibility());
+        assertNotEquals("no Instaura name over a page", View.VISIBLE, toolbarTitleView().getVisibility());
         PreferenceScreen screen = page.getPreferenceScreen();
         List<String> heroes = new ArrayList<>();
         for (int i = 0; i < screen.getPreferenceCount(); i++) {
@@ -208,7 +208,7 @@ public class CategoryPagesSettingsTest {
         assertTrue(keys.toString(), report > 2);
         assertEquals(keys.toString(), "hushgram_view_toggle", keys.get(report + 1));
         assertEquals(keys.toString(), HushgramPreferenceFragment.GRID_TOGGLE_KEY, keys.get(report + 2));
-        assertEquals("Support HushGram stays last", HushgramPreferenceFragment.SUPPORT_ROW_KEY, keys.get(keys.size() - 1));
+        assertEquals("Support Instaura stays last", HushgramPreferenceFragment.SUPPORT_ROW_KEY, keys.get(keys.size() - 1));
     }
 
     @Test @Config(qualifiers = "zh-rTW-w320dp-h480dp-mdpi")
@@ -310,9 +310,9 @@ public class CategoryPagesSettingsTest {
         List<String> rows = shown(Preference.class);
         assertTrue(rows.toString(), rows.containsAll(List.of("Settings entry", "Ads and privacy", "Feed", "Notifications",
                 "Pause and diagnostics")));
-        assertEquals("nothing opens by itself while HushGram runs normally", List.of(), shown(PreferenceCategory.class));
+        assertEquals("nothing opens by itself while Instaura runs normally", List.of(), shown(PreferenceCategory.class));
         assertNull(page.getPreferenceScreen().findPreference(BaseSettings.DEBUG.key));
-        assertTrue(categoryRow("Pause and diagnostics").getSummary().toString().contains("Pause HushGram"));
+        assertTrue(categoryRow("Pause and diagnostics").getSummary().toString().contains("Pause Instaura"));
         assertTrue(categoryRow("Ads and privacy").getSummary().toString().contains("Hide ads"));
         // Rows off the screen are still the page's own, for syncing and saved choices.
         assertNotNull(page.findPreference(Settings.HIDE_ADS.key));
@@ -439,7 +439,7 @@ public class CategoryPagesSettingsTest {
         assertNotNull(page.getPreferenceScreen().findPreference("hushgram_settings_search"));
         assertNotNull(input);
         assertSame(input, page.getView().findViewWithTag("hushgram-settings-search"));
-        assertEquals("HushGram", toolbarTitle());
+        assertEquals("Instaura", toolbarTitle());
         assertTrue(input.isShown());
         assertEquals("Search settings", input.getContentDescription());
         touchMode(input, true);
@@ -459,7 +459,7 @@ public class CategoryPagesSettingsTest {
         assertEquals(List.of("Feed"), shown(PreferenceCategory.class));
         assertSame(input, page.getView().findViewWithTag("hushgram-settings-search"));
         assertTrue(input.hasFocus());
-        assertEquals("HushGram", toolbarTitle());
+        assertEquals("Instaura", toolbarTitle());
     }
 
     @Test public void backClearsSearchWithoutCollapsingTheExpandedSections() throws Exception {
@@ -482,7 +482,7 @@ public class CategoryPagesSettingsTest {
         input = page.getView().findViewWithTag("hushgram-settings-search");
         assertNotNull(input);
         assertEquals("", input.getText().toString());
-        assertEquals("HushGram", toolbarTitle());
+        assertEquals("Instaura", toolbarTitle());
         assertFalse("the next Back closes settings", page.closeCategory());
         assertTrue(categoryRow("Feed").expanded);
         assertTrue(categoryRow("Notifications").expanded);
@@ -554,7 +554,7 @@ public class CategoryPagesSettingsTest {
                     list.getItemAtPosition(list.getFirstVisiblePosition()));
             assertEquals(top, list.getChildAt(0).getTop() - list.getPaddingTop());
             assertEquals(categories, shown(Preference.class));
-            assertEquals("HushGram", toolbarTitle());
+            assertEquals("Instaura", toolbarTitle());
         }
     }
 
@@ -702,7 +702,7 @@ public class CategoryPagesSettingsTest {
         assertEquals(List.of("Feed", "Reels"), shown(PreferenceCategory.class));
         assertTrue(categoryRow("Feed").expanded);
         assertTrue(categoryRow("Reels").expanded);
-        assertEquals("HushGram", toolbarTitle());
+        assertEquals("Instaura", toolbarTitle());
         list = page.getView().findViewById(android.R.id.list);
         assertEquals(position, list.getFirstVisiblePosition());
         assertEquals(top, list.getChildAt(0).getTop() - list.getPaddingTop());
@@ -722,7 +722,7 @@ public class CategoryPagesSettingsTest {
         assertFalse(input.isSaveEnabled());
         assertFalse(page.closeCategory());
         assertTrue(shown(Preference.class).contains("Reels"));
-        assertEquals("HushGram", toolbarTitle());
+        assertEquals("Instaura", toolbarTitle());
     }
 
     @Test public void recreationAlsoKeepsOverviewAndFlatListScroll() throws Exception {
@@ -810,7 +810,7 @@ public class CategoryPagesSettingsTest {
         assertEquals(headers, shown(Preference.class));
         assertEquals("every category folded again", List.of(), shown(PreferenceCategory.class));
         assertSame(toggle, page.getPreferenceScreen().findPreference("hushgram_view_toggle"));
-        assertEquals("HushGram", toolbarTitle());
+        assertEquals("Instaura", toolbarTitle());
         assertEquals("", page.currentPage());
         assertFalse("and the next Back closes settings", page.closeCategory());
     }
@@ -912,7 +912,7 @@ public class CategoryPagesSettingsTest {
         layoutPage();
         assertEquals(headers, shown(Preference.class));
         assertNull("the list's chips leave with the page", page.getPreferenceScreen().findPreference(CategoryStrip.KEY));
-        assertEquals("HushGram", toolbarTitle());
+        assertEquals("Instaura", toolbarTitle());
         assertFalse(page.closeCategory());
     }
 
@@ -935,7 +935,7 @@ public class CategoryPagesSettingsTest {
         assertNull("no group chips on the list", screen.findPreference(CategoryStrip.KEY));
         assertEquals("Privacy", String.valueOf(screen.findPreference("hushgram_category_group_0").getTitle()));
         assertEquals("Content", String.valueOf(screen.findPreference("hushgram_category_group_1").getTitle()));
-        assertEquals("HushGram's own settings, not named HushGram twice", "App",
+        assertEquals("Instaura's own settings, not named Instaura twice", "App",
                 String.valueOf(screen.findPreference("hushgram_category_group_4").getTitle()));
 
         page.pickGroup(CategoryGroups.CONTENT);
@@ -1076,7 +1076,7 @@ public class CategoryPagesSettingsTest {
         assertSame(own, page.getPreferenceScreen().findPreference(Settings.CATEGORY_OWN_PAGE.key));
 
         flip(own, false);
-        assertEquals("HushGram", toolbarTitle());
+        assertEquals("Instaura", toolbarTitle());
         assertTrue(categoryRow("Settings entry").expanded);
         assertTrue("what was open before comes back", categoryRow("Feed").expanded);
         assertFalse(page.closeCategory());

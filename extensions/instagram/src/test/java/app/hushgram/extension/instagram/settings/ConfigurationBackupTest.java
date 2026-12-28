@@ -146,8 +146,13 @@ public class ConfigurationBackupTest {
      */
     @Test public void everySettingButTheOnesLeftOutOnPurposeIsBackedUp() throws Exception {
         java.util.Set<String> leftOut = java.util.Set.of(Settings.RISK_NOTICE_DISMISSED.key, Settings.LOCK_AGAIN.key,
-                Settings.FRIENDS_TAB_SEEN.key, Settings.STORY_BUTTONS_BY_THUMB.key, Settings.SAVE_TREE.key);
+                Settings.FRIENDS_TAB_SEEN.key, Settings.STORY_BUTTONS_BY_THUMB.key, Settings.SAVE_TREE.key,
+                // Side-tap seeking was retired. Import must not re-enable it from an older backup.
+                Settings.STORY_DOUBLE_TAP_SKIP.key, Settings.STORY_DOUBLE_TAP_SKIP_SECONDS.key,
+                Settings.FEED_DOUBLE_TAP_SKIP.key, Settings.FEED_DOUBLE_TAP_SKIP_SECONDS.key, Settings.FEED_SKIP_ARROWS.key,
+                Settings.DOUBLE_TAP_SKIP_REELS.key, Settings.DOUBLE_TAP_SKIP_REELS_SECONDS.key, Settings.REEL_SKIP_ARROWS.key);
         java.util.Map<String, Setting<?>> eligible = ConfigurationBackup.eligible();
+        for (String key : leftOut) assertFalse(key, eligible.containsKey(key));
         java.util.List<String> missing = new java.util.ArrayList<>();
         for (Field field : Settings.class.getDeclaredFields()) {
             if (!java.lang.reflect.Modifier.isPublic(field.getModifiers())
@@ -230,7 +235,26 @@ public class ConfigurationBackupTest {
         original.edit().putString("private-session", "secret-token").commit();
         PatchFamily.inBuildForTests = EnumSet.of(PatchFamily.HIDE_ADS);
         JSONObject values = new JSONObject(new String(ConfigurationBackup.export(), StandardCharsets.UTF_8)).getJSONObject("settings");
-        assertEquals(18, values.length());
+        assertEquals(18 + 17, values.length());
+        for (Setting<?> cosmetic : new Setting<?>[] {
+                Settings.COSMETIC_FEED,
+                Settings.COSMETIC_REELS,
+                Settings.COSMETIC_STORY,
+                Settings.COSMETIC_RING,
+                Settings.COSMETIC_CHAT,
+                Settings.COSMETIC_WALLPAPER,
+                Settings.COSMETIC_REFRESH,
+                Settings.COSMETIC_VOICE,
+                Settings.COSMETIC_TYPING,
+                Settings.COSMETIC_STORY_LOOK,
+                Settings.COSMETIC_TYPING_LOOK,
+                Settings.COSMETIC_RING_SPEED,
+                Settings.COSMETIC_LIKE,
+                Settings.COSMETIC_LIKE_USE_REELS,
+                Settings.COSMETIC_SYNC,
+                Settings.COSMETIC_LIKE_FOLLOWS,
+                Settings.COSMETIC_MATCH_REEL_COLOURS,
+        }) assertTrue(cosmetic.key, values.has(cosmetic.key));
         assertFalse("#930", values.getJSONObject(Settings.SETTINGS_FOLLOW_DARK_MODE.key).getBoolean("value"));
         assertEquals("#872: the settings page's own name goes in, blank by default", "",
                 values.getJSONObject(Settings.SETTINGS_HEADER_NAME.key).getString("value"));

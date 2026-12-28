@@ -731,7 +731,7 @@ public class SaveProgressTest {
      */
     @Test
     public void aSaveWithNoNotificationSaysWhereToCancelIt() throws Exception {
-        String elsewhere = "Saving... You can cancel from Downloads in HushGram settings.";
+        String elsewhere = "Saving... You can cancel from Downloads in Instaura settings.";
         assertEquals("Saving...", startMessage());
 
         Shadows.shadowOf(notifications()).setNotificationsEnabled(false);

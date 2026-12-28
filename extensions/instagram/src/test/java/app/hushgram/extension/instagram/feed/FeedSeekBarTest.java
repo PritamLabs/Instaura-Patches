@@ -151,6 +151,8 @@ public class FeedSeekBarTest {
 
     @Before
     public void prepare() {
+        // Exercise the underlying renderer without the default character overlay.
+        Settings.COSMETIC_FEED.save(app.hushgram.extension.instagram.cosmetics.CharacterStyle.OFF);
         controller = Robolectric.buildActivity(Activity.class).setup().visible();
         Activity activity = controller.get();
         FeedSeekBar.resetForTests();
@@ -191,6 +193,7 @@ public class FeedSeekBarTest {
 
     @After
     public void restore() {
+        Settings.COSMETIC_FEED.resetToDefault();
         FeedSeekBar.resetForTests();
         SeekPreview.resetForTests();
         Settings.SEEK_BAR_SHAPE.resetToDefault();
