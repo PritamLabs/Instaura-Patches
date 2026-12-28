@@ -128,15 +128,21 @@ final class CategoryGrid extends Preference {
         GradientDrawable surface = new GradientDrawable();
         boolean open = section.expanded;
         // The open section's tile reads as selected: an accent outline over a faint accent fill.
-        surface.setColor(open ? blend(colors.card, colors.accent) : colors.card);
-        surface.setCornerRadius(Math.round(12 * density));
-        surface.setStroke(Math.round((open ? 2 : 1) * density), open ? colors.accent : colors.outline);
+        int hue = CategoryTiles.of(section);
+        int fill = open ? blend(colors.card, colors.accent) : colors.card;
+        surface.setOrientation(GradientDrawable.Orientation.TL_BR);
+        surface.setColors(new int[]{CategoryTiles.mix(fill, hue, colors.light ? 6 : 15), fill});
+        surface.setCornerRadius(Math.round(18 * density));
+        surface.setStroke(Math.round((open ? 2 : 1) * density), open ? colors.accent : CategoryTiles.mix(colors.outline, hue, 22));
         tile.setBackground(new RippleDrawable(ScreenColors.interactionRipple(colors.heading), surface, null));
 
         ImageView icon = new ImageView(context);
-        icon.setImageDrawable(SettingsIcons.icon(context, section.icon, colors.heading));
+        icon.setImageDrawable(SettingsIcons.icon(context, section.icon, Color.WHITE));
         icon.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
-        int size = Math.round(24 * density);
+        int glyphPad = Math.round(7 * density);
+        icon.setPadding(glyphPad, glyphPad, glyphPad, glyphPad);
+        icon.setBackground(CategoryTiles.tile(context, hue, 11));
+        int size = Math.round(36 * density);
         tile.addView(icon, new LinearLayout.LayoutParams(size, size));
 
         TextView title = new TextView(context);

@@ -94,9 +94,19 @@ final class CategoryTiles {
     /** A rounded square of [color] with [radiusDp] corners, as big as the view it's drawn behind. */
     static Drawable tile(Context context, int color, int radiusDp) {
         GradientDrawable tile = new GradientDrawable();
-        tile.setColor(color);
+        tile.setOrientation(GradientDrawable.Orientation.TL_BR);
+        tile.setColors(new int[]{mix(color, 0xffffffff, 18), color, mix(color, 0xff281345, 32)});
+        tile.setStroke(Math.max(1, Math.round(context.getResources().getDisplayMetrics().density * .75f)), 0x52ffffff);
         tile.setCornerRadius(radiusDp * context.getResources().getDisplayMetrics().density);
         return tile;
+    }
+
+    static int mix(int a, int b, int n) {
+        int inverse = 100 - n;
+        return android.graphics.Color.rgb(
+                (android.graphics.Color.red(a)*inverse + android.graphics.Color.red(b)*n)/100,
+                (android.graphics.Color.green(a)*inverse + android.graphics.Color.green(b)*n)/100,
+                (android.graphics.Color.blue(a)*inverse + android.graphics.Color.blue(b)*n)/100);
     }
 
     /** A row's tile. */

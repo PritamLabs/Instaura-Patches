@@ -109,6 +109,71 @@ public class SettingsHeaderLookTest {
         }
     }
 
+    @Test @Config(qualifiers = "en-rUS-w390dp-h850dp-xhdpi")
+    public void illustratedSettingsAndShortcutsRenderWithRealRows() throws Exception {
+        Settings.CATEGORY_GRID.save(true);
+        try {
+            open();
+            Context context = controller.get();
+            FrameLayout parent = new FrameLayout(context);
+            int width = Math.round(390 * context.getResources().getDisplayMetrics().density);
+            View header = laidOut(context, width, false);
+            assertTrue(header.getBackground() instanceof SettingsHeader.Panorama);
+            View search = page.findPreference("hushgram_settings_search").getView(null, parent);
+            assertNotNull(search.findViewWithTag("instaura-quick-access"));
+            CategoryGrid grid = (CategoryGrid) page.findPreference(CategoryGrid.KEY);
+            assertNotNull(grid);
+            assertTrue(grid.tiles().size() > 0);
+            View cards = grid.getView(null, parent);
+            renderPanel("Instaura-Settings.png", width, Arrays.asList(header, search, cards));
+            page.quickAccess();
+            android.app.AlertDialog menu = org.robolectric.shadows.ShadowAlertDialog.getLatestAlertDialog();
+            assertNotNull(menu);
+            var list = menu.getListView();
+            List<View> rows = new ArrayList<>();
+            for (int i = 0; i < Math.min(11, list.getAdapter().getCount()); i++) {
+                View cell = list.getAdapter().getView(i, null, list);
+                assertTrue(cell instanceof TextView);
+                assertNotNull(((TextView) cell).getCompoundDrawablesRelative()[0]);
+                rows.add(cell);
+            }
+            renderPanel("Instaura-Quick-Access.png", width, rows);
+            menu.dismiss();
+        } finally {
+            Settings.CATEGORY_GRID.resetToDefault();
+        }
+    }
+
+    private static void renderPanel(String name, int width, List<View> parts) throws Exception {
+        int total = 0;
+        for (View view : parts) {
+            view.measure(View.MeasureSpec.makeMeasureSpec(width, View.MeasureSpec.EXACTLY),
+                    View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED));
+            view.layout(0, 0, width, view.getMeasuredHeight());
+            assertTrue(view.getMeasuredHeight() > 0);
+            total += view.getMeasuredHeight();
+        }
+        Bitmap screen = Bitmap.createBitmap(width, Math.min(total, 1680), Bitmap.Config.ARGB_8888);
+        android.graphics.Canvas canvas = new android.graphics.Canvas(screen);
+        canvas.drawColor(ScreenColors.current().background);
+        for (View view : parts) {
+            int saved = canvas.save();
+            view.draw(canvas);
+            canvas.restoreToCount(saved);
+            canvas.translate(0, view.getMeasuredHeight());
+        }
+        assertTrue(screen.getHeight() > 150);
+        String destination = System.getenv("INSTAURA_UI_RENDER");
+        if (destination != null) {
+            File folder = new File(destination);
+            Files.createDirectories(folder.toPath());
+            try (var file = new java.io.FileOutputStream(new File(folder, name))) {
+                assertTrue(screen.compress(Bitmap.CompressFormat.PNG, 100, file));
+            }
+        }
+        screen.recycle();
+    }
+
     private static Context app() {
         return RuntimeEnvironment.getApplication();
     }

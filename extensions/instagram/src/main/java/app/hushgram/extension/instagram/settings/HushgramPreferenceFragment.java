@@ -2898,6 +2898,7 @@ public final class HushgramPreferenceFragment extends AbstractPreferenceFragment
                         Utils.runOnMainThread(() -> libraryPage(generation, account, entries, 0));
                     })) Utils.showToastShort(L10n.t("Couldn't start that. Try again."));
                 }).setNegativeButton(L10n.t("Close"), null));
+        DialogChoices.illustrate(libraryDialog, SettingsIcons.GRID, SettingsIcons.STORIES, SettingsIcons.REELS, SettingsIcons.PLAYBACK);
     }
 
     private void libraryPage(int generation, String account, List<DownloadHistory.LibraryItem> entries, int from) {
@@ -2966,6 +2967,8 @@ public final class HushgramPreferenceFragment extends AbstractPreferenceFragment
         SearchRow source = search;
         SearchFilter filter = new SearchFilter(searchQuery.trim().split("\\s+"));
         List<String> items = new ArrayList<>();
+        List<String> icons = new ArrayList<>(java.util.Arrays.asList(SettingsIcons.PATCHED,
+                SettingsIcons.PAUSE, SettingsIcons.WRITING, SettingsIcons.SEARCH, SettingsIcons.EXPORT));
         items.add(L10n.t("On") + "  ·  is:on");
         items.add(L10n.t("Off") + "  ·  is:off");
         items.add((filter.titles ? "✓ " : "") + L10n.t("Titles only") + "  ·  title:");
@@ -2978,30 +2981,40 @@ public final class HushgramPreferenceFragment extends AbstractPreferenceFragment
         if (unlocked) {
             for (String key : pinned) {
                 items.add("★ " + quickLabel(rows.get(key)));
+                icons.add(SettingsIcons.LIKE);
                 actions.add(() -> quickFind(rows.get(key)));
             }
             items.add(L10n.t("Pin settings"));
+            icons.add(SettingsIcons.LIKE);
             actions.add(() -> editPins(rows, pinned));
             items.add(L10n.t("Recently changed"));
+            icons.add(SettingsIcons.UPDATES);
             actions.add(() -> quickList(rows, false));
             items.add(L10n.t("Modified settings") + " · is:changed");
+            icons.add(SettingsIcons.TOOLS);
             actions.add(() -> { searchSettings(filter.with(5)); source.refresh(); });
             items.add(L10n.t("Reset to defaults") + " · 1");
+            icons.add(SettingsIcons.SETTINGS);
             actions.add(() -> quickList(rows, true));
             if (ghostMode != null) {
                 items.add(L10n.t("Ghost mode"));
+                icons.add(SettingsIcons.HIDDEN);
                 actions.add(() -> quickFind(ghostMode));
             }
             if (downloads != null) {
                 items.add(L10n.t("Download library"));
+                icons.add(SettingsIcons.DOWNLOADS);
                 actions.add(this::openLibrary);
             }
         }
         for (var entry : searchableRows.entrySet()) {
             CharSequence title = entry.getKey().getTitle();
-            if (title != null && title.length() > 0 && !entry.getValue().isEmpty()) items.add(title.toString());
+            if (title != null && title.length() > 0 && !entry.getValue().isEmpty()) {
+                items.add(title.toString());
+                icons.add(entry.getKey() instanceof Heading ? ((Heading) entry.getKey()).icon : SettingsIcons.SETTINGS);
+            }
         }
-        show(new AlertDialog.Builder(themed(getActivity())).setTitle(L10n.t("Quick access"))
+        AlertDialog menu = show(new AlertDialog.Builder(themed(getActivity())).setTitle(L10n.t("Quick access"))
                 .setItems(items.toArray(new String[0]), (dialog, which) -> {
                     if (!isResumed() || source != search || !source.isEnabled() || MessagesLock.locked()) return;
                     if (which == 4) {
@@ -3016,6 +3029,7 @@ public final class HushgramPreferenceFragment extends AbstractPreferenceFragment
                     searchSettings(query);
                     source.refresh();
                 }).setNegativeButton(L10n.t("Cancel"), null), unlocked);
+        DialogChoices.illustrate(menu, icons.toArray(new String[0]));
     }
 
     void searchSettings(String query) {
@@ -3803,12 +3817,13 @@ public final class HushgramPreferenceFragment extends AbstractPreferenceFragment
         }
         String[] actions = { L10n.t("Instaura defaults"), L10n.t("Export shareable settings"),
                 L10n.t("Preview and merge") };
-        show(new AlertDialog.Builder(themed(getActivity())).setTitle(L10n.t("Smart backup"))
+        AlertDialog backupChoices = show(new AlertDialog.Builder(themed(getActivity())).setTitle(L10n.t("Smart backup"))
                 .setItems(actions, (dialog, which) -> {
                     if (!isResumed() || !asyncChangesAllowed() || documentRequest != 0 || changingConfiguration) return;
                     if (which == 0) loadPreview(null);
                     else pickConfiguration(which == 2, true);
                 }).setNegativeButton(L10n.t("Cancel"), null));
+        DialogChoices.illustrate(backupChoices, SettingsIcons.SETTINGS, SettingsIcons.EXPORT, SettingsIcons.LAYOUT);
     }
 
     private void loadPreview(@Nullable Uri uri) {
@@ -5538,10 +5553,16 @@ public final class HushgramPreferenceFragment extends AbstractPreferenceFragment
             }
             Button quick = (Button) row.findViewWithTag("instaura-quick-access");
             if (quick != null) {
-                android.graphics.drawable.Drawable menu = SettingsIcons.icon(context, SettingsIcons.MENU, colors.heading);
+                android.graphics.drawable.Drawable menu = SettingsIcons.icon(context, SettingsIcons.GRID, android.graphics.Color.WHITE);
                 menu.setBounds(0, 0, size, size);
                 quick.setCompoundDrawablesRelative(menu, null, null, null);
                 ScreenColors.styleIconAction(quick);
+                int pad = Math.round(5 * context.getResources().getDisplayMetrics().density);
+                quick.setBackground(new android.graphics.drawable.RippleDrawable(
+                        ScreenColors.interactionRipple(colors.heading),
+                        new android.graphics.drawable.InsetDrawable(CategoryTiles.tile(context, 0xff8549a9, 13), pad), null));
+                int space = Math.round(14 * context.getResources().getDisplayMetrics().density);
+                quick.setPaddingRelative(space, 0, space, 0);
             }
             View clear = row.findViewWithTag(SEARCH_CLEAR);
             if (clear instanceof Button) {
@@ -5568,9 +5589,9 @@ public final class HushgramPreferenceFragment extends AbstractPreferenceFragment
             for (boolean focused : new boolean[]{true, false}) {
                 android.graphics.drawable.GradientDrawable surface = new android.graphics.drawable.GradientDrawable();
                 surface.setColor(colors.rows);
-                surface.setCornerRadius(Math.round(12 * density));
+                surface.setCornerRadius(Math.round(18 * density));
                 if (focused) surface.setStroke(Math.max(1, Math.round(2 * density)), colors.heading);
-                else if (colors.flat) surface.setStroke(Math.round(density), colors.outline);
+                else surface.setStroke(Math.round(density), colors.flat ? colors.outline : CategoryTiles.mix(colors.outline, colors.heading, 18));
                 states.addState(focused ? new int[]{android.R.attr.state_focused} : new int[]{},
                         new android.graphics.drawable.InsetDrawable(surface, inset, gap, inset, gap));
             }

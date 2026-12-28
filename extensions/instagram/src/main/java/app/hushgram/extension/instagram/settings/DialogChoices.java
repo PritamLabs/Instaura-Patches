@@ -24,6 +24,46 @@ import android.widget.TextView;
 /** Styles the framework's real list rows without replacing selection or checkbox behavior. */
 final class DialogChoices extends BaseAdapter {
     private final ListAdapter source;
+    private String[] artwork;
+
+    static void illustrate(android.app.AlertDialog dialog, String... icons) {
+        if (dialog == null) return;
+        ListView list = dialog.getListView();
+        if (list == null || !(list.getAdapter() instanceof DialogChoices)) return;
+        DialogChoices choices = (DialogChoices) list.getAdapter();
+        if (icons.length != choices.getCount()) return;
+        choices.artwork = icons.clone();
+        list.invalidateViews();
+    }
+
+    private void decorate(TextView choice, int position, float density) {
+        String glyph = artwork[position];
+        int size = Math.round(34 * density);
+        int inset = Math.round(7 * density);
+        int[] palette = {0xff397f68, 0xff70688a, 0xff7058c3, 0xff326fae, 0xffa04487,
+                0xffb85b38, 0xff4d65be, 0xff8652b2, 0xffb45071, 0xff297f89};
+        int hue = palette[position % palette.length];
+        android.graphics.drawable.LayerDrawable icon = new android.graphics.drawable.LayerDrawable(
+                new android.graphics.drawable.Drawable[]{
+                        CategoryTiles.tile(choice.getContext(), hue, 11),
+                        SettingsIcons.icon(choice.getContext(), glyph, android.graphics.Color.WHITE)});
+        icon.setLayerInset(1,inset,inset,inset,inset);
+        icon.setBounds(0,0,size,size);
+        choice.setCompoundDrawablesRelative(icon,null,null,null);
+        choice.setCompoundDrawablePadding(Math.round(13 * density));
+        choice.setMinHeight(Math.round(62 * density));
+        choice.setGravity(android.view.Gravity.START | android.view.Gravity.CENTER_VERTICAL);
+        GradientDrawable base = new GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT,
+                new int[]{CategoryTiles.mix(colors.rows, hue, colors.light ? 6 : 18),colors.rows});
+        base.setStroke(Math.max(1,Math.round(.8f*density)),colors.interactionOutline(
+                CategoryTiles.mix(colors.outline,hue,20)));
+        base.setCornerRadius(16*density);
+        int side = Math.round(14*density), gap = Math.round(3*density);
+        choice.setBackground(new RippleDrawable(ripple,new InsetDrawable(base,side,gap,side,gap),null).mutate());
+        choice.setPaddingRelative(Math.round(28*density),Math.round(11*density),
+                Math.round(26*density),Math.round(11*density));
+    }
+
     private final ScreenColors colors;
 
     private final ColorStateList indicator, titleColors, ripple;
@@ -102,6 +142,10 @@ final class DialogChoices extends BaseAdapter {
                 return row;
             }
             choice.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
+            if (artwork != null && position < artwork.length) {
+                decorate(choice, position, density);
+                return row;
+            }
             int gap = Math.round(4 * density);
             int side = Math.round(18 * density);
             choice.setMinHeight(Math.round(48 * density) + 2 * gap);

@@ -6,6 +6,15 @@ package app.hushgram.extension.instagram.settings;
 
 import android.content.Context;
 import android.graphics.Bitmap;
+import android.graphics.Canvas;
+import android.graphics.Color;
+import android.graphics.LinearGradient;
+import android.graphics.Paint;
+import android.graphics.Path;
+import android.graphics.RadialGradient;
+import android.graphics.Rect;
+import android.graphics.RectF;
+import android.graphics.Shader;
 import android.graphics.BitmapFactory;
 import android.graphics.Typeface;
 import android.graphics.drawable.BitmapDrawable;
@@ -44,6 +53,131 @@ import app.hushgram.extension.shared.Utils;
  * name shows HushGram.
  */
 final class SettingsHeader extends Preference {
+    /** Vector twilight panorama. Geometry is cached per header size, with no timer or network assets. */
+    static final class Panorama extends Drawable {
+        final boolean light;
+        private final float dp;
+        private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
+        private final RectF panel = new RectF();
+        private final Path frame = new Path(), far = new Path(), near = new Path(), trees = new Path();
+        private Shader sky, glow, moon, shade;
+        private float x, y, r;
+        private int opacity = 255;
+        private static final float[] STARS = {
+                .59f,.22f, .68f,.45f, .72f,.18f, .78f,.32f, .81f,.12f, .91f,.21f,
+                .94f,.41f, .96f,.19f, .63f,.56f, .52f,.12f, .74f,.55f, .66f,.24f
+        };
+
+        Panorama(float dp, boolean light) {
+            this.dp = dp;
+            this.light = light;
+        }
+
+        @Override protected void onBoundsChange(Rect bounds) {
+            float w = bounds.width(), h = bounds.height();
+            if (w <= 0 || h <= 0) return;
+            panel.set(12 * dp, 3 * dp, w - 12 * dp, h - dp);
+            frame.reset();
+            frame.addRoundRect(panel, 18 * dp, 18 * dp, Path.Direction.CW);
+            x = w * .84f;
+            y = h * .43f;
+            r = Math.min(h * .22f, w * .051f);
+            sky = new LinearGradient(0, 0, 0, h, light
+                    ? new int[]{0xffc5c4ff,0xffedc9ff,0xffffddc9}
+                    : new int[]{0xff26205a,0xff8057bd,0xffffa7bc}, null, Shader.TileMode.CLAMP);
+            glow = new RadialGradient(x, y, r * 2.6f, 0xbffff3d3, 0x00ffacc6, Shader.TileMode.CLAMP);
+            moon = new LinearGradient(x,y-r,x,y+r,0xfffffff8,0xffffc7bb,Shader.TileMode.CLAMP);
+            int base = light ? 0xfff2ebff : 0xff201834;
+            shade = new LinearGradient(0, 0, w, 0, new int[]{base, base, base & 0x00ffffff},
+                    new float[]{0,.43f,.81f}, Shader.TileMode.CLAMP);
+            ridge(far, w, h, new float[]{.38f,.9f,.56f,.59f,.61f,.65f,.695f,.37f,.72f,.46f,
+                    .75f,.43f,.825f,.71f,.92f,.39f,1,.64f});
+            ridge(near, w, h, new float[]{.35f,.94f,.56f,.69f,.62f,.74f,.69f,.61f,
+                    .79f,.88f,.85f,.78f,.93f,.59f,1,.71f});
+            trees.reset();
+            for (int i = 0; i < 38; i++) {
+                float t = .59f + i * .0102f;
+                float foot = h * (.96f - Math.max(0,t-.81f)*1.32f);
+                float size = h * (.06f + (i * 17 % 13) * .009f + (i == 33 ? .18f : 0));
+                float cx = w*t;
+                for (int j = 0; j < 3; j++) {
+                    float top = foot - size + j * size * .22f;
+                    float width = size * (.11f + j * .042f);
+                    trees.moveTo(cx,top);
+                    trees.lineTo(cx-width,top + size*.53f);
+                    trees.lineTo(cx+width,top + size*.53f);
+                    trees.close();
+                }
+                trees.addRect(cx-size*.03f,foot-size*.2f,cx+size*.03f,h,Path.Direction.CW);
+            }
+        }
+
+        private static void ridge(Path path, float w, float h, float[] points) {
+            path.reset();
+            path.moveTo(0,h);
+            for (int i=0;i<points.length;i+=2) path.lineTo(w*points[i],h*points[i+1]);
+            path.lineTo(w,h);
+            path.close();
+        }
+
+        @Override public void draw(Canvas canvas) {
+            if (sky == null || panel.isEmpty()) return;
+            int saved = canvas.save();
+            canvas.translate(getBounds().left, getBounds().top);
+            float w = getBounds().width(), h = getBounds().height();
+            if (getLayoutDirection() == View.LAYOUT_DIRECTION_RTL) canvas.scale(-1,1,w/2,h/2);
+            canvas.clipPath(frame);
+            paint.setStyle(Paint.Style.FILL);
+            paint.setShader(sky);
+            paint.setAlpha(opacity);
+            canvas.drawRect(panel,paint);
+            paint.setShader(glow);
+            canvas.drawCircle(x,y,r*2.6f,paint);
+            paint.setShader(moon);
+            canvas.drawCircle(x,y,r,paint);
+            paint.setShader(null);
+            paint.setColor(Color.WHITE);
+            paint.setAlpha(opacity);
+            for (int i=0;i<STARS.length;i+=2) {
+                float sx = w*STARS[i], sy = h*STARS[i+1];
+                canvas.drawCircle(sx,sy,dp*(i%3==0 ? 1 : .55f),paint);
+                if (i == 4 || i == 10) {
+                    paint.setStrokeWidth(.65f*dp);
+                    canvas.drawLine(sx-2*dp,sy,sx+2*dp,sy,paint);
+                    canvas.drawLine(sx,sy-3*dp,sx,sy+3*dp,paint);
+                }
+            }
+            paint.setColor(light ? 0xffb69adc : 0xff614591);
+            paint.setAlpha(opacity);
+            canvas.drawPath(far,paint);
+            paint.setColor(light ? 0xff9878bc : 0xff372564);
+            paint.setAlpha(opacity);
+            canvas.drawPath(near,paint);
+            paint.setColor(light ? 0xff785baa : 0xff201633);
+            paint.setAlpha(opacity);
+            canvas.drawPath(trees,paint);
+            paint.setShader(shade);
+            canvas.drawRect(panel,paint);
+            paint.setShader(null);
+            paint.setStyle(Paint.Style.STROKE);
+            paint.setStrokeWidth(1.6f*dp);
+            paint.setColor(light ? 0x443f235c : 0x55e5b5ff);
+            canvas.drawPath(frame,paint);
+            canvas.restoreToCount(saved);
+        }
+
+        @Override public void setAlpha(int alpha) { opacity = alpha; invalidateSelf(); }
+        @Override public void setColorFilter(android.graphics.ColorFilter filter) { paint.setColorFilter(filter); invalidateSelf(); }
+        @Override public int getOpacity() { return android.graphics.PixelFormat.TRANSLUCENT; }
+    }
+
+    static void decorate(View view, ScreenColors colors) {
+        Drawable prior = view.getBackground();
+        if (!(prior instanceof Panorama) || ((Panorama) prior).light != colors.light) {
+            view.setBackground(new Panorama(view.getResources().getDisplayMetrics().density, colors.light));
+        }
+    }
+
     static final String KEY = "hushgram_settings_header";
     /** Tags of its parts, for the tests. */
     static final String ICON = "hushgram-header-icon";
@@ -117,6 +251,7 @@ final class SettingsHeader extends Preference {
         float density = context.getResources().getDisplayMetrics().density;
         ScreenColors colors = ScreenColors.current();
         LinearLayout row = new LinearLayout(context);
+        decorate(row, colors);
         row.setOrientation(LinearLayout.HORIZONTAL);
         row.setGravity(Gravity.CENTER_VERTICAL);
         int side = Math.round(sideDp(colors) * density);
@@ -158,7 +293,7 @@ final class SettingsHeader extends Preference {
                 L10n.isolate(Utils.getPatchesReleaseVersion()), L10n.isolate(Utils.getAppVersionName())));
         // Two lines at most at the usual sizes, and never cut short: larger text wraps it further.
         version.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13);
-        version.setTextColor(colors.summary);
+        version.setTextColor(colors.light ? 0xff443456 : 0xffe4d5fb);
         version.setTextAlignment(View.TEXT_ALIGNMENT_VIEW_START);
         text.addView(version, new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
@@ -177,6 +312,7 @@ final class SettingsHeader extends Preference {
         View icon = view.findViewWithTag(ICON);
         if (icon instanceof ImageView) ((ImageView) icon).setImageDrawable(logo(context, ScreenColors.current()));
         ScreenColors colors = ScreenColors.current();
+        decorate(view, colors);
         View name = view.findViewWithTag(NAME);
         if (name instanceof TextView) {
             ((TextView) name).setText(name());
@@ -184,7 +320,7 @@ final class SettingsHeader extends Preference {
         }
         // A look flipped since: the list draws this row into the view it drew before.
         View version = view.findViewWithTag(VERSION);
-        if (version instanceof TextView) ((TextView) version).setTextColor(colors.summary);
+        if (version instanceof TextView) ((TextView) version).setTextColor(colors.light ? 0xff443456 : 0xffe4d5fb);
         int side = Math.round(sideDp(colors) * context.getResources().getDisplayMetrics().density);
         view.setPaddingRelative(side, view.getPaddingTop(), side, view.getPaddingBottom());
     }
