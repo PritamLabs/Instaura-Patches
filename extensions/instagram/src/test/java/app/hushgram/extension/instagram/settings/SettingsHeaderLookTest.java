@@ -111,9 +111,15 @@ public class SettingsHeaderLookTest {
 
     @Test @Config(qualifiers = "en-rUS-w390dp-h850dp-xhdpi")
     public void illustratedSettingsAndShortcutsRenderWithRealRows() throws Exception {
-        Settings.CATEGORY_GRID.save(true);
+        app().getApplicationInfo().targetSdkVersion = 37;
+        Settings.CATEGORY_GRID.save(false);
+        Settings.CATEGORY_PAGES.save(true);
         try {
             open();
+            Settings.CATEGORY_PAGES.save(true);
+            Settings.CATEGORY_GRID.save(true);
+            page.filterSettings();
+            ShadowLooper.idleMainLooper();
             Context context = controller.get();
             FrameLayout parent = new FrameLayout(context);
             int width = Math.round(390 * context.getResources().getDisplayMetrics().density);
@@ -121,7 +127,7 @@ public class SettingsHeaderLookTest {
             assertTrue(header.getBackground() instanceof SettingsHeader.Panorama);
             View search = page.findPreference("hushgram_settings_search").getView(null, parent);
             assertNotNull(search.findViewWithTag("instaura-quick-access"));
-            CategoryGrid grid = (CategoryGrid) page.findPreference(CategoryGrid.KEY);
+            CategoryGrid grid = (CategoryGrid) page.getPreferenceScreen().findPreference(CategoryGrid.KEY);
             assertNotNull(grid);
             assertTrue(grid.tiles().size() > 0);
             View cards = grid.getView(null, parent);
@@ -141,6 +147,7 @@ public class SettingsHeaderLookTest {
             menu.dismiss();
         } finally {
             Settings.CATEGORY_GRID.resetToDefault();
+            Settings.CATEGORY_PAGES.resetToDefault();
         }
     }
 
