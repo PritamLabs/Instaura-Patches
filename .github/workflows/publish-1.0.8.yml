@@ -1,0 +1,52 @@
+name: Publish verified Instaura 1.0.8
+on:
+  push:
+    branches: [publish/instaura-1.0.8]
+    paths: ['.github/workflows/publish-1.0.8.yml']
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    if: github.repository == 'PritamLabs/Instaura-Patches'
+    env:
+      TARGET: 8549a43a18f520e3de2a0d74fb26f2e5f214b9b3
+      BUNDLE: Instaura-Patches-V1.0.8.mpp
+      DIGEST: b841beb9fa9e43f2c09cd820e66c13c46f5415cb7af4bc8749c04e126319b223
+      SOURCE: https://raw.githubusercontent.com/PritamLabs/Instaura-Patches/0c0b18bb2c2edfa36af27728780413e1925bd740/Instaura-Patches-V1.0.8.mpp
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: 8549a43a18f520e3de2a0d74fb26f2e5f214b9b3
+          persist-credentials: false
+      - name: Verify public Morphe download and compiled security controls
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$TARGET"
+          test "$(jq -r .download_url patches-bundle.json)" = "$SOURCE"
+          test "$(jq -r .sha256 instaura-candidate.json)" = "$DIGEST"
+          curl --fail --silent --show-error --location --retry 4 "$SOURCE" -o "$BUNDLE"
+          curl --fail --silent --show-error --location --retry 4 "$SOURCE.sha256" -o "$BUNDLE.sha256"
+          echo "$DIGEST  $BUNDLE" | sha256sum -c -
+          sha256sum -c "$BUNDLE.sha256"
+          python3 -I scripts/verify-security-dex.py "$BUNDLE"
+      - name: Publish only after checking both draft assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: PritamLabs/Instaura-Patches
+        run: |
+          set -euo pipefail
+          test "$(gh api repos/$GH_REPO/commits/main --jq .sha)" = "25fe61c76fd8fdffcda7e5ac018e4686d404e618"
+          test "$(gh api repos/$GH_REPO/commits/dev/instaura-1.0.8 --jq .sha)" = "b18279b48d1c328032c97c25fe49a54d72e5442b"
+          test "$(gh api repos/$GH_REPO/releases/latest --jq .tag_name)" = v1.0.7
+          { echo '[Download MPP](https://github.com/PritamLabs/Instaura-Patches/releases/download/v1.0.8/Instaura-Patches-V1.0.8.mpp) · [SHA-256](https://github.com/PritamLabs/Instaura-Patches/releases/download/v1.0.8/Instaura-Patches-V1.0.8.mpp.sha256)'
+            tail -n +2 docs/cosmetics-port/V1.0.8.md
+          } > "$RUNNER_TEMP/notes.md"
+          gh release create v1.0.8 "$BUNDLE" "$BUNDLE.sha256" --draft --target "$TARGET" --title "Instaura 1.0.8 · Navigation and Cosmetics" --notes-file "$RUNNER_TEMP/notes.md"
+          gh release download v1.0.8 --dir "$RUNNER_TEMP/check"
+          cmp "$BUNDLE" "$RUNNER_TEMP/check/$BUNDLE"
+          cmp "$BUNDLE.sha256" "$RUNNER_TEMP/check/$BUNDLE.sha256"
+          gh release edit v1.0.8 --draft=false --latest
+          curl --fail --silent --show-error --location --retry 4 "https://github.com/$GH_REPO/releases/download/v1.0.8/$BUNDLE" -o "$RUNNER_TEMP/published.mpp"
+          cmp "$BUNDLE" "$RUNNER_TEMP/published.mpp"
