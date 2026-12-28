@@ -2322,15 +2322,11 @@ public class GlassTabBarTest {
                 + Math.abs(Color.blue(one) - Color.blue(other));
     }
 
-    /**
-     * #65: the compact row keeps the tab you're on, in a circle at the pill's start, and Search in its circle. The
-     * other tabs fade and take no touches, the middle shows what's behind, and a slide can't start there. Grown
-     * back, every tab is where it was. With Search open there's nothing to shrink to.
-     */
+    /** With Search separated, a shrink request must leave the other tabs visible and in place. */
     @Test
     @GraphicsMode(GraphicsMode.Mode.NATIVE)
     @Config(sdk = 29, qualifiers = "en-rUS-w411dp-h891dp-xhdpi")
-    public void theCompactRowKeepsTheOpenTabAndSearchAndGrowsBackWhole() throws Exception {
+    public void liquidPillDoesNotCollapseToTheActiveTabAndSearch() throws Exception {
         GlassTabBar.animationsOnForTests = false;
         for (boolean rtl : new boolean[]{false, true}) {
             try (GlassHost host = new GlassHost(Color.BLACK, true, GlassHeight.STANDARD, rtl, false)) {
@@ -2350,28 +2346,14 @@ public class GlassTabBarTest {
                 for (int i = 0; i < spread.length; i++) spread[i] = shownMiddle(host.bar.getChildAt(i));
 
                 GlassScrollHide.Shrinker shrinker = (GlassScrollHide.Shrinker) glass;
-                assertTrue(shrinker.shrink(true, false));
+                assertFalse(where + ": compact mode is unavailable", shrinker.shrink(true, false));
                 host.frame();
-                float size = holder.height();
-                float start = rtl ? holder.right - size / 2f : holder.left + size / 2f;
-                assertEquals(where + ": the open tab sits in the circle at the start", start, shownMiddle(reels), 1f);
-                assertEquals(where + ": Search stays in its circle", circle.centerX(), shownMiddle(search), 1f);
-                for (int i : new int[]{0, 2, 4}) {
-                    View tab = host.bar.getChildAt(i);
-                    assertEquals(where + ": tab " + i + " faded", 0f, tab.getAlpha(), 0f);
-                    assertEquals(where + ": tab " + i + " takes no touch", View.INVISIBLE, tab.getVisibility());
-                }
-                assertFalse(where + ": no slide on the compact row", ((GlassTabSlide.Host) glass).onPill(start, holder.centerY()));
-                try (Pixels pixels = host.background()) {
-                    int y = Math.round(holder.centerY());
-                    assertEquals(where + ": the middle shows what's behind", 0,
-                            Color.alpha(pixels.bitmap.getPixel(Math.round(holder.centerX()), y)));
-                    assertTrue(where + ": the open tab's circle is drawn", Color.alpha(pixels.bitmap.getPixel(Math.round(start), y)) > 200);
-                    assertTrue(where + ": Search's circle is drawn", Color.alpha(pixels.bitmap.getPixel(Math.round(circle.centerX()), y)) > 200);
-                }
-                host.capture("liquid-compact-" + where);
-
-                assertTrue(shrinker.shrink(false, false));
+                assertEquals(where, holder, ReflectionHelpers.<RectF>getField(glass, "holder"));
+                assertEquals(where, circle, ReflectionHelpers.<RectF>getField(glass, "circle"));
+                assertEquals(spread.length, host.bar.getChildCount());
+                assertEquals(1f, host.bar.getScaleX(), 0f);
+                assertEquals(1f, host.bar.getScaleY(), 0f);
+                assertFalse(shrinker.shrink(false, false));
                 host.frame();
                 for (int i = 0; i < spread.length; i++) {
                     View tab = host.bar.getChildAt(i);
@@ -2386,16 +2368,11 @@ public class GlassTabBarTest {
         }
     }
 
-    /**
-     * #875: with Keep Search in the pill on, the liquid look leaves Search in the round pill with the other tabs,
-     * every tab where Instagram put it and no circle beside the pill, so the pill's end shows no gap. The compact
-     * row shrinks to a circle round the tab you're on, Search included, with the rest faded and out of a touch's
-     * reach, and grown back every tab is where it was. Right to left too.
-     */
+    /** Keeping Search inside the pill preserves the full row in both layout directions. */
     @Test
     @GraphicsMode(GraphicsMode.Mode.NATIVE)
     @Config(sdk = 29, qualifiers = "en-rUS-w411dp-h891dp-xhdpi")
-    public void keepSearchInThePillLeavesNoCircleAndTheCompactRowShrinksRoundSearch() throws Exception {
+    public void searchInThePillKeepsAllTabsVisible() throws Exception {
         GlassTabBar.animationsOnForTests = false;
         for (boolean rtl : new boolean[]{false, true}) {
             try (GlassHost host = new GlassHost(Color.BLACK, true, GlassHeight.STANDARD, rtl, false)) {
@@ -2435,25 +2412,14 @@ public class GlassTabBarTest {
                 assertTrue(search.performClick());
                 host.frame();
                 GlassScrollHide.Shrinker shrinker = (GlassScrollHide.Shrinker) glass;
-                assertTrue(where + ": Search open, the compact row still comes", shrinker.shrink(true, false));
+                assertFalse(where + ": compact mode is unavailable", shrinker.shrink(true, false));
                 host.frame();
-                float size = holder.height();
-                float start = rtl ? holder.right - size / 2f : holder.left + size / 2f;
-                assertEquals(where + ": Search sits in the circle at the start", start, shownMiddle(search), 1f);
-                for (int i : new int[]{0, 2, 3, 4}) {
-                    View tab = host.bar.getChildAt(i);
-                    assertEquals(where + ": tab " + i + " faded", 0f, tab.getAlpha(), 0f);
-                    assertEquals(where + ": tab " + i + " takes no touch", View.INVISIBLE, tab.getVisibility());
-                }
-                try (Pixels pixels = host.background()) {
-                    int y = Math.round(holder.centerY());
-                    assertEquals(where + ": the middle shows what's behind", 0,
-                            Color.alpha(pixels.bitmap.getPixel(Math.round(holder.centerX()), y)));
-                    assertTrue(where + ": Search's circle is drawn", Color.alpha(pixels.bitmap.getPixel(Math.round(start), y)) > 200);
-                }
-                host.capture("liquid-search-in-pill-compact-" + where);
-
-                assertTrue(shrinker.shrink(false, false));
+                assertEquals(where, holder, ReflectionHelpers.<RectF>getField(glass, "holder"));
+                assertEquals(where, circle, ReflectionHelpers.<RectF>getField(glass, "circle"));
+                assertEquals(spread.length, host.bar.getChildCount());
+                assertEquals(1f, host.bar.getScaleX(), 0f);
+                assertEquals(1f, host.bar.getScaleY(), 0f);
+                assertFalse(shrinker.shrink(false, false));
                 host.frame();
                 for (int i = 0; i < spread.length; i++) {
                     View tab = host.bar.getChildAt(i);
@@ -2625,7 +2591,7 @@ public class GlassTabBarTest {
                 GlassScrollHide.Shrinker shrinker = (GlassScrollHide.Shrinker) host.glass();
                 if (on) {
                     assertTrue("on, Search moved", host.bar.getChildAt(1).getTranslationX() != 0f);
-                    assertTrue(shrinker.shrink(true, true));
+                    assertFalse(shrinker.shrink(true, true));
                     host.frame();
                     BaseSettings.PAUSED.save(true);
                     PauseForTests.pause(HushgramPause.Reason.SWITCH);
@@ -2644,10 +2610,7 @@ public class GlassTabBarTest {
         }
     }
 
-    /**
-     * Keep the pill full size (#256): with the liquid look on, a scroll down still shrinks the bar unless the
-     * switch is on, and then nothing watches the scroll at all while the slide-away and Reels wait are off.
-     */
+    /** An older backup must not turn the liquid bar into a single circle. */
     @Test
     @Config(sdk = 29, qualifiers = "en-rUS-w411dp-h891dp-xhdpi")
     public void keepThePillFullSizeLeavesTheScrollAlone() {
@@ -2660,24 +2623,18 @@ public class GlassTabBarTest {
                 GlassTabBar.apply(host.activity);
                 host.frame();
                 GlassScrollHide hide = ReflectionHelpers.getField(host.glass(), "scrollHide");
-                if (keep) {
-                    assertNull("kept full size, no scroll watcher", hide);
-                } else {
-                    assertNotNull("liquid, the scroll shrinks the bar", hide);
-                    assertSame(host.glass(), ReflectionHelpers.getField(hide, "shrinker"));
-                }
+                assertNull("no scroll watcher for either legacy preference", hide);
+                assertFalse(((GlassScrollHide.Shrinker) host.glass()).shrink(true, true));
+                assertEquals(1f, host.bar.getScaleX(), 0f);
+                assertEquals(1f, host.bar.getScaleY(), 0f);
             }
         }
     }
 
-    /**
-     * Shrink the pill as you scroll (#638): without the liquid look, the switch has a scroll down make the whole
-     * standard pill smaller toward its bottom edge and a scroll up bring it back, every tab kept. Off, or paused,
-     * nothing shrinks, and Hide the tab bar as you scroll takes over.
-     */
+    /** Ignore the retired scale setting while keeping the separate hide-on-scroll gesture. */
     @Test
     @Config(sdk = 29, qualifiers = "en-rUS-w411dp-h891dp-xhdpi")
-    public void shrinkThePillAsYouScrollScalesTheStandardPill() {
+    public void legacyShrinkPreferenceKeepsTheStandardPillWhole() {
         GlassTabBar.animationsOnForTests = false;
         for (boolean wanted : new boolean[]{false, true}) {
             try (GlassHost host = new GlassHost(Color.BLACK, true, GlassHeight.STANDARD, false, false)) {
@@ -2685,21 +2642,16 @@ public class GlassTabBarTest {
                 GlassTabBar.apply(host.activity);
                 host.frame();
                 GlassScrollHide hide = ReflectionHelpers.getField(host.glass(), "scrollHide");
-                if (!wanted) {
-                    assertNull("off, no scroll watcher", hide);
-                    continue;
-                }
-                assertNotNull("on, the scroll shrinks the pill", hide);
-                GlassScrollHide.Shrinker shrinker = ReflectionHelpers.getField(hide, "shrinker");
-                assertSame(host.glass(), shrinker);
+                assertNull("neither legacy value installs a shrink watcher", hide);
+                GlassScrollHide.Shrinker shrinker = (GlassScrollHide.Shrinker) host.glass();
                 int tabs = host.bar.getChildCount();
-                assertTrue(shrinker.shrink(true, true));
-                assertEquals(GlassTabBar.SHRUNK_SCALE, host.bar.getScaleX(), 0f);
-                assertEquals(GlassTabBar.SHRUNK_SCALE, host.bar.getScaleY(), 0f);
-                assertTrue("toward the bottom", host.bar.getPivotY() > host.bar.getHeight() / 2f);
+                assertFalse(shrinker.shrink(true, true));
+                host.frame();
+                assertEquals(1f, host.bar.getScaleX(), 0f);
+                assertEquals(1f, host.bar.getScaleY(), 0f);
                 assertEquals("every tab stays", tabs, host.bar.getChildCount());
                 for (int i = 0; i < tabs; i++) assertEquals(View.VISIBLE, host.bar.getChildAt(i).getVisibility());
-                assertTrue(shrinker.shrink(false, true));
+                assertFalse(shrinker.shrink(false, true));
                 assertEquals(1f, host.bar.getScaleX(), 0f);
                 assertEquals(1f, host.bar.getScaleY(), 0f);
 

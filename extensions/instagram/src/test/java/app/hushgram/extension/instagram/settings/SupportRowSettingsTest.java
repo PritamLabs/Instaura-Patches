@@ -31,7 +31,7 @@ import app.hushgram.extension.shared.Utils;
 import app.hushgram.extension.shared.settings.BaseSettings;
 import app.hushgram.extension.shared.settings.PauseForTests;
 
-/** Support HushGram: the settings home's last row, which opens the Ko-fi page in a browser. */
+/** The final settings row opens the Instaura Telegram channel. */
 @RunWith(RobolectricTestRunner.class)
 @Config(sdk = {28, 37})
 @SuppressWarnings("deprecation")
@@ -77,7 +77,7 @@ public class SupportRowSettingsTest {
     private void assertLastIsSupport() {
         Preference row = last();
         assertEquals("action_support_hushgram", row.getKey());
-        assertEquals("Support HushGram", String.valueOf(row.getTitle()));
+        assertEquals("Instaura on Telegram", String.valueOf(row.getTitle()));
         assertNull("the row is its name alone", row.getSummary());
     }
 
@@ -92,7 +92,7 @@ public class SupportRowSettingsTest {
         assertLastIsSupport();
     }
 
-    @Test public void aTapOpensKofiInABrowserTask() throws Exception {
+    @Test public void aTapOpensTelegramInABrowserTask() throws Exception {
         open();
         Preference row = last();
         assertTrue(row.getOnPreferenceClickListener().onPreferenceClick(row));
@@ -100,7 +100,7 @@ public class SupportRowSettingsTest {
         if (started == null) started = shadowOf(controller.get()).getNextStartedActivity();
         assertNotNull(started);
         assertEquals(Intent.ACTION_VIEW, started.getAction());
-        assertEquals(Uri.parse("https://ko-fi.com/X8K126YVER"), started.getData());
+        assertEquals(Uri.parse("https://t.me/insta_aura"), started.getData());
         assertTrue(started.hasCategory(Intent.CATEGORY_BROWSABLE));
         assertTrue((started.getFlags() & Intent.FLAG_ACTIVITY_NEW_TASK) != 0);
     }
@@ -113,7 +113,7 @@ public class SupportRowSettingsTest {
         ShadowLooper.idleMainLooper();
         assertEquals("the sentence, then the address", 2, ShadowToast.shownToastCount());
         assertTrue(ShadowToast.showedToast("No app can open this link."));
-        assertEquals("ko-fi.com/X8K126YVER", ShadowToast.getTextOfLatestToast());
+        assertEquals("t.me/insta_aura", ShadowToast.getTextOfLatestToast());
     }
 
     /**
@@ -132,7 +132,7 @@ public class SupportRowSettingsTest {
         ShadowLooper.idleMainLooper();
         assertEquals("the sentence, then the address", 2, ShadowToast.shownToastCount());
         assertTrue(ShadowToast.showedToast("No app can open this link."));
-        assertEquals("github.com/SysAdminDoc/HushGram", ShadowToast.getTextOfLatestToast());
+        assertEquals("github.com/PritamLabs/Instaura-Patches", ShadowToast.getTextOfLatestToast());
     }
 
     private static Preference titled(android.preference.PreferenceGroup group, String title) {
@@ -186,9 +186,9 @@ public class SupportRowSettingsTest {
         assertEquals(Intent.ACTION_VIEW, started.getAction());
         assertTrue((started.getFlags() & Intent.FLAG_ACTIVITY_NEW_TASK) != 0);
         Uri link = started.getData();
-        assertEquals("/SysAdminDoc/HushGram/issues/new", link.getPath());
+        assertEquals("/PritamLabs/Instaura-Patches/issues/new", link.getPath());
         assertEquals("bug_report.yml", link.getQueryParameter("template"));
-        assertTrue(link.getQueryParameter("versions"), link.getQueryParameter("versions").startsWith("HushGram "));
+        assertTrue(link.getQueryParameter("versions"), link.getQueryParameter("versions").startsWith("Instaura "));
         assertTrue(link.getQueryParameter("bug_description").startsWith("What happened:"));
         String switches = link.getQueryParameter("additional_context");
         assertTrue(switches, switches.startsWith("Switches on: ") && switches.contains("Hide ads"));
@@ -210,7 +210,7 @@ public class SupportRowSettingsTest {
         ShadowLooper.idleMainLooper();
         assertEquals("the sentence, then the address", 2, ShadowToast.shownToastCount());
         assertTrue(ShadowToast.showedToast("No app can open the bug report."));
-        assertEquals("github.com/SysAdminDoc/HushGram/issues", ShadowToast.getTextOfLatestToast());
+        assertEquals("github.com/PritamLabs/Instaura-Patches/issues", ShadowToast.getTextOfLatestToast());
     }
 
     @Test public void aCategoryPageAndAMissSearchLeaveItOff() throws Exception {
@@ -221,7 +221,7 @@ public class SupportRowSettingsTest {
         for (int i = 0; i < screen.getPreferenceCount(); i++) {
             assertNotEquals("action_support_hushgram", screen.getPreference(i).getKey());
         }
-        page.searchSettings("coffee");
+        page.searchSettings("telegram");
         assertLastIsSupport();
         page.searchSettings("");
         assertLastIsSupport();

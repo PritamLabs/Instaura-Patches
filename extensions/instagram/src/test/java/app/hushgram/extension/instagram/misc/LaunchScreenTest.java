@@ -208,6 +208,7 @@ public class LaunchScreenTest {
      */
     @Test
     public void anOldAnswerCarriesOver() {
+        Settings.LAUNCH_SCREEN.save(false);
         store().edit().putBoolean(LaunchScreen.APPLIED, false).commit();
         assertFalse("Instagram's own was already handed back", LaunchScreen.follow(activity));
         assertTrue(splash.told.isEmpty());
@@ -276,6 +277,7 @@ public class LaunchScreenTest {
      */
     @Test
     public void withNothingKeptInstagramsScreenIsHandedBackOnce() {
+        Settings.LAUNCH_SCREEN.save(false);
         assertTrue(LaunchScreen.follow(activity));
         assertEquals(Collections.singletonList(0), splash.told);
         LaunchScreen.forgetForTests();
@@ -404,6 +406,7 @@ public class LaunchScreenTest {
      */
     @Test
     public void instagramsLogoIsSkippedWhileTheSwitchIsOn() {
+        Settings.LAUNCH_SCREEN.save(false);
         assertEquals("off, Instagram's answer stands", 1, LaunchScreen.instagramLogo(1));
         HookStatus.clear();
 
@@ -418,6 +421,7 @@ public class LaunchScreenTest {
     /** The 452 check answers with an Integer object; skipping is null, and no animation stays null. */
     @Test
     public void instagramsBoxedLogoAnswerIsNulledWhileTheSwitchIsOn() {
+        Settings.LAUNCH_SCREEN.save(false);
         Integer mode = Integer.valueOf(0);
         assertSame("off, Instagram's answer stands", mode, LaunchScreen.instagramLogo(mode));
         Settings.LAUNCH_SCREEN.save(true);

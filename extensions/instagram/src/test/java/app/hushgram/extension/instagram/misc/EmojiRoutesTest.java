@@ -160,18 +160,24 @@ public class EmojiRoutesTest {
                 + "text layout views 0, Litho text 0, rendercore 0, Compose 0", EmojiFonts.reportLine());
     }
 
-    /** A font that throws as it loads leaves every route's text as it came: the phone's emoji, as before, and one toast. */
+    /** A font that throws as it loads leaves every route's text as it came: the phone's emoji, as before, without an automatic toast. */
     @Test
     public void aFontThatThrowsLeavesEveryRouteAlone() {
         Settings.EMOJI_FONT.save(EmojiChoice.OPENMOJI);
         keep(COLOR);
+        java.util.concurrent.atomic.AtomicInteger reads = new java.util.concurrent.atomic.AtomicInteger();
         Fonts.loader = file -> {
+            reads.incrementAndGet();
             throw new IllegalStateException("a broken font file");
         };
         String text = "hi " + SMILE;
         for (Route route : Route.values()) assertSame(route.name(), text, route.hook.apply(text));
         ShadowLooper.idleMainLooper();
-        assertEquals(1, ShadowToast.shownToastCount());
+        assertEquals("the failing file is read only once across routes", 1, reads.get());
+        assertEquals(0, ShadowToast.shownToastCount());
+        assertEquals(EmojiChoice.OPENMOJI, Settings.EMOJI_FONT.savedValue());
+        assertEquals(EmojiFonts.Hindrance.UNREADABLE,
+                EmojiFonts.hindrance(org.robolectric.RuntimeEnvironment.getApplication(), EmojiChoice.OPENMOJI));
         assertEquals("Emoji pack: OPENMOJI, didn't load, so the phone's emoji show. Texts given it: EmojiCompat 0 "
                 + "(emoji drawn 0), text views 0, text layout views 0, Litho text 0, rendercore 0, Compose 0", EmojiFonts.reportLine());
 

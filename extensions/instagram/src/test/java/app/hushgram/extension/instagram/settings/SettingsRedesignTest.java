@@ -87,6 +87,7 @@ public class SettingsRedesignTest {
             {CategoryGroups.LOOK, "Layout", CategoryTiles.INDIGO},
             {CategoryGroups.LOOK, "Tab bar", CategoryTiles.INDIGO},
             {CategoryGroups.LOOK, "Liquid glass", CategoryTiles.CYAN},
+            {CategoryGroups.LOOK, "Cosmetics", CategoryTiles.PURPLE},
             {CategoryGroups.HUSHGRAM, "Version warnings", CategoryTiles.INDIGO},
             {CategoryGroups.HUSHGRAM, "Settings entry", CategoryTiles.INDIGO},
             {CategoryGroups.HUSHGRAM, "Set when you patched", CategoryTiles.INDIGO},

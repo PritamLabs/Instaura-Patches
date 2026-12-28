@@ -235,7 +235,7 @@ public final class HushgramPreferenceFragment extends AbstractPreferenceFragment
     /** The repository as a link, and as a person reads it. */
     static final String SOURCE_URL = "https://github.com/PritamLabs/Instaura-Patches";
     static final String SOURCE_ADDRESS = SOURCE_URL.substring(SOURCE_URL.indexOf("://") + 3);
-    /** Where Support HushGram goes: the maintainer's Ko-fi page. */
+    /** The official Instaura Telegram channel. */
     static final String SUPPORT_URL = "https://t.me/insta_aura";
     static final String SUPPORT_ADDRESS = SUPPORT_URL.substring(SUPPORT_URL.indexOf("://") + 3);
     /** The key of Support HushGram, the settings home's last row. */
@@ -410,7 +410,7 @@ public final class HushgramPreferenceFragment extends AbstractPreferenceFragment
     private String searchQuery = "";
     @Nullable private SearchRow search;
     @Nullable private Row noSearchResults;
-    /** The home page's last row, which opens the Ko-fi page in a browser. */
+    /** The home page's last row, which opens the Telegram channel in a browser. */
     @Nullable private Row support;
     /** Report a problem, right above Support HushGram. */
     @Nullable private Row report;
@@ -2873,7 +2873,7 @@ public final class HushgramPreferenceFragment extends AbstractPreferenceFragment
         }
         // Actions below the categories remain on the same page.
         Row[] loose = {report, support};
-        String[] looseAliases = {" github bug issue", " ko-fi kofi donate coffee"};
+        String[] looseAliases = {" github bug issue", " telegram insta_aura support"};
         for (int i = 0; i < loose.length; i++) {
             Row row = loose[i];
             if (row == null) continue;
@@ -3357,14 +3357,14 @@ public final class HushgramPreferenceFragment extends AbstractPreferenceFragment
         return rows;
     }
 
-    /** The Ko-fi page, for a browser, in a task of its own so it never opens inside Instagram's. */
+    /** The Telegram channel, for a browser, in a task of its own so it never opens inside Instagram's. */
     static Intent supportIntent() {
         return new Intent(Intent.ACTION_VIEW, Uri.parse(SUPPORT_URL))
                 .addCategory(Intent.CATEGORY_BROWSABLE)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
     }
 
-    /** Opens the Ko-fi page, or says no app here can, as Source code and issues does. */
+    /** Opens the Telegram channel, or says no app here can, as Source code and issues does. */
     static void openSupport(Context context) {
         try {
             context.startActivity(supportIntent());
@@ -5413,7 +5413,7 @@ public final class HushgramPreferenceFragment extends AbstractPreferenceFragment
         });
     }
 
-    /** Instagram's help page on appeals, for a browser, in a task of its own like the Ko-fi page. */
+    /** Instagram's help page on appeals, for a browser, in a task of its own like the Telegram channel. */
     static Intent suspendedHelpIntent() {
         return new Intent(Intent.ACTION_VIEW, Uri.parse(SUSPENDED_HELP_URL))
                 .addCategory(Intent.CATEGORY_BROWSABLE)
