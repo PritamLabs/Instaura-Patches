@@ -32,8 +32,9 @@ for m in manifest:
     assert actual[m["key"]].encode("utf-8") == original
 assert len(packs) == 25 and len(walls) == 23
 settings = (ext / "settings/Settings.java").read_text()
-keys = re.findall(r'new (?:EnumSetting<>|BooleanSetting)\("(hushgram_cosmetic_[^"]+)"', settings)
+keys = re.findall(r'new (?:EnumSetting<>|CharacterSetting|BooleanSetting)\("(hushgram_cosmetic_[^"]+)"', settings)
 assert len(keys) == len(set(keys)) == 17, keys
+assert len(re.findall(r'new CharacterSetting\("hushgram_cosmetic_', settings)) == 9
 for key in keys:
     assert key in settings
 status = (ext / "settings/SettingsStatus.java").read_text()

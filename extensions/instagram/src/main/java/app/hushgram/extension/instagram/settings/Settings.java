@@ -15,6 +15,7 @@ import app.hushgram.extension.instagram.download.DownloadQuality;
 import app.hushgram.extension.instagram.download.FileNameTemplate;
 import app.hushgram.extension.instagram.download.HoldFingers;
 import app.hushgram.extension.instagram.download.HoldTime;
+import app.hushgram.extension.instagram.cosmetics.CharacterStyle;
 import app.hushgram.extension.instagram.download.SaveFolder;
 import app.hushgram.extension.instagram.feed.CaptionLines;
 import app.hushgram.extension.instagram.feed.FeedSeekShape;
@@ -5788,38 +5789,44 @@ public class Settings extends BaseSettings {
     public static final BooleanSetting HIDE_REEL_SEEK_BAR =
             new BooleanSetting("hushgram_hide_reel_seek_bar", FALSE, true);
 
-    /**
-     * The shape of the seek bars on feed videos, stories and reels (#586, #592), one choice for all
-     * of them, and of Instagram's own story progress segments and the seek bar of a video opened
-     * from a chat (#630), and of the bar Instagram itself puts under a long reel (#689). Those need
-     * no seek bar switch on. {@link SeekShape#STANDARD} to start, which leaves each bar as it's always been.
-     */
-    public static final EnumSetting<app.hushgram.extension.instagram.cosmetics.CharacterStyle> COSMETIC_FEED =
-            new EnumSetting<>("hushgram_cosmetic_feed", app.hushgram.extension.instagram.cosmetics.CharacterStyle.CAT);
-    public static final EnumSetting<app.hushgram.extension.instagram.cosmetics.CharacterStyle> COSMETIC_REELS =
-            new EnumSetting<>("hushgram_cosmetic_reels", app.hushgram.extension.instagram.cosmetics.CharacterStyle.CAT);
-    public static final EnumSetting<app.hushgram.extension.instagram.cosmetics.CharacterStyle> COSMETIC_STORY =
-            new EnumSetting<>("hushgram_cosmetic_story", app.hushgram.extension.instagram.cosmetics.CharacterStyle.CHASE);
-    public static final EnumSetting<app.hushgram.extension.instagram.cosmetics.CharacterStyle> COSMETIC_RING =
-            new EnumSetting<>("hushgram_cosmetic_ring", app.hushgram.extension.instagram.cosmetics.CharacterStyle.CAT);
-    public static final EnumSetting<app.hushgram.extension.instagram.cosmetics.CharacterStyle> COSMETIC_CHAT =
-            new EnumSetting<>("hushgram_cosmetic_chat", app.hushgram.extension.instagram.cosmetics.CharacterStyle.OFF);
+    // The ordinary default can be animated. Pause must return the native renderer
+    // without changing the selection used by the settings page, backups or resume.
+    private static final class CharacterSetting extends EnumSetting<CharacterStyle> {
+        CharacterSetting(String key, CharacterStyle initial) {
+            super(key, initial);
+        }
+
+        @Override protected CharacterStyle pausedValue() {
+            return CharacterStyle.OFF;
+        }
+    }
+
+    public static final EnumSetting<CharacterStyle> COSMETIC_FEED =
+            new CharacterSetting("hushgram_cosmetic_feed", CharacterStyle.CAT);
+    public static final EnumSetting<CharacterStyle> COSMETIC_REELS =
+            new CharacterSetting("hushgram_cosmetic_reels", CharacterStyle.CAT);
+    public static final EnumSetting<CharacterStyle> COSMETIC_STORY =
+            new CharacterSetting("hushgram_cosmetic_story", CharacterStyle.CHASE);
+    public static final EnumSetting<CharacterStyle> COSMETIC_RING =
+            new CharacterSetting("hushgram_cosmetic_ring", CharacterStyle.CAT);
+    public static final EnumSetting<CharacterStyle> COSMETIC_CHAT =
+            new CharacterSetting("hushgram_cosmetic_chat", CharacterStyle.OFF);
     public static final EnumSetting<app.hushgram.extension.instagram.cosmetics.WallpaperStyle> COSMETIC_WALLPAPER =
             new EnumSetting<>("hushgram_cosmetic_wallpaper", app.hushgram.extension.instagram.cosmetics.WallpaperStyle.OFF);
-    public static final EnumSetting<app.hushgram.extension.instagram.cosmetics.CharacterStyle> COSMETIC_REFRESH =
-            new EnumSetting<>("hushgram_cosmetic_refresh", app.hushgram.extension.instagram.cosmetics.CharacterStyle.OFF);
-    public static final EnumSetting<app.hushgram.extension.instagram.cosmetics.CharacterStyle> COSMETIC_VOICE =
-            new EnumSetting<>("hushgram_cosmetic_voice", app.hushgram.extension.instagram.cosmetics.CharacterStyle.NINJA);
-    public static final EnumSetting<app.hushgram.extension.instagram.cosmetics.CharacterStyle> COSMETIC_TYPING =
-            new EnumSetting<>("hushgram_cosmetic_typing", app.hushgram.extension.instagram.cosmetics.CharacterStyle.CHASE);
+    public static final EnumSetting<CharacterStyle> COSMETIC_REFRESH =
+            new CharacterSetting("hushgram_cosmetic_refresh", CharacterStyle.OFF);
+    public static final EnumSetting<CharacterStyle> COSMETIC_VOICE =
+            new CharacterSetting("hushgram_cosmetic_voice", CharacterStyle.NINJA);
+    public static final EnumSetting<CharacterStyle> COSMETIC_TYPING =
+            new CharacterSetting("hushgram_cosmetic_typing", CharacterStyle.CHASE);
     public static final EnumSetting<app.hushgram.extension.instagram.cosmetics.CosmeticLook> COSMETIC_STORY_LOOK =
             new EnumSetting<>("hushgram_cosmetic_story_look", app.hushgram.extension.instagram.cosmetics.CosmeticLook.LIT);
     public static final EnumSetting<app.hushgram.extension.instagram.cosmetics.CosmeticLook> COSMETIC_TYPING_LOOK =
             new EnumSetting<>("hushgram_cosmetic_typing_look", app.hushgram.extension.instagram.cosmetics.CosmeticLook.LIT);
     public static final EnumSetting<app.hushgram.extension.instagram.cosmetics.RingSpeed> COSMETIC_RING_SPEED =
             new EnumSetting<>("hushgram_cosmetic_ring_speed", app.hushgram.extension.instagram.cosmetics.RingSpeed.P100);
-    public static final EnumSetting<app.hushgram.extension.instagram.cosmetics.CharacterStyle> COSMETIC_LIKE =
-            new EnumSetting<>("hushgram_cosmetic_like", app.hushgram.extension.instagram.cosmetics.CharacterStyle.CAT);
+    public static final EnumSetting<CharacterStyle> COSMETIC_LIKE =
+            new CharacterSetting("hushgram_cosmetic_like", CharacterStyle.CAT);
     public static final BooleanSetting COSMETIC_LIKE_USE_REELS =
             new BooleanSetting("hushgram_cosmetic_like_use_reels", TRUE);
     public static final BooleanSetting COSMETIC_SYNC =
@@ -5829,6 +5836,12 @@ public class Settings extends BaseSettings {
     public static final BooleanSetting COSMETIC_MATCH_REEL_COLOURS =
             new BooleanSetting("hushgram_cosmetic_match_reel_colours", TRUE);
 
+    /**
+     * The shape of the seek bars on feed videos, stories and reels (#586, #592), one choice for all
+     * of them, and of Instagram's own story progress segments and the seek bar of a video opened
+     * from a chat (#630), and of the bar Instagram itself puts under a long reel (#689). Those need
+     * no seek bar switch on. {@link SeekShape#STANDARD} to start, which leaves each bar as it's always been.
+     */
     public static final EnumSetting<SeekShape> SEEK_BAR_SHAPE =
             new EnumSetting<>("hushgram_seek_bar_shape", SeekShape.STANDARD);
 

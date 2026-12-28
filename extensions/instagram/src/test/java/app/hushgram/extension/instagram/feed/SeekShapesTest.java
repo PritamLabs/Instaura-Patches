@@ -39,7 +39,9 @@ import org.robolectric.RuntimeEnvironment;
 import org.robolectric.annotation.Config;
 import org.robolectric.annotation.GraphicsMode;
 
+import app.hushgram.extension.instagram.cosmetics.CharacterStyle;
 import app.hushgram.extension.instagram.settings.Settings;
+import app.hushgram.extension.shared.settings.EnumSetting;
 import app.hushgram.extension.instagram.stories.StoryProgressBar;
 import app.hushgram.extension.shared.SettingsContextRule;
 import app.hushgram.extension.shared.settings.HushgramPause;
@@ -69,6 +71,30 @@ public class SeekShapesTest {
         Settings.SEEK_BAR_SHAPE.resetToDefault();
         SeekShapes.resetForTests();
         StoryProgressBar.resetForTests();
+    }
+
+    @Test
+    public void pauseStopsCharactersAndResumeKeepsEachSelection() {
+        for (EnumSetting<CharacterStyle> setting : java.util.Arrays.asList(
+                Settings.COSMETIC_FEED, Settings.COSMETIC_REELS, Settings.COSMETIC_STORY,
+                Settings.COSMETIC_RING, Settings.COSMETIC_CHAT, Settings.COSMETIC_REFRESH,
+                Settings.COSMETIC_VOICE, Settings.COSMETIC_TYPING, Settings.COSMETIC_LIKE)) {
+            CharacterStyle original = setting.savedValue();
+            try {
+                setting.save(CharacterStyle.CAT);
+                for (HushgramPause.Reason reason : new HushgramPause.Reason[]{
+                        HushgramPause.Reason.SWITCH, HushgramPause.Reason.CRASH_LOOP, HushgramPause.Reason.MARKER_FILE}) {
+                    PauseForTests.pause(reason);
+                    assertSame(setting.key, CharacterStyle.OFF, setting.get());
+                    assertSame(setting.key, CharacterStyle.CAT, setting.savedValue());
+                    PauseForTests.resume();
+                    assertSame(setting.key, CharacterStyle.CAT, setting.get());
+                }
+            } finally {
+                PauseForTests.resume();
+                setting.save(original);
+            }
+        }
     }
 
     @Test
