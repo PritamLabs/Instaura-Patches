@@ -72,6 +72,135 @@ public class ConfigurationBackupTest {
         PatchFamily.inBuildForTests = null;
     }
 
+    @Test public void publicPresetHasNoFreeTextLocksProfilesOrHistory() throws Exception {
+        Settings.SETTINGS_HEADER_NAME.save("private-canary");
+        Settings.COSMETIC_SYNC.save(true);
+        Settings.HIDE_ADS.save(false);
+        String body = new String(ConfigurationBackup.exportPreset(), StandardCharsets.UTF_8);
+        JSONObject json = new JSONObject(body);
+        assertEquals("Instaura-preset", json.getString("project"));
+        assertEquals(3, json.length());
+        assertFalse(json.has("profiles"));
+        assertFalse(body.contains("private-canary"));
+        JSONObject values = json.getJSONObject("settings");
+        assertFalse(values.has(Settings.SETTINGS_HEADER_NAME.key));
+        assertFalse(values.has(Settings.LOCK_MESSAGES.key));
+        assertFalse(values.has(Settings.VIEWING_HISTORY.key));
+        assertFalse(values.has(Settings.SAVED_PROFILES.key));
+        assertFalse(values.has(BaseSettings.DEBUG.key));
+        assertTrue(values.getJSONObject(Settings.COSMETIC_SYNC.key).getBoolean("value"));
+        assertFalse(values.getJSONObject(Settings.HIDE_ADS.key).getBoolean("value"));
+        for (var keys = values.keys(); keys.hasNext();) {
+            String kind = values.getJSONObject(keys.next()).getString("type");
+            assertTrue("boolean".equals(kind) || "enum".equals(kind));
+        }
+        try { ConfigurationBackup.restore(body.getBytes(StandardCharsets.UTF_8)); fail("partial file reset preferences"); }
+        catch (IOException expected) { }
+        assertEquals("private-canary", Settings.SETTINGS_HEADER_NAME.savedValue());
+    }
+
+    @Test public void smartDefaultsAreReadOnlyAndApplyOnlyExplicitPicks() throws Exception {
+        assertTrue(Settings.HIDE_ADS.defaultValue);
+        assertTrue(Settings.LAUNCH_SCREEN.defaultValue);
+        assertTrue(Settings.SANITIZE_SHARING_LINKS.defaultValue);
+        assertFalse(Settings.COSMETIC_SYNC.defaultValue);
+        assertFalse(Settings.VIEWING_HISTORY.defaultValue);
+        assertFalse(Settings.CLEAR_MEDIA_CACHE.defaultValue);
+        assertFalse(Settings.LOCK_MESSAGES.defaultValue);
+        assertTrue(ConfigurationBackup.defaultsPreview().changes.isEmpty());
+        Settings.HIDE_ADS.save(false);
+        Settings.COSMETIC_SYNC.save(true);
+        Settings.DATE_SETTINGS_EXPORT.save(true);
+        var preview = ConfigurationBackup.defaultsPreview();
+        assertFalse(Settings.HIDE_ADS.savedValue());
+        assertEquals(2, preview.changes.size());
+        boolean[] selected = new boolean[2];
+        for (int i = 0; i < selected.length; i++) selected[i] = preview.changes.get(i).setting == Settings.HIDE_ADS;
+        var result = ConfigurationBackup.merge(preview, selected, () -> true);
+        assertEquals(1, result.applied);
+        assertEquals(0, result.reset);
+        assertTrue(Settings.HIDE_ADS.savedValue());
+        assertTrue(Settings.COSMETIC_SYNC.savedValue());
+        assertTrue(Settings.DATE_SETTINGS_EXPORT.savedValue());
+        assertNotNull(ConfigurationBackup.undo());
+        assertFalse(Settings.HIDE_ADS.savedValue());
+        assertTrue(Settings.COSMETIC_SYNC.savedValue());
+    }
+
+    @Test public void legacyMergeIgnoresPrivateRowsAndDoesNotResetOmittedChoices() throws Exception {
+        JSONObject legacy = new JSONObject(new String(file(entry(Settings.COSMETIC_SYNC.key, "boolean", true)
+                + "," + entry(Settings.SETTINGS_HEADER_NAME.key, "string", "private-canary")
+                + "," + entry(Settings.LOCK_MESSAGES.key, "boolean", true)
+                + "," + entry("newer_key", "boolean", true)), StandardCharsets.UTF_8));
+        legacy.put("profiles", new org.json.JSONArray().put(new JSONObject().put("username", "private-canary")));
+        Settings.HIDE_ADS.save(false);
+        var preview = ConfigurationBackup.preview(legacy.toString().getBytes(StandardCharsets.UTF_8));
+        assertEquals(1, preview.changes.size());
+        assertEquals(3, preview.skipped);
+        assertFalse(Settings.COSMETIC_SYNC.savedValue());
+        var result = ConfigurationBackup.merge(preview, new boolean[]{true}, () -> true);
+        assertEquals(0, result.profiles);
+        assertEquals(0, result.reset);
+        assertFalse(Settings.HIDE_ADS.savedValue());
+        assertTrue(Settings.COSMETIC_SYNC.savedValue());
+        assertFalse(Settings.LOCK_MESSAGES.savedValue());
+        assertEquals("", Settings.SETTINGS_HEADER_NAME.savedValue());
+    }
+
+    @Test public void rejectedOrStalePreviewCannotPartiallyCommit() throws Exception {
+        byte[] bytes = file(entry(Settings.HIDE_ADS.key, "boolean", false) + ","
+                + entry(Settings.COSMETIC_SYNC.key, "boolean", true));
+        var preview = ConfigurationBackup.preview(bytes);
+        assertEquals(2, preview.changes.size());
+        boolean[] selected = {true, true};
+        try { ConfigurationBackup.merge(preview, selected, () -> false); fail("lock ignored"); }
+        catch (ConfigurationBackup.Held expected) { }
+        Settings.COSMETIC_SYNC.save(true);
+        Settings.COSMETIC_SYNC.save(false);
+        try { ConfigurationBackup.merge(preview, selected, () -> true); fail("stale selection accepted"); }
+        catch (ConfigurationBackup.StalePreview expected) { }
+        assertTrue(Settings.HIDE_ADS.savedValue());
+        assertFalse(Settings.COSMETIC_SYNC.savedValue());
+        assertFalse(ConfigurationBackup.canUndo());
+    }
+
+    @Test public void invalidPresetTypesAndOversizeAreRejectedBeforeChanges() throws Exception {
+        for (byte[] bytes : new byte[][] {
+                file(entry(Settings.HIDE_ADS.key, "string", "false")),
+                file(entry(Settings.COSMETIC_REELS.key, "enum", "UNKNOWN_ENUM")),
+                new byte[ConfigurationBackup.MAX_BYTES + 1],
+                "{".getBytes(StandardCharsets.UTF_8)}) {
+            try { ConfigurationBackup.preview(bytes); fail("invalid preset"); }
+            catch (IOException expected) { }
+        }
+        assertTrue(Settings.HIDE_ADS.savedValue());
+        assertFalse(ConfigurationBackup.canUndo());
+    }
+
+    @Test public void presetRoundTripRespectsInstalledPatchesAndUndo() throws Exception {
+        Settings.HIDE_ADS.save(false);
+        Settings.COSMETIC_SYNC.save(true);
+        byte[] bytes = ConfigurationBackup.exportPreset();
+        Settings.HIDE_ADS.save(true);
+        Settings.COSMETIC_SYNC.save(false);
+        PatchFamily.inBuildForTests = EnumSet.noneOf(PatchFamily.class);
+        try {
+            var preview = ConfigurationBackup.preview(bytes);
+            assertEquals(1, preview.changes.size());
+            assertTrue(preview.skipped > 0);
+            assertTrue(preview.unchanged > 0);
+            assertEquals(0, ConfigurationBackup.merge(preview, new boolean[]{false}, () -> true).applied);
+            assertFalse(ConfigurationBackup.canUndo());
+            ConfigurationBackup.merge(preview, new boolean[]{true}, () -> true);
+            assertTrue(Settings.COSMETIC_SYNC.savedValue());
+            assertTrue(Settings.HIDE_ADS.savedValue());
+            assertNotNull(ConfigurationBackup.undo());
+            assertFalse(Settings.COSMETIC_SYNC.savedValue());
+        } finally {
+            PatchFamily.inBuildForTests = EnumSet.allOf(PatchFamily.class);
+        }
+    }
+
     @Test @Config(sdk = {28, 29, 37})
     public void staleActionAndExpiryCannotConsumeTheNextImport() throws Exception {
         ConfigurationBackup.restore(file(entry(Settings.HIDE_ADS.key, "boolean", false)));

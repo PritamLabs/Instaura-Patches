@@ -3922,3 +3922,12 @@ Instaura launch screen	Instaura 시작 화면
 Shows the lavender Instaura camera on the screen you see while Instagram starts, on Android 13 and newer. It shows from the next start.	Android 13 이상에서 다음 Instagram 시작 시 연보라색 Instaura 카메라가 표시됩니다.
 Using your phone's emoji. Choose the pack or file again to replace the unreadable font.	휴대폰 이모지를 사용 중입니다. 읽을 수 없는 글꼴을 바꾸려면 팩이나 파일을 다시 선택하세요.
 Instaura	Instaura
+# Instaura smart backup
+Smart backup	스마트 백업
+Share selected display and feed preferences without profiles or text. Only checked changes are applied.	프로필이나 텍스트 없이 일부 화면 및 피드 설정을 공유합니다. 선택한 변경 사항만 적용됩니다.
+Instaura defaults	Instaura 기본값
+Export shareable settings	공유용 설정 내보내기
+Preview and merge	미리 보고 병합
+Changes: %1$d · Same: %2$d · Skipped: %3$d	변경: %1$d · 동일: %2$d · 건너뜀: %3$d
+Restart required	다시 시작 필요
+Settings changed. Preview again.	설정이 변경되었습니다. 다시 확인하세요.

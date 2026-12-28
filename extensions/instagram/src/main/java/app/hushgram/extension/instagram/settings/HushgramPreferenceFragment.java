@@ -359,6 +359,8 @@ public final class HushgramPreferenceFragment extends AbstractPreferenceFragment
     };
     private static final int EXPORT_CONFIGURATION = 0x4847;
     private static final int IMPORT_CONFIGURATION = 0x4848;
+    private static final int EXPORT_PRESET = 0x4849;
+    private static final int IMPORT_PRESET = 0x484a;
     private static final int PICK_FONT = 0x484d;
     private static final int PICK_STORY_FONT = 0x484e;
     private static final int PICK_STORY_EMOJI = 0x484f;
@@ -389,6 +391,7 @@ public final class HushgramPreferenceFragment extends AbstractPreferenceFragment
     };
     @Nullable Row importConfiguration;
     @Nullable Row undoConfiguration;
+    @Nullable Row smartConfiguration;
     @Nullable Row resetAllConfiguration;
     /** Lock these settings (#301), and the rows it greyed out while the settings are locked. */
     @Nullable Row settingsLock;
@@ -528,7 +531,7 @@ public final class HushgramPreferenceFragment extends AbstractPreferenceFragment
             documentSequence = Math.max(documentSequence,
                     Math.max(documentCode, state.getInt("hushgram_document_sequence", 0)));
             configurationExportToken = state.getString("hushgram_configuration_export");
-            if (documentRequest == EXPORT_CONFIGURATION) {
+            if (documentRequest == EXPORT_CONFIGURATION || documentRequest == EXPORT_PRESET) {
                 ExportStatus.State current = ExportStatus.CONFIGURATION.state();
                 if (current == null) {
                     // The process restarted with a still-pending Android picker, not export history.
@@ -740,7 +743,7 @@ public final class HushgramPreferenceFragment extends AbstractPreferenceFragment
         if (newPinOwner.get() == this) PinLock.closeNew();
         clearPositions = null;
         exportDiagnostics = null;
-        exportConfiguration = importConfiguration = undoConfiguration = resetAllConfiguration = null;
+        exportConfiguration = importConfiguration = undoConfiguration = resetAllConfiguration = smartConfiguration = null;
         recovery = null;
         interruptedSaves = null;
         // The rows outlive this view, and a search left on them would be read as how they were built.
@@ -755,7 +758,7 @@ public final class HushgramPreferenceFragment extends AbstractPreferenceFragment
     @Override public void onDestroy() {
         Activity activity = getActivity();
         boolean removed = isRemoving() || (getParentFragment() != null && getParentFragment().isRemoving());
-        if (documentRequest == EXPORT_CONFIGURATION && (removed || (activity != null && activity.isFinishing()))) {
+        if ((documentRequest == EXPORT_CONFIGURATION || documentRequest == EXPORT_PRESET) && (removed || (activity != null && activity.isFinishing()))) {
             ExportStatus.CONFIGURATION.finish(configurationExportToken, L10n.t("Settings export canceled."));
         }
         NewRowDots.stop();
@@ -3393,6 +3396,10 @@ public final class HushgramPreferenceFragment extends AbstractPreferenceFragment
         }
         if (importConfiguration != null) importConfiguration.setEnabled(!busy);
         if (resetAllConfiguration != null) resetAllConfiguration.setEnabled(!busy);
+        if (smartConfiguration != null) {
+            smartConfiguration.setEnabled(!busy);
+            holdLocked(smartConfiguration);
+        }
         if (importConfiguration != null && importFeedback != null) importConfiguration.setSummary(importFeedback);
         if (undoConfiguration != null) {
             Row row = undoConfiguration;
@@ -3430,7 +3437,101 @@ public final class HushgramPreferenceFragment extends AbstractPreferenceFragment
         }
     }
 
+    void smartBackup() {
+        if (!isResumed() || changingConfiguration || documentRequest != 0
+                || Fonts.importActive() || ExportStatus.CONFIGURATION.active() || !allowMutation()) return;
+        if (MessagesLock.locked()) {
+            MessagesLock.confirmThen(getActivity(), this::smartBackup);
+            return;
+        }
+        String[] actions = { L10n.t("Instaura defaults"), L10n.t("Export shareable settings"),
+                L10n.t("Preview and merge") };
+        show(new AlertDialog.Builder(themed(getActivity())).setTitle(L10n.t("Smart backup"))
+                .setItems(actions, (dialog, which) -> {
+                    if (!isResumed() || !asyncChangesAllowed() || documentRequest != 0 || changingConfiguration) return;
+                    if (which == 0) loadPreview(null);
+                    else pickConfiguration(which == 2, true);
+                }).setNegativeButton(L10n.t("Cancel"), null));
+    }
+
+    private void loadPreview(@Nullable Uri uri) {
+        Activity host = getActivity();
+        if (host == null || changingConfiguration || documentRequest != 0 || ExportStatus.CONFIGURATION.active()) return;
+        if (!allowMutation()) return;
+        if (MessagesLock.locked()) {
+            MessagesLock.confirmThen(host, () -> loadPreview(uri));
+            return;
+        }
+        changingConfiguration = true;
+        showConfiguration();
+        if (!Utils.runOnBackgroundThread(() -> {
+            try {
+                ConfigurationBackup.Preview preview;
+                if (uri == null) preview = ConfigurationBackup.defaultsPreview();
+                else {
+                    byte[] bytes;
+                    try (java.io.InputStream input = host.getContentResolver().openInputStream(uri)) {
+                        bytes = ConfigurationBackup.read(input);
+                    }
+                    preview = ConfigurationBackup.preview(bytes);
+                }
+                Utils.runOnMainThread(() -> {
+                    if (isAdded() && getActivity() == host && getView() != null && asyncChangesAllowed()) {
+                        showPreview(preview);
+                    }
+                });
+            } catch (Exception invalid) {
+                showImportFeedback(L10n.t("Couldn't use that file. Your settings haven't changed."));
+            } finally {
+                configurationFinished();
+            }
+        })) configurationQueueFull();
+    }
+
+    private static String presetValue(Object value) {
+        if (value instanceof Boolean) return (Boolean) value ? L10n.t("On") : L10n.t("Off");
+        if (value instanceof GlassReelsHide) return glassReelsHideLabel((GlassReelsHide) value);
+        return ((Enum<?>) value).name().replace('_', ' ');
+    }
+
+    private void showPreview(ConfigurationBackup.Preview preview) {
+        int count = preview.changes.size();
+        String summary = L10n.f("Changes: %1$d · Same: %2$d · Skipped: %3$d",
+                count, preview.unchanged, preview.skipped);
+        if (count == 0) {
+            showImportFeedback(summary);
+            return;
+        }
+        String[] labels = new String[count];
+        boolean[] selected = new boolean[count];
+        for (int i = 0; i < count; i++) {
+            ConfigurationBackup.Choice choice = preview.changes.get(i);
+            Preference row = findPreference(choice.setting.key);
+            String title = row == null || row.getTitle() == null
+                    ? choice.setting.key.replaceFirst("^hushgram_", "").replace('_', ' ') : row.getTitle().toString();
+            labels[i] = title + "\n" + presetValue(choice.before) + " → " + presetValue(choice.after)
+                    + (choice.setting.rebootApp ? " · " + L10n.t("Restart required") : "");
+        }
+        AlertDialog dialog = show(new AlertDialog.Builder(themed(getActivity())).setTitle(summary)
+                .setMultiChoiceItems(labels, selected, (d, which, on) -> {
+                    selected[which] = on;
+                    boolean any = false;
+                    for (boolean value : selected) any |= value;
+                    ((AlertDialog) d).getButton(AlertDialog.BUTTON_POSITIVE).setEnabled(any);
+                })
+                .setPositiveButton(L10n.t("Save"), (d, which) -> {
+                    if (isResumed() && allowMutation() && documentRequest == 0 && !Fonts.importActive())
+                        changeConfiguration(null, 0, preview, selected.clone());
+                })
+                .setNegativeButton(L10n.t("Cancel"), null));
+        if (dialog != null) dialog.getButton(AlertDialog.BUTTON_POSITIVE).setEnabled(false);
+    }
+
     void pickConfiguration(boolean importing) {
+        pickConfiguration(importing, false);
+    }
+
+    private void pickConfiguration(boolean importing, boolean preset) {
         if (documentRequest != 0 || changingConfiguration || ExportStatus.CONFIGURATION.active()) return;
         if (importing && SettingsLock.locked()) {
             sayLocked();
@@ -3444,7 +3545,8 @@ public final class HushgramPreferenceFragment extends AbstractPreferenceFragment
             configurationExportToken = ExportStatus.CONFIGURATION.begin(L10n.t("Choose a file for the settings export."), true);
             if (configurationExportToken == null) return;
         }
-        documentRequest = importing ? IMPORT_CONFIGURATION : EXPORT_CONFIGURATION;
+        documentRequest = preset ? (importing ? IMPORT_PRESET : EXPORT_PRESET)
+                : (importing ? IMPORT_CONFIGURATION : EXPORT_CONFIGURATION);
         documentCode = ++documentSequence;
         showConfiguration();
         // A settings file that came through a chat or a download often carries some other type, or none,
@@ -3453,7 +3555,8 @@ public final class HushgramPreferenceFragment extends AbstractPreferenceFragment
         Intent picker = new Intent(importing ? Intent.ACTION_OPEN_DOCUMENT : Intent.ACTION_CREATE_DOCUMENT)
                 .addCategory(Intent.CATEGORY_OPENABLE).setType(importing ? "*/*" : "application/json");
         if (!importing) picker.putExtra(Intent.EXTRA_TITLE,
-                ConfigurationBackup.fileName(new Date(), Settings.DATE_SETTINGS_EXPORT.savedValue()));
+                preset ? "Instaura-preset.json"
+                        : ConfigurationBackup.fileName(new Date(), Settings.DATE_SETTINGS_EXPORT.savedValue()));
         try {
             startActivityForResult(picker, documentCode);
         } catch (ActivityNotFoundException | SecurityException failure) {
@@ -3527,10 +3630,11 @@ public final class HushgramPreferenceFragment extends AbstractPreferenceFragment
             showConfiguration();
             return;
         }
-        if (request != EXPORT_CONFIGURATION && request != IMPORT_CONFIGURATION) return;
+        boolean preset = request == EXPORT_PRESET || request == IMPORT_PRESET;
+        if (!preset && request != EXPORT_CONFIGURATION && request != IMPORT_CONFIGURATION) return;
         documentRequest = 0;
         documentCode = 0;
-        if (request == EXPORT_CONFIGURATION) {
+        if (request == EXPORT_CONFIGURATION || request == EXPORT_PRESET) {
             ExportStatus.State current = ExportStatus.CONFIGURATION.state();
             if (current == null || !current.active || !current.choosing || !current.token.equals(configurationExportToken)) {
                 showConfiguration();
@@ -3538,21 +3642,24 @@ public final class HushgramPreferenceFragment extends AbstractPreferenceFragment
             }
         }
         if (result != Activity.RESULT_OK) {
-            if (request == EXPORT_CONFIGURATION) ExportStatus.CONFIGURATION.finish(
+            if (request == EXPORT_CONFIGURATION || request == EXPORT_PRESET) ExportStatus.CONFIGURATION.finish(
                     configurationExportToken, L10n.t("Settings export canceled."));
             showConfiguration();
             return;
         }
         Uri uri = data == null ? null : data.getData();
         if (uri == null || !"content".equals(uri.getScheme())) {
-            if (request == EXPORT_CONFIGURATION) ExportStatus.CONFIGURATION.finish(configurationExportToken,
+            if (request == EXPORT_CONFIGURATION || request == EXPORT_PRESET) ExportStatus.CONFIGURATION.finish(configurationExportToken,
                     L10n.t("Couldn't use that file. Your settings haven't changed."));
             Utils.showToastLong(L10n.t("Couldn't use that file. Your settings haven't changed."));
             showConfiguration();
             return;
         }
         if (request == IMPORT_CONFIGURATION) changeConfiguration(uri, 0);
-        else exportConfiguration(uri);
+        else if (request == IMPORT_PRESET) {
+            showConfiguration();
+            loadPreview(uri);
+        } else exportConfiguration(uri, preset);
     }
 
     /**
@@ -4551,6 +4658,10 @@ public final class HushgramPreferenceFragment extends AbstractPreferenceFragment
     }
 
     void exportConfiguration(Uri uri) {
+        exportConfiguration(uri, false);
+    }
+
+    private void exportConfiguration(Uri uri, boolean preset) {
         String token = configurationExportToken;
         if (!ExportStatus.CONFIGURATION.start(token, L10n.t("Exporting HushGram settings..."))) return;
         Context context = getContext();
@@ -4563,7 +4674,13 @@ public final class HushgramPreferenceFragment extends AbstractPreferenceFragment
         showConfiguration();
         if (!Utils.runOnBackgroundThread(() -> {
             try {
-                writeConfiguration(app.getContentResolver(), uri, ConfigurationBackup.export());
+                if (preset && !asyncChangesAllowed()) throw new SecurityException();
+                byte[] bytes = preset ? ConfigurationBackup.exportPreset() : ConfigurationBackup.export();
+                if (preset && !asyncChangesAllowed()) throw new SecurityException();
+                writeConfiguration(app.getContentResolver(), uri, bytes);
+                // Never report a shareable export as safe if an older, private tail might remain.
+                if (preset && !Boolean.TRUE.equals(holds(app.getContentResolver(), uri, bytes)))
+                    throw new java.io.IOException();
                 ExportStatus.CONFIGURATION.finish(token, L10n.t("HushGram settings exported."));
                 Utils.showToastLong(L10n.t("HushGram settings exported."));
             } catch (Exception failure) {
@@ -4625,6 +4742,11 @@ public final class HushgramPreferenceFragment extends AbstractPreferenceFragment
 
     /** Undo always remains Undo, even if its expiration callback hasn't reached the screen yet. */
     private void changeConfiguration(@Nullable Uri uri, long token) {
+        changeConfiguration(uri, token, null, null);
+    }
+
+    private void changeConfiguration(@Nullable Uri uri, long token,
+                                     @Nullable ConfigurationBackup.Preview preview, @Nullable boolean[] selected) {
         if (changingConfiguration || ExportStatus.CONFIGURATION.active()) return;
         // A file or an Undo arriving after the settings locked again (#301) changes nothing.
         if (SettingsLock.locked()) {
@@ -4639,10 +4761,10 @@ public final class HushgramPreferenceFragment extends AbstractPreferenceFragment
             // The picker's request is spent, so the rows are offered again whatever the answer.
             showConfiguration();
             Activity activity = getActivity();
-            if (activity != null) MessagesLock.confirmThen(activity, () -> changeConfiguration(uri, token));
+            if (activity != null) MessagesLock.confirmThen(activity, () -> changeConfiguration(uri, token, preview, selected));
             return;
         }
-        boolean undo = uri == null;
+        boolean undo = uri == null && preview == null;
         Context context = getContext();
         if (context == null) return;
         changingConfiguration = true;
@@ -4650,7 +4772,8 @@ public final class HushgramPreferenceFragment extends AbstractPreferenceFragment
         if (!Utils.runOnBackgroundThread(() -> {
             try {
                 ConfigurationBackup.Result result;
-                if (undo) result = ConfigurationBackup.undo(token, HushgramPreferenceFragment::asyncChangesAllowed);
+                if (preview != null) result = ConfigurationBackup.merge(preview, selected, HushgramPreferenceFragment::asyncChangesAllowed);
+                else if (undo) result = ConfigurationBackup.undo(token, HushgramPreferenceFragment::asyncChangesAllowed);
                 else {
                     byte[] bytes;
                     try (java.io.InputStream input = context.getContentResolver().openInputStream(uri)) {
@@ -4662,7 +4785,8 @@ public final class HushgramPreferenceFragment extends AbstractPreferenceFragment
                 }
                 if (result == null) showImportFeedback(L10n.t("Undo has expired."));
                 else {
-                    String message = configurationReceipt(undo, result);
+                    String message = preview == null ? configurationReceipt(undo, result)
+                            : L10n.f("Imported %1$d settings.", result.applied);
                     // A file or an Undo owes the same restart as flipping each row by hand, so Restart now
                     // shows for it too, and an Undo back to what's running takes it away again. The
                     // receipt asks for a restart only while one is owed, not for every restart choice
@@ -4676,6 +4800,8 @@ public final class HushgramPreferenceFragment extends AbstractPreferenceFragment
                         if (saved != null) readSavedProfiles(saved);
                     });
                 }
+            } catch (ConfigurationBackup.StalePreview stale) {
+                showImportFeedback(L10n.t("Settings changed. Preview again."));
             } catch (ConfigurationBackup.Held held) {
                 showImportFeedback(heldMessage());
             } catch (Setting.BatchFailed failure) {

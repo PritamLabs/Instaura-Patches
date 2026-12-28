@@ -3071,3 +3071,12 @@ Instaura launch screen	Заставка Instaura
 Shows the lavender Instaura camera on the screen you see while Instagram starts, on Android 13 and newer. It shows from the next start.	На Android 13 и новее при следующем запуске Instagram появится сиреневая камера Instaura.
 Using your phone's emoji. Choose the pack or file again to replace the unreadable font.	Используются эмодзи телефона. Снова выберите набор или файл для замены нечитаемого шрифта.
 Instaura	Instaura
+# Instaura smart backup
+Smart backup	Умное резервное копирование
+Share selected display and feed preferences without profiles or text. Only checked changes are applied.	Делитесь отдельными настройками экрана и ленты без профилей и текста. Применяются только отмеченные изменения.
+Instaura defaults	Стандартные настройки Instaura
+Export shareable settings	Экспорт настроек для обмена
+Preview and merge	Просмотр и объединение
+Changes: %1$d · Same: %2$d · Skipped: %3$d	Изменения: %1$d · Совпадают: %2$d · Пропущено: %3$d
+Restart required	Нужен перезапуск
+Settings changed. Preview again.	Настройки изменились. Проверьте ещё раз.

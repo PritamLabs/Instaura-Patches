@@ -75,6 +75,15 @@ final class BackupCategory {
         resetAll.setOnPreferenceClickListener(p -> { page.resetAllSettings(); return true; });
         backup.addPreference(mark(resetAll, SettingsIcons.SETTINGS));
         page.resetAllConfiguration = resetAll;
+        Row smart = new Row(context);
+        smart.setKey("instaura_smart_backup");
+        smart.setOrder(HushgramPreferenceFragment.EXPORT_ORDER - 1);
+        smart.setPersistent(false);
+        smart.setTitle(L10n.t("Smart backup"));
+        smart.setSummary(L10n.t("Share selected display and feed preferences without profiles or text. Only checked changes are applied."));
+        smart.setOnPreferenceClickListener(p -> { page.smartBackup(); return true; });
+        backup.addPreference(mark(smart, SettingsIcons.SETTINGS));
+        page.smartConfiguration = smart;
         page.showConfiguration();
     }
 }

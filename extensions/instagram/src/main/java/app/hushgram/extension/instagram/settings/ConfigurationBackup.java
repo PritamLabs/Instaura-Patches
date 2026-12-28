@@ -563,6 +563,150 @@ public final class ConfigurationBackup {
         }
     }
 
+    // A small public format. Full restore deliberately rejects it: missing keys in a
+    // full restore may reset other preferences, while a preset must never do that.
+    private static final String PRESET = "Instaura-preset";
+
+    private static Map<String, Setting<?>> portable() {
+        Map<String, Setting<?>> installed = eligible();
+        Map<String, Setting<?>> result = new LinkedHashMap<>();
+        for (Setting<?> s : new Setting<?>[] {
+                Settings.LAUNCH_SCREEN, Settings.HIDE_ADS, Settings.HIDE_SUGGESTED_POSTS,
+                Settings.SANITIZE_SHARING_LINKS, Settings.SEE_THROUGH_STATUS_BAR_REELS,
+                Settings.CLEAR_REELS_STATUS, Settings.GLASS_TAB_BAR_HIDE_ON_SCROLL,
+                Settings.GLASS_TAB_BAR_REELS_HIDE, Settings.GLASS_TAB_BAR_LIQUID,
+                Settings.COSMETIC_FEED, Settings.COSMETIC_REELS, Settings.COSMETIC_STORY,
+                Settings.COSMETIC_RING, Settings.COSMETIC_CHAT, Settings.COSMETIC_WALLPAPER,
+                Settings.COSMETIC_REFRESH, Settings.COSMETIC_VOICE, Settings.COSMETIC_TYPING,
+                Settings.COSMETIC_STORY_LOOK, Settings.COSMETIC_TYPING_LOOK, Settings.COSMETIC_RING_SPEED,
+                Settings.COSMETIC_LIKE, Settings.COSMETIC_LIKE_USE_REELS, Settings.COSMETIC_SYNC,
+                Settings.COSMETIC_LIKE_FOLLOWS, Settings.COSMETIC_MATCH_REEL_COLOURS
+        }) {
+            if (installed.get(s.key) == s && s.includeWithImportExport && s.userDialogMessage == null
+                    && (s.defaultValue instanceof Boolean || s.defaultValue instanceof Enum<?>)) {
+                result.put(s.key, s);
+            }
+        }
+        return result;
+    }
+
+    static synchronized byte[] exportPreset() throws IOException {
+        synchronized (Setting.class) {
+            try {
+                JSONObject values = new JSONObject();
+                for (Setting<?> s : portable().values()) {
+                    Object value = s.savedValue();
+                    values.put(s.key, new JSONObject().put("type", type(value))
+                            .put("value", value instanceof Enum<?> ? ((Enum<?>) value).name() : value));
+                }
+                return new JSONObject().put("project", PRESET).put("schema", 1)
+                        .put("settings", values).toString(2).getBytes(StandardCharsets.UTF_8);
+            } catch (JSONException malformed) {
+                throw invalid();
+            }
+        }
+    }
+
+    static final class Choice {
+        final Setting<?> setting;
+        final Object before, after;
+        final long revision;
+
+        private Choice(Setting<?> setting, Object after) {
+            this.setting = setting;
+            this.before = setting.savedValue();
+            this.after = after;
+            this.revision = setting.savedRevision();
+        }
+    }
+
+    static final class Preview {
+        final List<Choice> changes;
+        final int unchanged, skipped;
+
+        private Preview(List<Choice> changes, int unchanged, int skipped) {
+            this.changes = Collections.unmodifiableList(changes);
+            this.unchanged = unchanged;
+            this.skipped = skipped;
+        }
+    }
+
+    // The same declared defaults serve a clean install and an explicit review on upgrade.
+    // Reading them never seeds a preferences file or overwrites an intentional OFF choice.
+    static synchronized Preview defaultsPreview() {
+        synchronized (Setting.class) {
+            Map<String, Setting<?>> allowed = portable();
+            List<Choice> changes = new ArrayList<>();
+            for (Setting<?> s : allowed.values()) {
+                if (!s.defaultValue.equals(s.savedValue())) changes.add(new Choice(s, s.defaultValue));
+            }
+            return new Preview(changes, allowed.size() - changes.size(), 0);
+        }
+    }
+
+    static synchronized Preview preview(byte[] bytes) throws IOException {
+        if (bytes == null || bytes.length > MAX_BYTES) throw invalid();
+        try {
+            JSONObject root = SettingsJson.parseObject(bytes, LIMITS);
+            boolean legacy = "HushGram".equals(root.get("project"));
+            boolean profiles = legacy && root.has(PROFILES);
+            if ((!legacy && !PRESET.equals(root.get("project"))) || root.length() != (profiles ? 4 : 3)
+                    || !(root.get("schema") instanceof Integer) || root.getInt("schema") != 1
+                    || profiles && !(root.get(PROFILES) instanceof JSONArray)) throw invalid();
+            JSONObject values = root.getJSONObject("settings");
+            if (values.length() > MAX_ENTRIES) throw invalid();
+            Map<String, Setting<?>> allowed = portable();
+            Map<Setting<?>, Object> proposed = new LinkedHashMap<>();
+            int skipped = 0;
+            for (var keys = values.keys(); keys.hasNext();) {
+                String key = keys.next();
+                if (!key.matches("[A-Za-z0-9_.-]{1,128}")) throw invalid();
+                JSONObject entry = values.getJSONObject(key);
+                if (entry.length() != 2 || !(entry.get("type") instanceof String) || !entry.has("value")) throw invalid();
+                Setting<?> s = allowed.get(key);
+                if (s == null) {
+                    skipped++;
+                    continue;
+                }
+                Object value = accepted(s, entry.getString("type"), entry.get("value"));
+                if (value == null) throw invalid();
+                proposed.put(s, value);
+            }
+            synchronized (Setting.class) {
+                List<Choice> changes = new ArrayList<>();
+                for (var pair : proposed.entrySet()) {
+                    Choice choice = new Choice(pair.getKey(), pair.getValue());
+                    if (!choice.before.equals(choice.after)) changes.add(choice);
+                }
+                return new Preview(changes, proposed.size() - changes.size(), skipped);
+            }
+        } catch (JSONException | IllegalArgumentException malformed) {
+            throw invalid();
+        }
+    }
+
+    static synchronized Result merge(Preview preview, boolean[] selected,
+                                     java.util.function.BooleanSupplier mayCommit) throws IOException {
+        if (preview == null || selected == null || selected.length != preview.changes.size()) throw invalid();
+        synchronized (Setting.class) {
+            requirePermission(mayCommit);
+            Map<String, Setting<?>> allowed = portable();
+            Map<Setting<?>, Object> updates = new LinkedHashMap<>();
+            for (int i = 0; i < selected.length; i++) {
+                if (!selected[i]) continue;
+                Choice c = preview.changes.get(i);
+                Setting<?> s = c.setting;
+                if (allowed.get(s.key) != s || heldByLock(s) || s.savedRevision() != c.revision
+                        || !c.before.equals(s.savedValue())) throw new StalePreview();
+                updates.put(s, c.after);
+            }
+            // Every allowed key is named, including all unchecked and absent choices.
+            return commit(updates, allowed, allowed.keySet(), Collections.emptyList(), preview.skipped, 0, mayCommit);
+        }
+    }
+
+    static final class StalePreview extends IOException {}
+
     /** Read at most the bound plus one byte; a dishonest provider cannot grow an unbounded buffer. */
     public static byte[] read(InputStream input) throws IOException {
         if (input == null) throw invalid();

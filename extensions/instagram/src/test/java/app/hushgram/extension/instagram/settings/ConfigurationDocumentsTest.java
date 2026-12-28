@@ -86,6 +86,36 @@ public class ConfigurationDocumentsTest {
         PatchFamily.inBuildForTests = null;
     }
 
+    @Test public void presetDocumentNeedsSelectionBeforeSavingAndOffersUndo() throws Exception {
+        try (ActivityController<Activity> activity = Robolectric.buildActivity(Activity.class).setup()) {
+            HushgramPreferenceFragment page = DownloadSettingsTest.pageIn(activity);
+            byte[] bytes = ConfigurationBackupTest.file(ConfigurationBackupTest.entry(Settings.HIDE_ADS.key, "boolean", false));
+            Shadows.shadowOf(activity.get().getContentResolver()).registerInputStream(DOCUMENT, new ByteArrayInputStream(bytes));
+            Preference smart = page.findPreference("instaura_smart_backup");
+            assertNotNull(smart);
+            smart.getOnPreferenceClickListener().onPreferenceClick(smart);
+            android.app.AlertDialog menu = org.robolectric.shadows.ShadowAlertDialog.getLatestAlertDialog();
+            Shadows.shadowOf(menu).clickOnItem(2);
+            ShadowActivity.IntentForResult pick = Shadows.shadowOf(activity.get()).getNextStartedActivityForResult();
+            assertEquals(Intent.ACTION_OPEN_DOCUMENT, pick.intent.getAction());
+            Shadows.shadowOf(activity.get()).receiveResult(pick.intent, Activity.RESULT_OK, new Intent().setData(DOCUMENT));
+            finish();
+            android.app.AlertDialog preview = org.robolectric.shadows.ShadowAlertDialog.getLatestAlertDialog();
+            assertNotSame(menu, preview);
+            assertTrue(Settings.HIDE_ADS.savedValue());
+            assertFalse(preview.getButton(android.app.AlertDialog.BUTTON_POSITIVE).isEnabled());
+            android.widget.ListView list = preview.getListView();
+            assertEquals(1, list.getCount());
+            list.performItemClick(list.getAdapter().getView(0, null, list), 0, 0);
+            assertTrue(preview.getButton(android.app.AlertDialog.BUTTON_POSITIVE).isEnabled());
+            preview.getButton(android.app.AlertDialog.BUTTON_POSITIVE).performClick();
+            ShadowLooper.idleMainLooper();
+            finish();
+            assertFalse(Settings.HIDE_ADS.savedValue());
+            assertTrue(ConfigurationBackup.canUndo());
+        }
+    }
+
     @Test @Config(sdk = {28, 29, 37})
     public void deadlineTextAndExpirySurvivePauseWithoutExtendingUndo() throws Exception {
         try (ActivityController<Activity> activity = Robolectric.buildActivity(Activity.class).setup()) {
