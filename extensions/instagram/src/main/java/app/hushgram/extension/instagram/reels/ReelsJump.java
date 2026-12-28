@@ -91,6 +91,13 @@ public final class ReelsJump {
         }
     }
 
+    // Distinct from every valid date. Scan all pages, including pinned and popularity-sorted tiles.
+    private static final long FIND_OLDEST = Long.MIN_VALUE;
+
+    public static void startOldest(Object tab, Activity screen, BooleanSupplier on) {
+        start(tab, screen, FIND_OLDEST, on);
+    }
+
     /**
      * Starts the jump on [tab]'s grid to the reels made on or before [until], in place of any jump or
      * reel search going on. [screen] is the profile's activity, where the button goes. Never throws.
@@ -285,6 +292,10 @@ public final class ReelsJump {
         TextView button;
         private boolean ended;
         /** Whether the start was placed, and whether the layout manager was just asked for the top. */
+        private int oldestIndex = -1;
+        private boolean returning;
+        private boolean scanningFromTop;
+        private int topAttempts;
         private boolean placed;
         private boolean goingUp;
         private long started;
@@ -320,9 +331,14 @@ public final class ReelsJump {
                 ViewGroup list = (ViewGroup) found;
                 long now = SystemClock.uptimeMillis();
                 if (started == 0) started = now;
+                if (until == FIND_OLDEST && now - started >= GIVE_UP_MS) {
+                    incomplete(list);
+                    return;
+                }
                 if (!placed) {
                     placed = true;
-                    if (toTop(list)) {
+                    if (until == FIND_OLDEST) scanningFromTop = true;
+                    else if (toTop(list)) {
                         // Read once the grid has laid its top out.
                         handler.postDelayed(this, ReelOrigin.WAIT_MS);
                         return;
@@ -331,6 +347,22 @@ public final class ReelsJump {
                     goingUp = false;
                     // The layout manager's scroll didn't take: by the grid's own scroll instead.
                     if (list.canScrollVertically(-1)) scrollUp(list);
+                }
+                if (scanningFromTop) {
+                    if (list.canScrollVertically(-1)) {
+                        if (++topAttempts > TOP_STEPS) {
+                            incomplete(list);
+                            return;
+                        }
+                        list.scrollBy(0, -Math.max(list.getHeight(), ReelOrigin.offset(list)));
+                        handler.postDelayed(this, ReelOrigin.WAIT_MS);
+                        return;
+                    }
+                    scanningFromTop = false;
+                }
+                if (returning) {
+                    revealOldest(list);
+                    return;
                 }
                 List<Tile> bound = tiles(list);
                 if (bound.isEmpty()) {
@@ -353,9 +385,12 @@ public final class ReelsJump {
                     if (seen.add(tile.name)) {
                         names.add(tile.name);
                         times.add(tile.made);
+                        if (until == FIND_OLDEST && (oldestIndex < 0 || tile.made < times.get(oldestIndex))) {
+                            oldestIndex = times.size() - 1;
+                        }
                     }
                 }
-                int at = landing(times, until, ReelOrigin.PINNED_MAX, false);
+                int at = until == FIND_OLDEST ? -1 : landing(times, until, ReelOrigin.PINNED_MAX, false);
                 if (at >= 0) {
                     land(list, names.get(at), times.get(at));
                     return;
@@ -387,6 +422,14 @@ public final class ReelsJump {
                         endSeen = names.size();
                         stuck = false;
                     } else if (now - endSince >= (ReelOrigin.loading(list) ? ReelOrigin.LOAD_WAIT_MS : ReelOrigin.END_WAIT_MS)) {
+                        if (until == FIND_OLDEST) {
+                            if (ReelOrigin.loading(list) || oldestIndex < 0) incomplete(list);
+                            else {
+                                returning = true;
+                                revealOldest(list);
+                            }
+                            return;
+                        }
                         int oldest = landing(times, until, ReelOrigin.PINNED_MAX, true);
                         if (oldest < 0) oldest = names.size() - 1;
                         land(list, names.get(oldest), times.get(oldest));
@@ -410,6 +453,27 @@ public final class ReelsJump {
             } catch (Throwable failure) {
                 HookStatus.threw(FamilyNames.PROFILE_GRID_JUMP, JUMP, failure);
                 finish(null);
+            }
+        }
+
+        private void incomplete(ViewGroup list) {
+            finish(RAN_OUT);
+            Utils.showToastShort(L10n.t(list.getContext(), "Stopped there, that took too long"));
+        }
+
+        // The oldest tile can be pinned at the top or anywhere in Most viewed. Walk back
+        // with overlapping steps, yielding to layout, cancellation and tab checks on every frame.
+        private void revealOldest(ViewGroup list) {
+            View tile = ReelOrigin.tile(list, names.get(oldestIndex));
+            if (tile != null) {
+                finish(LANDED);
+                ReelOrigin.show(tile, day(list.getContext(), times.get(oldestIndex)));
+                HookStatus.counted(FamilyNames.PROFILE_GRID_JUMP, OLDEST);
+            } else if (list.canScrollVertically(-1)) {
+                list.scrollBy(0, -Math.max(1, list.getHeight() / 2));
+                handler.postDelayed(this, ReelOrigin.WAIT_MS);
+            } else {
+                incomplete(list);
             }
         }
 

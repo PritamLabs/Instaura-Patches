@@ -7,6 +7,8 @@ package app.hushgram.extension.instagram.profile;
 import android.app.Activity;
 import android.app.DatePickerDialog;
 import android.content.Context;
+import android.content.DialogInterface;
+import app.hushgram.extension.shared.settings.HushgramPause;
 import android.graphics.Canvas;
 import android.graphics.ColorFilter;
 import android.graphics.Paint;
@@ -271,6 +273,14 @@ public final class GridJump {
         }
         button.setContentDescription(L10n.t(context, "Jump to a date"));
         button.setOnClickListener(GridJump::press);
+        button.setOnLongClickListener(view -> {
+            try {
+                return oldest(ProfileExtras.activityOf(view), reelsTab.get());
+            } catch (Throwable failure) {
+                HookStatus.threw(FamilyNames.PROFILE_GRID_JUMP, "oldest shortcut", failure);
+                return false;
+            }
+        });
         return button;
     }
 
@@ -295,27 +305,51 @@ public final class GridJump {
             Context context = ProfileExtras.activityOf(button);
             Object reels = reelsTab.get();
             if (ReelsJump.showing(reels)) {
-                ask(context, (picker, year, month, day) -> chosenReels(context, reels, year, month, day));
+                ask(context, (picker, year, month, day) -> chosenReels(context, reels, year, month, day), reels);
                 return;
             }
             if (!showing(postsTab.get())) {
                 Utils.showToastShort(L10n.t(context, "Open the profile's posts or reels first"));
                 return;
             }
-            ask(context, (picker, year, month, day) -> chosen(context, year, month, day));
+            ask(context, (picker, year, month, day) -> chosen(context, year, month, day), null);
         } catch (Throwable failure) {
             HookStatus.threw(FamilyNames.PROFILE_GRID_JUMP, "calendar tap", failure);
             Logger.printException(() -> "Jump to a date: the button's tap failed", failure);
         }
     }
 
+    private static boolean oldest(Context context, Object tab) {
+        try {
+            if (tab == null || reelsTab.get() != tab || !on() || HushgramPause.isPaused()
+                    || !ReelsJump.showing(tab) || !(context instanceof Activity)) return false;
+            Activity host = (Activity) context;
+            if (host.isFinishing() || host.isDestroyed()) return false;
+            WeakReference<Object> expected = new WeakReference<>(tab);
+            WeakReference<Activity> activity = new WeakReference<>(host);
+            ReelsJump.startOldest(tab, host, () -> {
+                Activity current = activity.get();
+                return current != null && !current.isFinishing() && !current.isDestroyed()
+                        && reelsTab.get() == expected.get() && on() && !HushgramPause.isPaused();
+            });
+            return true;
+        } catch (Throwable failure) {
+            HookStatus.threw(FamilyNames.PROFILE_GRID_JUMP, "oldest reel", failure);
+            return false;
+        }
+    }
+
     /** Asks for a day from today back as far as ids count, handing it to [picked]. */
-    private static void ask(Context context, DatePickerDialog.OnDateSetListener picked) {
+    private static void ask(Context context, DatePickerDialog.OnDateSetListener picked, @Nullable Object reels) {
         Calendar now = Calendar.getInstance();
         DatePickerDialog dialog = new DatePickerDialog(context, picked,
                 now.get(Calendar.YEAR), now.get(Calendar.MONTH), now.get(Calendar.DAY_OF_MONTH));
         dialog.getDatePicker().setMinDate(MEDIA_EPOCH_MS);
         dialog.getDatePicker().setMaxDate(now.getTimeInMillis());
+        if (reels != null) {
+            dialog.setButton(DialogInterface.BUTTON_NEUTRAL, L10n.t(context, "Oldest reel"),
+                    (whichDialog, which) -> oldest(context, reels));
+        }
         dialog.show();
     }
 

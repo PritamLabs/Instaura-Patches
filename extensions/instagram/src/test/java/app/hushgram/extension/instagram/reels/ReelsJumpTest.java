@@ -292,6 +292,41 @@ public class ReelsJumpTest {
         assertTrue(HookStatus.missing(FamilyNames.PROFILE_GRID_JUMP).toString(), HookStatus.missing(FamilyNames.PROFILE_GRID_JUMP).isEmpty());
     }
 
+    @Test public void oldestScansEveryPageAndReturnsToAPinnedReel() {
+        List<Long> times = everyOtherDay(48);
+        java.util.Collections.swap(times, 0, 47);
+        open(false, names(times.subList(0, 12)));
+        pagesOf(names(times), 300);
+        ReelsJump.startOldest(tab(), profile, ON);
+        idleSeconds(40);
+        assertEquals(48, grid.reels.size());
+        assertEquals(drags(), List.of(id(times.get(0))), shown);
+        assertNull(ReelsJump.buttonForTests());
+    }
+
+    @Test public void oldestUsesCreationTimeInPopularityOrder() {
+        List<Long> times = everyOtherDay(36);
+        java.util.Collections.swap(times, 13, 35);
+        open(false, names(times));
+        grid.scrollBy(0, 4 * RecyclerView.ROW);
+        ReelsJump.startOldest(tab(), profile, ON);
+        idleSeconds(30);
+        assertEquals(drags(), List.of(id(times.get(13))), shown);
+        assertEquals(1, HookStatus.count(FamilyNames.PROFILE_GRID_JUMP, ReelsJump.OLDEST));
+    }
+
+    @Test public void stoppingOldestNeverMarksAPartialResult() {
+        open(false, names(everyOtherDay(240)));
+        ReelsJump.startOldest(tab(), profile, ON);
+        idleSeconds(1);
+        assertTrue(ReelsJump.buttonForTests().performClick());
+        int moves = grid.drags.size();
+        idleSeconds(10);
+        assertEquals(moves, grid.drags.size());
+        assertTrue(shown.isEmpty());
+        assertNull(ReelsJump.buttonForTests());
+    }
+
     /** A day before the oldest reel: the grid runs out, the oldest reel is the one shown, and a toast says why. */
     @Test
     public void aDayBeforeTheOldestReelLandsOnTheOldest() {

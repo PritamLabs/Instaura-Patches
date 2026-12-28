@@ -483,6 +483,37 @@ public class GridJumpTest {
         assertSame(reels, GridJump.reelsTab.get());
     }
 
+    @Test public void oldestButtonOnlyOnReelsAndNeverReloadsPosts() {
+        RecyclerView grid = new RecyclerView(activity);
+        grid.tiles = id -> new View(activity);
+        grid.reels.add(GridJump.mediaId(noon(2020, Calendar.MARCH, 4)) + "_42");
+        ReelsTab tab = new ReelsTab(grid);
+        GridJump.reelsResumed(tab);
+        LinearLayout row = barAbove(grid);
+        GridJump.find(row).performClick();
+        DatePickerDialog dialog = (DatePickerDialog) ShadowDialog.getLatestDialog();
+        assertEquals("Oldest reel", dialog.getButton(DialogInterface.BUTTON_NEUTRAL).getText().toString());
+        dialog.getButton(DialogInterface.BUTTON_NEUTRAL).performClick();
+        Shadows.shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(20));
+        assertEquals(1, HookStatus.count(FamilyNames.PROFILE_GRID_JUMP, "reels jump reached the oldest reel"));
+        assertTrue(asked.isEmpty());
+    }
+
+    @Test public void oldDialogCannotStartOnAnotherProfileAndPauseBlocksLongPress() {
+        RecyclerView grid = new RecyclerView(activity);
+        ReelsTab tab = new ReelsTab(grid);
+        GridJump.reelsResumed(tab);
+        LinearLayout row = barAbove(grid);
+        GridJump.find(row).performClick();
+        DatePickerDialog dialog = (DatePickerDialog) ShadowDialog.getLatestDialog();
+        GridJump.reelsResumed(new ReelsTab(grid));
+        dialog.getButton(DialogInterface.BUTTON_NEUTRAL).performClick();
+        ShadowLooper.idleMainLooper();
+        PauseForTests.pause(HushgramPause.Reason.SWITCH);
+        GridJump.find(row).performLongClick();
+        assertEquals(0, HookStatus.count(FamilyNames.PROFILE_GRID_JUMP, "reels jump started"));
+    }
+
     /** The profile's bar row with the calendar in it, above [grid], both laid out on the screen. */
     private LinearLayout barAbove(RecyclerView grid) {
         LinearLayout screen = new LinearLayout(activity);
