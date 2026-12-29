@@ -132,6 +132,24 @@ public class SettingsHeaderLookTest {
             assertTrue(grid.tiles().size() > 0);
             View cards = grid.getView(null, parent);
             renderPanel("Instaura-Settings.png", width, Arrays.asList(header, search, cards));
+            List<View> inner = new ArrayList<>();
+            for (HushgramPreferenceFragment.Heading section : grid.tiles()) {
+                View hero = PageHero.create(context, section);
+                assertTrue(hero instanceof Aura.Banner);
+                assertEquals(section.getTitle().toString(),
+                        ((TextView) hero.findViewWithTag(PageHero.TITLE)).getText().toString());
+                inner.add(hero);
+                if (section.getPreferenceCount() > 0) {
+                    inner.add(section.getPreference(0).getView(null, parent));
+                }
+            }
+            renderPanel("Instaura-Sections.png", width, inner);
+            View reused = inner.get(0);
+            for (HushgramPreferenceFragment.Heading section : grid.tiles()) {
+                PageHero.bind(reused, section);
+                assertEquals(section.getTitle().toString(),
+                        ((TextView) reused.findViewWithTag(PageHero.TITLE)).getText().toString());
+            }
             page.quickAccess();
             android.app.AlertDialog menu = org.robolectric.shadows.ShadowAlertDialog.getLatestAlertDialog();
             assertNotNull(menu);

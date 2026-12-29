@@ -474,6 +474,7 @@ public final class ScreenColors {
             toggle.setTrackDrawable(material ? materialTrack(row, states) : instagramTrack(row));
             toggle.setSwitchMinWidth(dp(row, INSTAGRAM_TRACK_WIDTH_DP));
             toggle.setSplitTrack(false);
+            Aura.feedback(toggle, android.R.attr.state_pressed, .91f);
             int handleOff = material ? switchOff : offThumb();
             toggle.setThumbTintList(new ColorStateList(states, new int[]{half(onAccent), half(handleOff), onAccent, handleOff}));
             // Material's track carries its own fill and outline for each state, so no tint goes over them.
@@ -504,7 +505,13 @@ public final class ScreenColors {
             } else {
                 // Instagram's settings draw their icons in the text's colour.
                 icon.setImageTintList(dimmedWhenDisabled(flat ? this.title : heading));
-                icon.setBackground(null);
+                if (!flat && preference.getParent() instanceof HushgramPreferenceFragment.Heading
+                        && SettingsIcons.ABOUT.equals(((HushgramPreferenceFragment.Heading) preference.getParent()).icon)) {
+                    icon.setBackground(CategoryTiles.gradientTile(row.getContext(), CategoryTiles.PURPLE, 8));
+                    icon.setImageTintList(dimmedWhenDisabled(Color.WHITE));
+                    int pad = dp(row, 3);
+                    icon.setPadding(pad, pad, pad, pad);
+                } else icon.setBackground(null);
                 icon.setImageAlpha(0xFF);
             }
             if (icon.getParent() instanceof ViewGroup) {
@@ -1088,8 +1095,8 @@ public final class ScreenColors {
             } else {
                 GradientDrawable panel = new GradientDrawable();
                 panel.setColor(this.dialog);
-                panel.setCornerRadius(dp(window.getDecorView(), 12));
-                panel.setStroke(dp(window.getDecorView(), 1), outline);
+                panel.setCornerRadius(dp(window.getDecorView(), flat ? 12 : 20));
+                panel.setStroke(dp(window.getDecorView(), 1), flat ? outline : CategoryTiles.mix(outline, heading, 22));
                 window.setBackgroundDrawable(panel);
             }
             int width = Math.min(dialog.getContext().getResources().getDisplayMetrics().widthPixels

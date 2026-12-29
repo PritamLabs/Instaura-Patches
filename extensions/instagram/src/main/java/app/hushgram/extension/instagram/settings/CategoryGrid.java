@@ -171,6 +171,7 @@ final class CategoryGrid extends Preference {
             tile.addView(summary, summaryParams);
         }
         NewRowDots.paint(tile, section, colors.accent);
+        Aura.feedback(tile, android.R.attr.state_pressed, .968f);
         tile.setOnClickListener(tapped -> opener.open(section));
         tile.setAccessibilityDelegate(new TileSemantics(section, title));
         return tile;

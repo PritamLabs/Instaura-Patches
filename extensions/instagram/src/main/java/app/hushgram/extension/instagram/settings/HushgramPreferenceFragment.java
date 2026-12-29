@@ -1335,6 +1335,7 @@ public final class HushgramPreferenceFragment extends AbstractPreferenceFragment
         lastCategory = pageCategory;
         focusPage();
         filterSettings();
+        Aura.enter(list, false);
         if (list != null) list.post(() -> {
             if (list == listView()) list.setSelection(0);
         });
@@ -1353,6 +1354,7 @@ public final class HushgramPreferenceFragment extends AbstractPreferenceFragment
         focusPage();
         filterSettings();
         ListView list = listView();
+        Aura.enter(list, false);
         if (list != null) list.post(() -> {
             if (list == listView()) list.setSelection(0);
         });
@@ -1369,6 +1371,7 @@ public final class HushgramPreferenceFragment extends AbstractPreferenceFragment
         filterSettings();
         if (categoryGrid != null) categoryGrid.refresh();
         backToOverview(group);
+        Aura.enter(listView(), true);
         return true;
     }
 
@@ -1438,6 +1441,7 @@ public final class HushgramPreferenceFragment extends AbstractPreferenceFragment
         }
         focusPage();
         filterSettings();
+        Aura.enter(list, !expandedCategories.contains(group.getKey()));
         if (list != null && anchor != null) {
             list.post(() -> {
                 if (list != listView()) return;
@@ -5451,6 +5455,7 @@ public final class HushgramPreferenceFragment extends AbstractPreferenceFragment
             row.setDescendantFocusability(android.view.ViewGroup.FOCUS_AFTER_DESCENDANTS);
             EditText field = new EditText(context);
             field.setTag("hushgram-settings-search");
+            Aura.feedback(field, android.R.attr.state_focused, .988f);
             field.setSaveEnabled(false);
             field.setSingleLine(true);
             field.setTextSize(16);
@@ -13234,6 +13239,8 @@ public final class HushgramPreferenceFragment extends AbstractPreferenceFragment
             if (slider == null) return;
             TextView summary = view.findViewById(android.R.id.summary);
             ScreenColors colors = ScreenColors.current();
+            slider.setProgressBackgroundTintList(ScreenColors.dimmedWhenDisabled(
+                    CategoryTiles.mix(colors.rows, colors.heading, 28)));
             slider.setProgressTintList(ScreenColors.dimmedWhenDisabled(colors.accent));
             slider.setThumbTintList(ScreenColors.dimmedWhenDisabled(colors.accent));
             slider.setOnSeekBarChangeListener(null);
@@ -13285,6 +13292,7 @@ public final class HushgramPreferenceFragment extends AbstractPreferenceFragment
             if (summary == null || !(summary.getParent() instanceof android.view.ViewGroup)) return null;
             android.view.ViewGroup parent = (android.view.ViewGroup) summary.getParent();
             SeekBar slider = new ValueSlider(getContext());
+            Aura.feedback(slider, android.R.attr.state_pressed, .983f);
             slider.setTag(SLIDER);
             if (parent instanceof RelativeLayout) {
                 RelativeLayout.LayoutParams below = new RelativeLayout.LayoutParams(-1, -2);

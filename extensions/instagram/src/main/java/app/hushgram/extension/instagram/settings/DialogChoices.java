@@ -110,6 +110,7 @@ final class DialogChoices extends BaseAdapter {
             choice.setTextColor(titleColors);
             choice.setTextSize(16);
 
+            Aura.feedback(choice, android.R.attr.state_pressed, .982f);
             choice.setSingleLine(false);
             choice.setMaxLines(Integer.MAX_VALUE);
             if (choice instanceof CheckedTextView) {

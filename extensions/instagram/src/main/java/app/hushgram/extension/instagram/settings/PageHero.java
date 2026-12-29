@@ -41,7 +41,7 @@ final class PageHero {
 
     /** A new hero for [heading], filled in. */
     static View create(Context context, HushgramPreferenceFragment.Heading heading) {
-        LinearLayout row = new LinearLayout(context);
+        LinearLayout row = new Aura.Banner(context);
         row.setTag(TAG);
         row.setOrientation(LinearLayout.HORIZONTAL);
         // The tile and the name together, in the middle of the page (Matt, 2026-12-03).
@@ -90,6 +90,9 @@ final class PageHero {
         int side = dp(context, SettingsHeader.sideDp(colors));
         hero.setPaddingRelative(side, hero.getPaddingTop(), side, hero.getPaddingBottom());
         hero.setBackground(null);
+        if (hero instanceof Aura.Banner) {
+            ((Aura.Banner) hero).theme(colors, CategoryTiles.of(heading), heading.icon);
+        }
     }
 
     /**
