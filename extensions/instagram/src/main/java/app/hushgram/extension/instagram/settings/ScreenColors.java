@@ -1095,7 +1095,7 @@ public final class ScreenColors {
             } else {
                 GradientDrawable panel = new GradientDrawable();
                 panel.setColor(this.dialog);
-                panel.setCornerRadius(dp(window.getDecorView(), flat ? 12 : 20));
+                panel.setCornerRadius(dp(window.getDecorView(), 12));
                 panel.setStroke(dp(window.getDecorView(), 1), flat ? outline : CategoryTiles.mix(outline, heading, 22));
                 window.setBackgroundDrawable(panel);
             }
