@@ -474,7 +474,7 @@ public final class ScreenColors {
             toggle.setTrackDrawable(material ? materialTrack(row, states) : instagramTrack(row));
             toggle.setSwitchMinWidth(dp(row, INSTAGRAM_TRACK_WIDTH_DP));
             toggle.setSplitTrack(false);
-            Aura.feedback(toggle, android.R.attr.state_pressed, .91f);
+            Aura.switchMotion(toggle);
             int handleOff = material ? switchOff : offThumb();
             toggle.setThumbTintList(new ColorStateList(states, new int[]{half(onAccent), half(handleOff), onAccent, handleOff}));
             // Material's track carries its own fill and outline for each state, so no tint goes over them.

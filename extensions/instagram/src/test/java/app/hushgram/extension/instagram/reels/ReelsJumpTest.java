@@ -292,6 +292,22 @@ public class ReelsJumpTest {
         assertTrue(HookStatus.missing(FamilyNames.PROFILE_GRID_JUMP).toString(), HookStatus.missing(FamilyNames.PROFILE_GRID_JUMP).isEmpty());
     }
 
+    @Test public void oldestScanKeepsFirstOfEqualDatesAcrossLongOverlappingFeeds() {
+        ReelsJump.OldestScan scan = new ReelsJump.OldestScan();
+        scan.offer("pin", 2L);
+        for (int i = 100000; i > 0; i--) {
+            scan.offer("reel" + i, i + 1L);
+            scan.offer("repeat", i + 1L);
+        }
+        assertEquals("pin", scan.name);
+        assertEquals(2L, scan.made);
+        scan.offer("first", 1L);
+        scan.offer("new", 33L);
+        assertEquals("first", scan.name);
+        assertEquals(1L, scan.made);
+        assertEquals(33L, scan.tail);
+    }
+
     @Test public void oldestScansEveryPageAndReturnsToAPinnedReel() {
         List<Long> times = everyOtherDay(48);
         java.util.Collections.swap(times, 0, 47);

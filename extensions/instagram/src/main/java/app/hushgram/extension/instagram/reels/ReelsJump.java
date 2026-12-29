@@ -272,6 +272,37 @@ public final class ReelsJump {
                 DateUtils.FORMAT_SHOW_DATE | DateUtils.FORMAT_SHOW_YEAR | DateUtils.FORMAT_ABBREV_MONTH);
     }
 
+    /** Oldest search needs just the earliest candidate and a marker for the current viewport.
+     * Never hold tile views or an ever-growing history of reel IDs during this scan. */
+    static final class OldestScan {
+        String name;
+        long made;
+        private long window;
+        int revision;
+        long tail;
+
+        void offer(String id, long time) {
+            if (name == null || time < made) {
+                name = id;
+                made = time;
+            }
+            tail = time;
+        }
+
+        void observe(List<Tile> tiles) {
+            long marker = 1;
+            for (Tile tile : tiles) {
+                offer(tile.name, tile.made);
+                marker = marker * 31 + tile.name.hashCode();
+                marker = marker * 31 + tile.made;
+            }
+            if (window != marker) {
+                window = marker;
+                revision++;
+            }
+        }
+    }
+
     /**
      * Takes the grid to its top, then drags it on most of a screen at a time, reading the reels as
      * they're bound, until one lands, the grid ends, the time runs out or Stop looking is tapped.
@@ -291,11 +322,11 @@ public final class ReelsJump {
         /** The button while it's up, touched only on the main thread. */
         TextView button;
         private boolean ended;
-        /** Whether the start was placed, and whether the layout manager was just asked for the top. */
-        private int oldestIndex = -1;
+        private final OldestScan oldestScan = new OldestScan();
         private boolean returning;
         private boolean scanningFromTop;
         private int topAttempts;
+        /** Whether the start was placed, and whether the layout manager was just asked for the top. */
         private boolean placed;
         private boolean goingUp;
         private long started;
@@ -307,6 +338,7 @@ public final class ReelsJump {
         /** Whether the last drag left the grid where it was, though the grid said more lay below. */
         private boolean stuck;
         private String shownMonth;
+        private long shownTime = Long.MIN_VALUE;
 
         Jump(Object tab, Field grid, Activity screen, long until, BooleanSupplier on) {
             this.tab = new WeakReference<>(tab);
@@ -381,12 +413,13 @@ public final class ReelsJump {
                     return;
                 }
                 unnamedSince = 0;
-                for (Tile tile : bound) {
-                    if (seen.add(tile.name)) {
-                        names.add(tile.name);
-                        times.add(tile.made);
-                        if (until == FIND_OLDEST && (oldestIndex < 0 || tile.made < times.get(oldestIndex))) {
-                            oldestIndex = times.size() - 1;
+                if (until == FIND_OLDEST) {
+                    oldestScan.observe(bound);
+                } else {
+                    for (Tile tile : bound) {
+                        if (seen.add(tile.name)) {
+                            names.add(tile.name);
+                            times.add(tile.made);
                         }
                     }
                 }
@@ -413,17 +446,18 @@ public final class ReelsJump {
                         stuck = true;
                     }
                 } else {
-                    // At the end: more reels coming in start the wait again.
+                    // On the oldest scan, even a new middle tile must restart the wait.
+                    int progress = until == FIND_OLDEST ? oldestScan.revision : names.size();
                     if (endSince == 0) {
                         endSince = now;
-                        endSeen = names.size();
-                    } else if (names.size() != endSeen) {
+                        endSeen = progress;
+                    } else if (progress != endSeen) {
                         endSince = now;
-                        endSeen = names.size();
+                        endSeen = progress;
                         stuck = false;
                     } else if (now - endSince >= (ReelOrigin.loading(list) ? ReelOrigin.LOAD_WAIT_MS : ReelOrigin.END_WAIT_MS)) {
                         if (until == FIND_OLDEST) {
-                            if (ReelOrigin.loading(list) || oldestIndex < 0) incomplete(list);
+                            if (ReelOrigin.loading(list) || oldestScan.name == null || list.canScrollVertically(1)) incomplete(list);
                             else {
                                 returning = true;
                                 revealOldest(list);
@@ -464,10 +498,10 @@ public final class ReelsJump {
         // The oldest tile can be pinned at the top or anywhere in Most viewed. Walk back
         // with overlapping steps, yielding to layout, cancellation and tab checks on every frame.
         private void revealOldest(ViewGroup list) {
-            View tile = ReelOrigin.tile(list, names.get(oldestIndex));
+            View tile = ReelOrigin.tile(list, oldestScan.name);
             if (tile != null) {
                 finish(LANDED);
-                ReelOrigin.show(tile, day(list.getContext(), times.get(oldestIndex)));
+                ReelOrigin.show(tile, day(list.getContext(), oldestScan.made));
                 HookStatus.counted(FamilyNames.PROFILE_GRID_JUMP, OLDEST);
             } else if (list.canScrollVertically(-1)) {
                 list.scrollBy(0, -Math.max(1, list.getHeight() / 2));
@@ -553,14 +587,16 @@ public final class ReelsJump {
             View content = activity == null ? null : activity.findViewById(android.R.id.content);
             if (!(content instanceof FrameLayout)) return;
             Context context = list.getContext();
-            String month = month(context, times.get(times.size() - 1));
+            long tail = until == FIND_OLDEST ? oldestScan.tail : times.get(times.size() - 1);
+            String month = shownTime == tail ? shownMonth : month(context, tail);
+            shownTime = tail;
             if (button == null) {
                 button = ReelOrigin.button(context, this::tapped);
                 ScreenColors.styleAction(button, false);
                 ((FrameLayout) content).addView(button, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT,
                         ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL));
             }
-            if (!month.equals(shownMonth)) {
+            if (month != null && !month.equals(shownMonth)) {
                 shownMonth = month;
                 button.setText(L10n.t(context, "Stop looking") + "\n" + month);
             }

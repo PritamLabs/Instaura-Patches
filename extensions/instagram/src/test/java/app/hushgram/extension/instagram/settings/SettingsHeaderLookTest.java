@@ -109,6 +109,25 @@ public class SettingsHeaderLookTest {
         }
     }
 
+    @Test public void switchPulseSettlesAfterRapidChangesAndPreservesClickHandling() {
+        android.widget.Switch toggle = new android.widget.Switch(app());
+        toggle.setStateListAnimator(null);
+        int[] events = {0};
+        toggle.setOnCheckedChangeListener((button, checked) -> events[0]++);
+        Aura.switchMotion(toggle);
+        android.animation.StateListAnimator motion = toggle.getStateListAnimator();
+        if (android.animation.ValueAnimator.areAnimatorsEnabled()) assertNotNull(motion);
+        Aura.switchMotion(toggle);
+        assertTrue(motion == toggle.getStateListAnimator());
+        for (int i = 0; i < 8; i++) toggle.toggle();
+        toggle.setEnabled(false);
+        toggle.jumpDrawablesToCurrentState();
+        assertEquals(8, events[0]);
+        assertFalse(toggle.isChecked());
+        assertEquals(1f, toggle.getScaleX(), .001f);
+        assertEquals(1f, toggle.getScaleY(), .001f);
+    }
+
     @Test @Config(qualifiers = "en-rUS-w390dp-h850dp-xhdpi")
     public void illustratedSettingsAndShortcutsRenderWithRealRows() throws Exception {
         app().getApplicationInfo().targetSdkVersion = 37;
@@ -149,6 +168,19 @@ public class SettingsHeaderLookTest {
                 PageHero.bind(reused, section);
                 assertEquals(section.getTitle().toString(),
                         ((TextView) reused.findViewWithTag(PageHero.TITLE)).getText().toString());
+            }
+            View compact = PageHero.create(context, grid.tiles().get(0));
+            ((TextView) compact.findViewWithTag(PageHero.TITLE)).setTextSize(24f);
+            compact.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
+            compact.measure(View.MeasureSpec.makeMeasureSpec(Math.round(280 * context.getResources().getDisplayMetrics().density), View.MeasureSpec.EXACTLY),
+                    View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED));
+            compact.layout(0, 0, compact.getMeasuredWidth(), compact.getMeasuredHeight());
+            Bitmap bitmap = Bitmap.createBitmap(compact.getWidth(), compact.getHeight(), Bitmap.Config.ARGB_8888);
+            try {
+                compact.draw(new android.graphics.Canvas(bitmap));
+                assertTrue(compact.findViewWithTag(PageHero.TITLE).getWidth() > 0);
+            } finally {
+                bitmap.recycle();
             }
             page.quickAccess();
             android.app.AlertDialog menu = org.robolectric.shadows.ShadowAlertDialog.getLatestAlertDialog();
