@@ -80,6 +80,7 @@ public final class MessageBox {
     public static void composerCreated(View gallery, View sticker, View voice) {
         try {
             HookStatus.invoked(FamilyNames.MESSAGE_BOX);
+            ChatToolkit.offer(gallery,sticker,voice);
             Set<String> hidden = hidden();
             if (hidden.isEmpty()) return;
             leaveOff(gallery, hidden.contains("GALLERY"));

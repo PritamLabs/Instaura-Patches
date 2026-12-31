@@ -307,7 +307,7 @@ public final class ReelDownloadButton {
      * no. Never throws.
      */
     public static boolean on() {
-        return iconOn() || ViewingHistory.on();
+        return iconOn() || ViewingHistory.on() || app.hushgram.extension.instagram.settings.V2.option("continue",false);
     }
 
     /** Whether the column gets the icon: the switch and Download on reels. Paused answers no. Never throws. */
@@ -343,7 +343,7 @@ public final class ReelDownloadButton {
     /** The reel beside this column came up: the viewing history notes it while its switch is on. Never throws. */
     private static void seen(@Nullable Object column) {
         try {
-            if (column == null || !ViewingHistory.on()) return;
+            if (column == null || !(ViewingHistory.on() || app.hushgram.extension.instagram.settings.V2.option("continue",false))) return;
             Object item = bridge.item(column);
             if (item == null || !ORGANIC.equals(bridge.kind(item))) return;
             history.accept(bridge.media(item));

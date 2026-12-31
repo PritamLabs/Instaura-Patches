@@ -85,6 +85,10 @@ final class SettingsHeader extends Preference {
             sky = new LinearGradient(0, 0, 0, h, light
                     ? new int[]{0xffc5c4ff,0xffedc9ff,0xffffddc9}
                     : new int[]{0xff26205a,0xff8057bd,0xffffa7bc}, null, Shader.TileMode.CLAMP);
+            if(V2.option("header_sky",false)){
+                android.content.SharedPreferences local=V2.prefs(Utils.getContext());
+                sky=new LinearGradient(0,0,0,h,local.getInt("sky1",0xffffb763),local.getInt("sky2",0xffa03490),Shader.TileMode.CLAMP);
+            }
             glow = new RadialGradient(x, y, r * 2.6f, 0xbffff3d3, 0x00ffacc6, Shader.TileMode.CLAMP);
             moon = new LinearGradient(x,y-r,x,y+r,0xfffffff8,0xffffc7bb,Shader.TileMode.CLAMP);
             int base = light ? 0xfff2ebff : 0xff201834;

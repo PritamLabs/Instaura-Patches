@@ -18,6 +18,47 @@ import static app.hushgram.extension.instagram.settings.V2.*;
 final class ChatToolkit {
     private static WeakReference<Dialog> panel=new WeakReference<>(null);
     private ChatToolkit(){}
+    static final String STAR="instaura.chat.toolkit";
+    /** Share a flexible, horizontal composer only. Never cover the text field, camera or Send. */
+    static void offer(View gallery,View sticker,View voice){
+        if(!ThreadSeen.choosesPerChat() || !V2.active())return;
+        View anchor=sticker!=null?sticker:gallery!=null?gallery:voice;
+        if(anchor==null)return;
+        anchor.post(()->{
+            try{
+                if(!anchor.isAttachedToWindow()||!ThreadSeen.choosesPerChat())return;
+                View child=anchor;
+                for(int depth=0;depth<3 && child.getParent() instanceof ViewGroup;depth++){
+                    ViewGroup parent=(ViewGroup)child.getParent();
+                    if(parent instanceof LinearLayout && ((LinearLayout)parent).getOrientation()==LinearLayout.HORIZONTAL
+                            && parent.getWidth()>=dp(parent.getContext(),250)){
+                        insert((LinearLayout)parent,child);return;
+                    }
+                    child=parent;
+                }
+            }catch(RuntimeException unsupported){/* Long press on the eye still works. */}
+        });
+    }
+    static boolean insert(LinearLayout row,View before){
+        if(row.findViewWithTag(STAR)!=null || row.indexOfChild(before)<0)return false;
+        int side=dp(row.getContext(),38);boolean flexible=false;
+        for(int i=0;i<row.getChildCount();i++){
+            View sibling=row.getChildAt(i);
+            if(sibling.getLayoutParams() instanceof LinearLayout.LayoutParams
+                    && ((LinearLayout.LayoutParams)sibling.getLayoutParams()).weight>0 && sibling.getWidth()>=side*4)flexible=true;
+        }
+        if(!flexible)return false;
+        Activity a=TextGrab.ownerOf(before,null);
+        if(a==null)return false;
+        Symbol star=new Symbol(a,6);star.setTag(STAR);
+        String title="Chat Toolkit";star.setContentDescription(L10n.t(a,title));
+        star.setTooltipText(L10n.t(a,title));star.setFocusable(true);star.setClickable(true);
+        star.setOnClickListener(v->{if(!open(v))note("Reopen this chat to use its tools");});
+        LinearLayout.LayoutParams space=size(side,side,0);space.gravity=Gravity.CENTER_VERTICAL;
+        row.addView(star,row.indexOfChild(before),space);
+        return true;
+    }
+
     static void close(){
         Dialog d=panel.get();panel.clear();
         if(d!=null&&d.isShowing())d.dismiss();
@@ -110,6 +151,17 @@ final class ChatToolkit {
                 case 2:c.drawRoundRect(9,2,15,14,3,3,p);c.drawArc(5,5,19,18,0,180,false,p);c.drawLine(12,18,12,22,p);c.drawLine(9,22,15,22,p);break;
                 case 3:for(int i=0;i<4;i++){int h=i==2?9:i==1?6:3;c.drawLine(5+i*5,12-h,5+i*5,12+h,p);}break;
                 case 4:c.drawRoundRect(5,10,19,21,2,2,p);c.drawArc(8,3,16,16,180,180,false,p);break;
+                case 6:
+                    p.setStrokeWidth(1.3f);
+                    Path star=new Path();
+                    for(int i=0;i<10;i++){
+                        double theta=-Math.PI/2+i*Math.PI/5;float radius=i%2==0?6.4f:3.3f;
+                        float x=14+(float)Math.cos(theta)*radius, y=10+(float)Math.sin(theta)*radius;
+                        if(i==0)star.moveTo(x,y);else star.lineTo(x,y);
+                    }
+                    star.close();c.drawPath(star,p);
+                    for(int i=0;i<3;i++)c.drawLine(4+i*2,13+i*3,6+i*2,12+i*3,p);
+                    break;
                 default:break;
             }
         }

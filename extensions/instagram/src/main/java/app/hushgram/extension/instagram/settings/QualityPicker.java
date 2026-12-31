@@ -69,6 +69,8 @@ final class QualityPicker {
         try {
             String label = HushgramPreferenceFragment.playbackQualityLabel(quality);
             if (Settings.PLAYBACK_QUALITY.save(quality)) {
+                // Explicit manual picks must not be overridden by adaptive playback.
+                if(V2.option("smart",false))V2.prefs(Utils.getContext()).edit().remove("smart").apply();
                 Utils.showToastShort(L10n.f("Playback quality: %1$s. The next video uses it.", label));
             } else {
                 Utils.showToastShort(L10n.t("Couldn't save the quality. Set it in HushGram settings."));

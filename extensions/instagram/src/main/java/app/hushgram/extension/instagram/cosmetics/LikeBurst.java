@@ -28,6 +28,7 @@ public final class LikeBurst {
     private final int kind, color, style;
     private final long start;
     private boolean gpu;
+    private final Companion companion;
     private final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Path heart = new Path();
     private final RectF rf = new RectF();
@@ -37,7 +38,8 @@ public final class LikeBurst {
         this.kind = style < KIND.length ? KIND[style] : SPARK;
         this.color = style < COLOR.length ? COLOR[style] : 0xFFFF3040;
         this.start = start;
-        this.gpu = android.os.Build.VERSION.SDK_INT >= 33 && LikeGpu.has(style);
+        this.companion = Companion.choice(style);
+        this.gpu = companion == null && android.os.Build.VERSION.SDK_INT >= 33 && LikeGpu.has(style);
         if (android.os.Build.VERSION.SDK_INT >= 33 && gpu) LikeGpu.warm(style);
     }
 
@@ -69,6 +71,7 @@ public final class LikeBurst {
         float t = (nowMs - start) / (float) DURATION_MS;
         if (t < 0f) t = 0f;
         if (t >= 1f) return false;
+        if(companion!=null){companion.paint(c,cx,cy,size,t);return true;}
         if (gpu && c.isHardwareAccelerated() && LikeGpu.ready(style)) {
             try {
                 LikeGpu.of(style).draw(c, t, cx, cy, size, lite);

@@ -95,24 +95,26 @@ public final class ProfileLibrary {
         }
         List<String> names=new ArrayList<>(unique);
         Collections.sort(names,(x,y)->Long.compare(time(all.get(base+y)),time(all.get(base+x))));
-        List<String> labels=new ArrayList<>();labels.add("+  Add a profile");labels.add("Clear resume points for this account");
+        List<String> labels=new ArrayList<>();labels.add("+  "+L10n.t(a,"Add a username"));labels.add(L10n.t(a,"Clear remembered positions"));
         for(String name:names)labels.add("@"+name+(all.containsKey(base+name)?"    ▶":""));
         String title="Profile preferences";
-        new AlertDialog.Builder(a).setTitle(L10n.t(a,title)).setItems(labels.toArray(new String[0]),(d,i)->{
-            if(!valid(a,s))return;
-            if(i==0){ask(a,"Instagram username","",text->{
-                String name=user(text);if(name!=null&&valid(a,s))editor(a,s,name);else V2.note("Invalid username");});
-            }else if(i==1){
-                String question="Clear saved Reel shortcuts?";
-                new AlertDialog.Builder(a).setMessage(L10n.t(a,question)).setNegativeButton(android.R.string.cancel,null)
-                    .setPositiveButton(android.R.string.ok,(dialog,b)->{
-                        if(!valid(a,s))return;
-                        SharedPreferences.Editor edit=p.edit();
-                        for(String key:p.getAll().keySet())if(key.startsWith(base))edit.remove(key);
-                        edit.apply();
-                    }).show();
-            }else editor(a,s,names.get(i-2));
-        }).show();
+        new AlertDialog.Builder(a).setTitle(L10n.t(a,title)).setItems(labels.toArray(new String[0]),(d,i)->select(a,s,names,i)).show();
+    }
+    static void select(Activity a,String s,List<String> names,int i){
+        SharedPreferences p=store(a);String base=s+"last/";
+        if(!valid(a,s))return;
+        if(i==0){ask(a,L10n.t(a,"Username"),"",text->{
+            String name=user(text);if(name!=null&&valid(a,s))editor(a,s,name);else V2.note("Invalid username");});
+        }else if(i==1){
+            String question="Clear saved Reel shortcuts?";
+            new AlertDialog.Builder(a).setMessage(L10n.t(a,question)).setNegativeButton(android.R.string.cancel,null)
+                .setPositiveButton(android.R.string.ok,(dialog,b)->{
+                    if(!valid(a,s))return;
+                    SharedPreferences.Editor edit=p.edit();
+                    for(String key:p.getAll().keySet())if(key.startsWith(base))edit.remove(key);
+                    edit.apply();
+                }).show();
+        }else editor(a,s,names.get(i-2));
     }
     static void ask(Activity a,String title,String value,java.util.function.Consumer<String> save){
         EditText field=new EditText(a);field.setText(value);
@@ -122,25 +124,31 @@ public final class ProfileLibrary {
     static void editor(Activity a,String s,String name){
         SharedPreferences p=store(a);String key=s+"last/"+name,skip=s+"omit/"+name,words=s+"words/"+name;
         boolean omit=p.getBoolean(skip,false);
-        List<String> list=new ArrayList<>();list.add("Filter words for this profile");list.add(omit?"Allow resume":"Never remember this profile");
-        if(p.contains(key))list.add("Continue Watching");
-        new AlertDialog.Builder(a).setTitle("@"+name).setItems(list.toArray(new String[0]),(d,i)->{
-            if(!valid(a,s))return;
-            if(i==0)ask(a,"One phrase per line · empty to reset",p.getString(words,""),input->{
-                if(!valid(a,s)||input.length()>2048)return;
-                Set<String> set=new HashSet<>(p.getStringSet(s+"rules",Collections.emptySet()));
-                if(input.isEmpty())set.remove(name);else set.add(name);
-                if(set.size()>MAX){V2.note("Profile limit reached");return;}
-                p.edit().putStringSet(s+"rules",set).putString(words,input).apply();
-                V2.prefs(a).edit().putBoolean("creator_filter",true).apply();
-            });
-            if(i==1){
-                if(omit)p.edit().remove(skip).apply();else p.edit().putBoolean(skip,true).remove(key).apply();
-            }
-            if(i==2){
-                String value=p.getString(key,"");open(a,value.substring(value.indexOf('|')+1));
-            }
-        }).show();
+        List<String> list=new ArrayList<>();String filter="Filter words for this profile";
+        String resume=omit?"Allow resume":"Never remember this profile";
+        list.add(L10n.t(a,filter));list.add(L10n.t(a,resume));
+        String play="Continue Watching";
+        if(p.contains(key))list.add(L10n.t(a,play));
+        new AlertDialog.Builder(a).setTitle("@"+name).setItems(list.toArray(new String[0]),(d,i)->edit(a,s,name,i)).show();
+    }
+    static void edit(Activity a,String s,String name,int i){
+        SharedPreferences p=store(a);String key=s+"last/"+name,skip=s+"omit/"+name,words=s+"words/"+name;
+        boolean omit=p.getBoolean(skip,false);
+        if(!valid(a,s))return;
+        if(i==0)ask(a,"One phrase per line · empty to reset",p.getString(words,""),input->{
+            if(!valid(a,s)||input.length()>2048)return;
+            Set<String> set=new HashSet<>(p.getStringSet(s+"rules",Collections.emptySet()));
+            if(input.isEmpty())set.remove(name);else set.add(name);
+            if(set.size()>MAX){V2.note("Profile limit reached");return;}
+            p.edit().putStringSet(s+"rules",set).putString(words,input).apply();
+            V2.prefs(a).edit().putBoolean("creator_filter",true).apply();
+        });
+        if(i==1){
+            if(omit)p.edit().remove(skip).apply();else p.edit().putBoolean(skip,true).remove(key).apply();
+        }
+        if(i==2){
+            String value=p.getString(key,"");open(a,value.substring(value.indexOf('|')+1));
+        }
     }
     static void open(Activity a,String id){
         String url=ExternalDownload.linkOfId(id,true);

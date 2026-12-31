@@ -276,7 +276,7 @@ public final class GridJump {
         button.setOnClickListener(GridJump::press);
         button.setOnLongClickListener(view -> {
             try {
-                return oldest(ProfileExtras.activityOf(view), reelsTab.get());
+                return oldest(ProfileExtras.activityOf(view), reelsTab.get(), true);
             } catch (Throwable failure) {
                 HookStatus.threw(FamilyNames.PROFILE_GRID_JUMP, "oldest shortcut", failure);
                 return false;
@@ -320,13 +320,13 @@ public final class GridJump {
         }
     }
 
-    private static boolean oldest(Context context, Object tab) {
+    private static boolean oldest(Context context, Object tab, boolean grid) {
         try {
             if (tab == null || reelsTab.get() != tab || !on() || HushgramPause.isPaused()
                     || !ReelsJump.showing(tab) || !(context instanceof Activity)) return false;
             Activity host = (Activity) context;
             if (host.isFinishing() || host.isDestroyed()) return false;
-            if (app.hushgram.extension.instagram.reels.ReelMenu.start(tab,host,
+            if (grid && app.hushgram.extension.instagram.reels.ReelMenu.start(tab,host,
                     app.hushgram.extension.instagram.direct.ChatAccounts.active())) return true;
             WeakReference<Object> expected = new WeakReference<>(tab);
             WeakReference<Activity> activity = new WeakReference<>(host);
@@ -351,7 +351,7 @@ public final class GridJump {
         dialog.getDatePicker().setMaxDate(now.getTimeInMillis());
         if (reels != null) {
             dialog.setButton(DialogInterface.BUTTON_NEUTRAL, L10n.t(context, "Oldest reel"),
-                    (whichDialog, which) -> oldest(context, reels));
+                    (whichDialog, which) -> oldest(context, reels, false));
         }
         dialog.show();
     }

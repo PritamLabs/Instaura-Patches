@@ -84,8 +84,18 @@ final class Studio {
         LinearLayout art=card();caption(art,"COSMETICS");
         action(art,SettingsIcons.WRITING,"Custom fonts","Instagram, system or a font file",()->find("Font"));
         action(art,SettingsIcons.COSMETICS,"Animated backgrounds",COSMETIC_WALLPAPER.get().label,this::wallpapers);
-        action(art,SettingsIcons.LIKE,"Character collections","Sky flight, midnight and orbit",this::characters);
-        action(art,SettingsIcons.APPEARANCE,"Gradient colours","Set two colours for the live scene",this::colors);
+        action(art,SettingsIcons.LIKE,"Character collections","Choose a look or tap a character to preview",this::characters);
+        LinearLayout samples=stack(a,false);art.addView(samples,FULL,WRAP);
+        for(int i=1;i<=3;i++){
+            final int set=i;
+            Companion.Sample sample=new Companion.Sample(a,i);
+            String name=new String[]{"Sky fox","Moon moth","Orbit bunny"}[i-1];
+            sample.setContentDescription(L10n.t(a,name));
+            tap(sample,sample::play);
+            sample.setOnLongClickListener(v->{if(editable(a))collection(set-1);return true;});
+            samples.addView(sample,size(0,dp(a,76),1));
+        }
+        action(art,SettingsIcons.APPEARANCE,"Gradient colours","Set two colours for the settings header and live scene",this::colors);
         LinearLayout reels=card();caption(reels,"REELS & PLAYBACK");
         optionRow(reels,"Profile sort menu","Latest · Oldest · Most viewed",local.getBoolean("sort",true),
                 b->{saveFlag("sort",b);if(b)apply(PROFILE_REEL_SORT,true,PROFILE_GRID_JUMP,true);});
@@ -102,7 +112,7 @@ final class Studio {
         LinearLayout more=card();caption(more,"QUICK ACCESS");
         optionRow(more,"Notification island","Instaura alerts at the top of the screen",local.getBoolean("island",false),
                 b->saveFlag("island",b));
-        optionRow(more,"Chat Toolkit","Hold the eye in the chat header",SEEN_PER_CHAT.get(),
+        optionRow(more,"Chat Toolkit","Tap the composer star or hold the header eye",SEEN_PER_CHAT.get(),
                 b->apply(SEEN_PER_CHAT,b));
         optionRow(more,"Home long press","Show the Quick Access sheet",local.getBoolean("home_sheet",true),
                 b->{saveFlag("home_sheet",b);NavigationSettings.applyChoice();});
@@ -256,25 +266,31 @@ final class Studio {
         choose("Animated backgrounds",names,i->apply(COSMETIC_WALLPAPER,values[i]));
     }
     void characters(){
-        choose("Character collections",new String[]{"Sky flight","Midnight","Orbit","Instagram default"},i->{
+        choose("Character collections",new String[]{"Sky fox","Moon moth","Orbit bunny","Instagram default"},this::collection);
+    }
+    void collection(int i){
             CharacterStyle[] main={CharacterStyle.PAPER_PLANE,CharacterStyle.CAT,CharacterStyle.ORBIT,CharacterStyle.OFF};
             CharacterStyle[] accent={CharacterStyle.ROCKET,CharacterStyle.BLACK_ROSE,CharacterStyle.COMET,CharacterStyle.OFF};
             WallpaperStyle[] bg={WallpaperStyle.HORIZON,WallpaperStyle.STARFIELD,WallpaperStyle.NEBULA,WallpaperStyle.OFF};
-            apply(COSMETIC_FEED,main[i],COSMETIC_REELS,main[i],COSMETIC_STORY,accent[i],COSMETIC_LIKE_USE_REELS,false,
-                    COSMETIC_LIKE,accent[i],COSMETIC_WALLPAPER,bg[i]);
-        });
+            if(apply(COSMETIC_FEED,main[i],COSMETIC_REELS,main[i],COSMETIC_STORY,accent[i],COSMETIC_LIKE_USE_REELS,false,
+                    COSMETIC_LIKE,accent[i],COSMETIC_WALLPAPER,bg[i],COSMETIC_LIKE_FOLLOWS,i!=3,COSMETIC_SYNC,false))
+                local.edit().putInt("companion",i==3?0:i+1).apply();
     }
     void gesture(){
         choose("Custom double tap",new String[]{"Instagram default","No action","Save current frame","Playback quality"},
-                i->local.edit().putInt("double",i).apply());
+                i->{
+                    if(i==3 && !apply(DEFAULT_PLAYBACK_QUALITY,true))return;
+                    local.edit().putInt("double",i).apply();
+                });
     }
     void words(){
         EditText input=new EditText(a);input.setText(REELS_BLOCKED_WORDS.savedValue());input.setMinLines(3);
         String title="One word or phrase per line";
+        String tooLong="Use a shorter list";
         new AlertDialog.Builder(a).setTitle(L10n.t(a,title)).setView(input).setNegativeButton(android.R.string.cancel,null)
                 .setPositiveButton(android.R.string.ok,(d,i)->{
                     String v=input.getText().toString().trim();
-                    if(v.length()>4096){note("Use a shorter list");return;}
+                    if(v.length()>4096){note(tooLong);return;}
                     apply(REELS_BLOCKED_WORDS,v,HIDE_CAPTION_WORD_REELS,!v.isEmpty());
                 }).show();
     }
@@ -282,13 +298,14 @@ final class Studio {
         choose("Gradient colours",new String[]{"Sunset","Nebula","Lagoon","Choose two colours"},i->{
             if(i<3){landscape.palette(i);return;}
             LinearLayout column=stack(a,true);pad(column,18,6);EditText top=new EditText(a),bottom=new EditText(a);
+            String format="Use six hex digits after #";
             top.setText(String.format(Locale.ROOT,"#%06X",landscape.first&0xffffff));
             bottom.setText(String.format(Locale.ROOT,"#%06X",landscape.last&0xffffff));column.addView(top);column.addView(bottom);
             new AlertDialog.Builder(a).setView(column).setNegativeButton(android.R.string.cancel,null)
                     .setPositiveButton(android.R.string.ok,(d,n)->{
                         if(!editable(a))return;
                         String x=top.getText().toString().trim(),y=bottom.getText().toString().trim();
-                        if(!x.matches("#[a-fA-F0-9]{6}")||!y.matches("#[a-fA-F0-9]{6}")){note("Use six hex digits after #");return;}
+                        if(!x.matches("#[a-fA-F0-9]{6}")||!y.matches("#[a-fA-F0-9]{6}")){note(format);return;}
                         landscape.colors(Color.parseColor(x),Color.parseColor(y),3);
                     }).show();
         });
@@ -310,7 +327,7 @@ final class Studio {
         }
         void colors(int x,int y,int pick){
             first=x;last=y;scene=pick;sky=null;
-            local.edit().putInt("sky1",x).putInt("sky2",y).putInt("scene",pick).apply();invalidate();
+            local.edit().putBoolean("header_sky",true).putInt("sky1",x).putInt("sky2",y).putInt("scene",pick).apply();invalidate();
         }
         void palette(int i){colors(new int[]{0xffffb763,0xff8759ea,0xff05cdc0}[i],new int[]{0xffa03490,0xff131842,0xff162d69}[i],i);}
         @Override public boolean performClick(){super.performClick();if(editable(a))palette((scene+1)%3);return true;}

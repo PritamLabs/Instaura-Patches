@@ -75,7 +75,7 @@ final class QuickSheet {
                 .setTitle(L10n.t(a,"Restart Instagram to apply these choices.")).setNegativeButton(android.R.string.cancel,null)
                 .setPositiveButton(android.R.string.ok,(d,i)->{
                     if(alive(a) && RestartNow.restart(a)!=RestartNow.Outcome.RESTARTING)
-                        note("Couldn't start that. Try again.");
+                        note(L10n.t(a,"Couldn't start that. Try again."));
                 }).show());
         gap(body,8);section("FEATURES");
         LinearLayout features=group();
@@ -98,8 +98,17 @@ final class QuickSheet {
         row.addView(glyph(a,icon,WHITE),dp(a,19),dp(a,19));
         TextView text=label(a,name,15,WHITE,false);pad(text,14,0);
         row.addView(text,size(0,WRAP,1));row.addView(label(a,"›",21,0x88ffffff,false));
-        tap(row,()->{dialog.dismiss();if(alive(a))action.run();});
+        tap(row,()->{
+            dialog.dismiss();
+            anchorPost(action);
+        });
         p.addView(row,FULL,WRAP);
+    }
+    private void anchorPost(Runnable action) {
+        a.getWindow().getDecorView().post(()->{
+            if(!alive(a))return;
+            try{ action.run(); }catch(RuntimeException failure){note(L10n.t(a,"Couldn't start that. Try again."));}
+        });
     }
     static void handle(HushgramPreferenceFragment page,String route) {
         Activity a=page.getActivity();
