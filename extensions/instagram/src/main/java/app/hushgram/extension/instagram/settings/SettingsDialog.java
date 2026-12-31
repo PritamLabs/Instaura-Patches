@@ -229,6 +229,14 @@ public final class SettingsDialog extends DialogFragment {
 
         TextView title = new TextView(getContext());
         heading = title;
+        // A second way in, including after Home's sheet was turned off.
+        title.setOnLongClickListener(v -> {
+            if(!isAdded() || !isResumed() || closing || !V2.editable(getActivity()))return false;
+            Fragment page=getChildFragmentManager().findFragmentById(CONTAINER_ID);
+            if(!(page instanceof HushgramPreferenceFragment))return false;
+            Studio.open(getActivity(),(HushgramPreferenceFragment)page);
+            return true;
+        });
         // HushGram, or the name typed for the page's header (#872).
         title.setText(SettingsHeader.name());
         ShimmerTitle.wear(title);

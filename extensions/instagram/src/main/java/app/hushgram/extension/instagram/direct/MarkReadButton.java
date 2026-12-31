@@ -87,6 +87,7 @@ public final class MarkReadButton {
     public static void opened(Object fragment) {
         try {
             HookStatus.invoked(FamilyNames.THREAD_SEEN);
+            if(screen.get()!=fragment) ChatToolkit.close();
             screen = new WeakReference<>(fragment);
             openedAt = System.currentTimeMillis();
             stopWatching();
@@ -138,6 +139,8 @@ public final class MarkReadButton {
     }
 
     /** Whether a receipt of the chat on screen is held, whatever the check mark's own switch says. */
+    static View activeRoot() { return ChatPager.viewOf(screen.get()); }
+
     static boolean heldHere() {
         return screen.get() != null && ThreadSeen.hasHeld(ChatLocks.currentAccount(), ChatLocks.current(), openedAt);
     }

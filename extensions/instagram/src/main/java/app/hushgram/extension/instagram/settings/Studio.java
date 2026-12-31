@@ -166,6 +166,10 @@ final class Studio {
     void loadTabs(){
         tabs.clear();
         for(String name:TabPicker.rows(TAB_ORDER.savedValue()))if(TabPicker.shown(name))tabs.add(name);
+        if(TabOrder.lastBuilt()==null && TAB_ORDER.savedValue().isEmpty()){
+            List<String> order=Arrays.asList("FEED","CLIPS","DIRECT","SEARCH","PROFILE");
+            tabs.retainAll(order);tabs.sort(Comparator.comparingInt(order::indexOf));
+        }
         if(tabs.isEmpty())tabs.addAll(TabOrder.choices(TAB_ORDER.savedValue()));
     }
     static String symbol(String tab){

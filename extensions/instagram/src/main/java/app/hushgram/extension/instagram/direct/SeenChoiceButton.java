@@ -89,6 +89,7 @@ public final class SeenChoiceButton {
             if (glyph == null) return null;
             ours = ChatPager.addHeaderButton(row, glyph, L10n.t("Seen goes out in this chat"), TAG, TAP, keep);
         }
+        ours.setOnLongClickListener(ChatToolkit::open);
         button = new WeakReference<>(ours);
         refresh();
         return ours;
@@ -115,6 +116,7 @@ public final class SeenChoiceButton {
 
     /** Takes the eye out of the header, once its chat has left the front. */
     static void remove() {
+        ChatToolkit.close();
         ImageView ours = button.get();
         button = new WeakReference<>(null);
         ViewParent parent = ours == null ? null : ours.getParent();
