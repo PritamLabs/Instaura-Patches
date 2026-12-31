@@ -54,6 +54,8 @@ public class NavigationSettingsTest {
         controller = Robolectric.buildActivity(Activity.class).setup();
         controller.windowFocusChanged(true);
         activity = controller.get();
+        // These tests cover direct-to-settings and native delegation when the new sheet is off.
+        V2.prefs(activity).edit().putBoolean("home_sheet",false).commit();
         bar = new LinearLayout(activity);
         button = new View(activity);
         bar.addView(button, new LinearLayout.LayoutParams(60, 60));
@@ -67,7 +69,24 @@ public class NavigationSettingsTest {
     @After public void tearDown() throws Exception {
         SettingsEntry.onClosedByUser();
         PauseForTests.resume();
+        V2.prefs(activity).edit().remove("home_sheet").commit();
         Utils.awaitBackgroundTasksForTests();
+    }
+
+    @Test public void homeOpensQuickSheetOnceAndDoesNotTouchNormalTaps() {
+        V2.prefs(activity).edit().remove("home_sheet").commit();
+        Settings.NAVIGATION_SETTINGS_TARGET.save(NavigationTarget.OFF);
+        AtomicInteger clicks=new AtomicInteger();
+        button.setOnClickListener(v->clicks.incrementAndGet());
+        nativeBind(NativeTab.FEED,nativeListener);
+        assertTrue(button.performClick());
+        assertEquals(1,clicks.get());
+        assertTrue(button.performLongClick());
+        android.app.Dialog panel=org.robolectric.shadows.ShadowDialog.getLatestDialog();
+        assertNotNull(panel);
+        assertTrue(panel.isShowing());
+        assertEquals(0,stock.get());
+        panel.dismiss();
     }
 
     private void nativeBind(Object tab, View.OnLongClickListener listener) {

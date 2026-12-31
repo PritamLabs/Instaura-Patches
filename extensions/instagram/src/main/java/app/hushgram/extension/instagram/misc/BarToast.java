@@ -93,7 +93,7 @@ public final class BarToast {
 
     /** Whether Toasts above the tab bar is on: off while HushGram is paused or its settings aren't read yet. */
     public static boolean wanted() {
-        return Utils.settingsReady() && !HushgramPause.isPaused() && Settings.TOASTS_ABOVE_TAB_BAR.get();
+        return Utils.settingsReady() && !HushgramPause.isPaused() && (Settings.TOASTS_ABOVE_TAB_BAR.get() || app.hushgram.extension.instagram.settings.V2.option("island",false));
     }
 
     /** Has every toast HushGram shows offered here first. Called as the app starts, with the glass tab bar's watcher. */
@@ -236,6 +236,16 @@ public final class BarToast {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) window.setBackgroundBlurRadius(blurred ? dp(activity, BLUR_DP) : 0);
         window.setWindowAnimations(android.R.style.Animation_Toast);
         place(window, words, bar, decor);
+        if(app.hushgram.extension.instagram.settings.V2.option("island",false)){
+            WindowManager.LayoutParams lp=window.getAttributes();
+            lp.gravity=Gravity.TOP | Gravity.CENTER_HORIZONTAL;
+            lp.y=dp(activity,10);
+            window.setAttributes(lp);
+            pane.setColor(0xf7100d19);
+            pane.setStroke(dp(activity,1),0x70e5b5ff);
+            words.setTextColor(Color.WHITE);
+            app.hushgram.extension.instagram.settings.V2.animate(words,-16);
+        }
         dialog.show();
         return dialog;
     }

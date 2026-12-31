@@ -791,6 +791,16 @@ public final class SettingsDialog extends DialogFragment {
             if (retry != null) retry.setEnabled(canOpenPage(getView()));
         } else {
             openPage(getView());
+            String request = startPage();
+            if (request != null && request.startsWith("instaura/v2/") && getView() != null && !failed) {
+                getArguments().remove(START_PAGE);
+                getView().post(() -> {
+                    if (!isAdded() || !isResumed() || failed || closing) return;
+                    Fragment child = getChildFragmentManager().findFragmentById(CONTAINER_ID);
+                    if (child instanceof HushgramPreferenceFragment)
+                        QuickSheet.handle((HushgramPreferenceFragment) child, request.substring("instaura/v2/".length()));
+                });
+            }
         }
     }
 

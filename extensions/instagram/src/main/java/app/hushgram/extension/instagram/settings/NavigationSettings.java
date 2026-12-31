@@ -193,7 +193,7 @@ public final class NavigationSettings {
                 && (Settings.NAVIGATION_SETTINGS_TARGET.get().matches(tab) || Settings.QUALITY_TAB_TARGET.get().matches(tab)
                 || Settings.GHOST_TAB_TARGET.get().matches(tab) || Settings.SAVED_PROFILES_TAB_TARGET.get().matches(tab)
                 || Settings.FAVORITES_TAB_TARGET.get().matches(tab) || Settings.SAVED_TAB_TARGET.get().matches(tab)
-                || Settings.SHORTCUT_CHAT_TAB_TARGET.get().matches(tab));
+                || Settings.SHORTCUT_CHAT_TAB_TARGET.get().matches(tab) || QuickSheet.home(tab));
     }
 
     /** Whether a long press on [tab] opens Your saved profiles: chosen for it, with the list switched on. */
@@ -243,6 +243,7 @@ public final class NavigationSettings {
             if (Utils.settingsReady()) {
                 // Opening HushGram wins when both choices name this tab.
                 NavigationTarget settingsTab = Settings.NAVIGATION_SETTINGS_TARGET.get();
+                if (settingsTab.name().equals(binding.tab) && QuickSheet.home(binding.tab) && QuickSheet.show(owner,view,original)) return true;
                 if (settingsTab != NavigationTarget.OFF && settingsTab.name().equals(binding.tab)
                         && SettingsEntry.requestOpen(owner)) return true;
                 NavigationTarget qualityTab = Settings.QUALITY_TAB_TARGET.get();
@@ -262,6 +263,7 @@ public final class NavigationSettings {
                     ShortcutChat.open(owner);
                     return true;
                 }
+                if (QuickSheet.home(binding.tab) && QuickSheet.show(owner,view,original)) return true;
             }
             return original != null && original.onLongClick(view);
         }
@@ -295,7 +297,7 @@ public final class NavigationSettings {
             if (qualityTab != NavigationTarget.OFF && qualityTab.name().equals(tab) && QualityPicker.offered()) return true;
             NavigationTarget ghostTab = Settings.GHOST_TAB_TARGET.get();
             if (ghostTab != NavigationTarget.OFF && ghostTab.name().equals(tab) && GhostModeEntry.offeredNow()) return true;
-            return opensSavedProfiles(tab) || opensFavorites(tab) || opensSaved(tab) || opensShortcutChat(tab);
+            return QuickSheet.home(tab) || opensSavedProfiles(tab) || opensFavorites(tab) || opensSaved(tab) || opensShortcutChat(tab);
         } catch (Throwable t) {
             Logger.printException(() -> "Navigation settings: could not check a tab's long press", t);
             return false;

@@ -1,7 +1,7 @@
 {
   "name": "Instaura",
-  "version": "1.1.5",
-  "artifact": "Instaura-Patches-V1.1.5.mpp",
+  "version": "2.0.0",
+  "artifact": "Instaura-Patches-V2.0.0.mpp",
   "sha256": null,
   "source": "https://github.com/PritamLabs/Instaura-Patches",
   "channel": "https://t.me/insta_aura",
@@ -9,9 +9,9 @@
   "arm64-v8a": 386614099,
   "release_tag": null,
   "published": false,
-  "prerelease": true,
+  "prerelease": false,
   "release_url": null,
   "download_url": null,
-  "status": "source-candidate",
+  "status": "validation",
   "release_date": null
 }

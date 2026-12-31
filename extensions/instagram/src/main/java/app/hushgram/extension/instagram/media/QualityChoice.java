@@ -333,6 +333,12 @@ public final class QualityChoice {
         }
     }
 
+    static PlaybackQuality smart(boolean metered,int kbps){
+        if(kbps>0 && kbps<800) return PlaybackQuality.DATA_SAVER;
+        if(metered || kbps>0 && kbps<2500) return PlaybackQuality.P480;
+        return kbps>=10000 ? PlaybackQuality.HIGHEST : PlaybackQuality.P720;
+    }
+
     private QualityChoice() {
     }
 
@@ -349,6 +355,15 @@ public final class QualityChoice {
     @Nullable
     private static PlaybackQuality chosen() {
         if (!inBuild() || !Utils.settingsReady() || !Settings.DEFAULT_PLAYBACK_QUALITY.get()) return null;
+        if (app.hushgram.extension.instagram.settings.V2.option("smart",false)) {
+            try {
+                android.net.ConnectivityManager m=Utils.getContext().getSystemService(android.net.ConnectivityManager.class);
+                if(m!=null){
+                    android.net.NetworkCapabilities caps=m.getNetworkCapabilities(m.getActiveNetwork());
+                    if(caps!=null) return smart(m.isActiveNetworkMetered(),caps.getLinkDownstreamBandwidthKbps());
+                }
+            } catch (RuntimeException unavailable) { /* keep configured quality */ }
+        }
         PlaybackQuality forced = qualityForTests;
         PlaybackQuality quality = forced != null ? forced : Settings.PLAYBACK_QUALITY.get();
         return quality == null || quality == PlaybackQuality.AUTO ? null : quality;

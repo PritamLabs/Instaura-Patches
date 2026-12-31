@@ -87,7 +87,7 @@ public final class DoubleTapLike {
      */
     @Nullable
     public static Object likeAction(@Nullable Object action) {
-        if (action == null || holdingBack("reel", Settings.TURN_OFF_DOUBLE_TAP_LIKE_ON_REELS)) return null;
+        if (action == null || app.hushgram.extension.instagram.settings.ReelAction.consume() || holdingBack("reel", Settings.TURN_OFF_DOUBLE_TAP_LIKE_ON_REELS)) return null;
         return PatchFamily.GHOST_ACTIONS.inBuild() && GhostActions.like() ? null : action;
     }
 

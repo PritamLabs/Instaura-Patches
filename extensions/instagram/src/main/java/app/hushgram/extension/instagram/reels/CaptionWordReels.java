@@ -213,7 +213,8 @@ public final class CaptionWordReels {
             if (size == 0) return items;
             List<String> blocked = words.get();
             CaptionLanguage.Rule other = language.get();
-            if (blocked.isEmpty() && other == null) return items;
+            java.util.Map<String,List<String>> rules=reader==PATCHED?ProfileLibrary.rules():java.util.Collections.emptyMap();
+            if (blocked.isEmpty() && other == null && rules.isEmpty()) return items;
             boolean accounts = namesAccounts(blocked);
 
             boolean[] goes = new boolean[size];
@@ -230,7 +231,8 @@ public final class CaptionWordReels {
                 if (media != null) reels++;
                 String caption = media == null ? null : reader.caption(media);
                 boolean hit = holdsAny(caption, blocked)
-                        || accounts && media != null && postedByAny(reader.author(media), blocked);
+                        || accounts && media != null && postedByAny(reader.author(media), blocked)
+                        || !rules.isEmpty() && media!=null && ProfileLibrary.matches(rules,reader.author(media),caption);
                 boolean foreignHit = !hit && other != null && other.isOther(caption);
                 if ((hit || foreignHit) && ReelsAdds.keepsOpening(held, firstReel, route, "Caption word reels")) {
                     hit = false;

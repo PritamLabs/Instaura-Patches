@@ -172,6 +172,7 @@ public final class ViewingHistory {
 
     /** A reel's media came up in Reels. */
     public static void reel(@Nullable Object media) {
+        app.hushgram.extension.instagram.reels.ProfileLibrary.seen(media);
         media(Kind.REEL, media);
     }
 
