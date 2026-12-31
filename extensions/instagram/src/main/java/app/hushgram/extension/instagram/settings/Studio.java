@@ -25,7 +25,7 @@ final class Studio {
     final HushgramPreferenceFragment page;
     final SharedPreferences local;
     final Dialog dialog;
-    final LinearLayout body;
+    final LinearLayout body,shell;
     final ScrollView scroll;
     final Landscape landscape;
     final List<String> tabs=new ArrayList<>();
@@ -38,11 +38,11 @@ final class Studio {
         this.a=host;this.page=page;local=prefs(a);
         dialog=new Dialog(a,android.R.style.Theme_Material_NoActionBar);
         dialog.setOwnerActivity(a);
-        LinearLayout shell=stack(a,true);shell.setBackgroundColor(Color.BLACK);
+        shell=stack(a,true);shell.setBackgroundColor(Color.BLACK);
         LinearLayout header=stack(a,false);pad(header,16,12);
         TextView title=label(a,"Themes & UI",20,WHITE,true);header.addView(title,size(0,WRAP,1));
-        ImageView close=glyph(a,SettingsIcons.CLOSE,WHITE);pad(close,10,10);
-        close.setContentDescription(L10n.t(a,"Close"));tap(close,dialog::dismiss);
+        ImageView close=glyph(a,"line/world",WHITE);pad(close,12,12);
+        String language="Language";close.setContentDescription(L10n.t(a,language));tap(close,()->languages(a));
         header.addView(close,dp(a,44),dp(a,44));shell.addView(header,FULL,WRAP);
         scroll=new ScrollView(a);body=stack(a,true);pad(body,18,4);scroll.addView(body,FULL,WRAP);
         shell.addView(scroll,size(FULL,0,1));
@@ -50,13 +50,13 @@ final class Studio {
         dialog.getWindow().setLayout(FULL,FULL);
         SettingsDialog.keepOffTheBars(shell);
         LinearLayout fonts=card();
-        action(fonts,SettingsIcons.LIKE,"Change App Emoji","Choose your emoji style",()->find("Emoji"));
+        action(fonts,"line/smile","Change App Emoji","Choose your emoji style",()->find("Emoji"));
         landscape=new Landscape(a);
         LinearLayout nav=card();
-        action(nav,SettingsIcons.TAB_BAR,"REORDER NAVIGATION BAR","Drag icons to reorder",()->find("Tab order"));
+        action(nav,"line/move","REORDER NAVIGATION BAR","Drag icons to reorder",()->find("Tab order"));
         line(nav,0);gap(nav,8);
         LinearLayout strip=stack(a,false);strip.setBackground(shape(a,0xff282828,12,0));
-        nav.addView(strip,FULL,dp(a,47));loadTabs();drawTabs(strip);
+        nav.addView(strip,FULL,dp(a,41));loadTabs();drawTabs(strip);
         TextView help=label(a,"Long Press and Drag to Reorder",11,MUTED,false);help.setGravity(Gravity.CENTER);
         nav.addView(help,FULL,dp(a,31));
         TextView reset=label(a,"↺   Reset Navigation Order",14,MUTED,false);
@@ -147,6 +147,7 @@ final class Studio {
     }
     void action(LinearLayout p,String icon,String title,String subtitle,Runnable task){
         LinearLayout row=info(p,title,subtitle,false);
+        if(title.startsWith("REORDER"))((TextView)((LinearLayout)row.getChildAt(0)).getChildAt(0)).setTypeface(Typeface.DEFAULT_BOLD);
         ImageView image=glyph(a,icon,WHITE);LinearLayout.LayoutParams l=size(dp(a,21),dp(a,21),0);
         l.setMarginEnd(dp(a,9));row.addView(image,0,l);tap(row,()->{if(editable(a))task.run();});
     }
@@ -163,10 +164,16 @@ final class Studio {
         row.addView(sw);tap(row,sw::performClick);
     }
     void choices(LinearLayout p,String[] names,int selected,IntPredicate change){
-        LinearLayout bar=stack(a,false);bar.setBackground(shape(a,0xff29292b,14,0));pad(bar,2,2);p.addView(bar,FULL,WRAP);
+        boolean presets="Original".equals(names[0]);
+        LinearLayout bar=stack(a,false);bar.setTag(presets);
+        if(!presets){bar.setBackground(shape(a,0xff29292b,14,0));pad(bar,3,3);}
+        p.addView(bar,FULL,WRAP);
         for(int i=0;i<names.length;i++){
             final int n=i;TextView t=label(a,names[i],12,WHITE,true);t.setGravity(Gravity.CENTER);
-            t.setMinimumHeight(dp(a,40));pad(t,2,6);bar.addView(t,size(0,WRAP,1));
+            t.setMinimumHeight(dp(a,presets?32:36));pad(t,1,6);
+            LinearLayout.LayoutParams item=size(0,WRAP,1);
+            if(presets && i>0)item.setMarginStart(dp(a,5));
+            bar.addView(t,item);
             tap(t,()->{if(editable(a)&&change.test(n)){highlight(bar,n);landscape.invalidate();}});
         }
         highlight(bar,selected);
@@ -174,7 +181,10 @@ final class Studio {
     void highlight(LinearLayout bar,int n){
         for(int i=0;i<bar.getChildCount();i++){
             TextView t=(TextView)bar.getChildAt(i);
-            t.setSelected(i==n);t.setTextColor(i==n?WHITE:MUTED);t.setBackground(i==n?shape(a,BLUE,12,0):null);
+            boolean presets=Boolean.TRUE.equals(bar.getTag());
+            t.setSelected(i==n);t.setTextColor(i==n || presets?WHITE:MUTED);
+            if(presets)t.setBackground(shape(a,i==n?BLUE:0xff2b2b2d,22,0));
+            else t.setBackground(i==n?shape(a,0xff646467,11,0x3cffffff):null);
         }
     }
     void loadTabs(){
@@ -188,9 +198,9 @@ final class Studio {
     }
     static String symbol(String tab){
         switch(tab){
-            case "FEED":return SettingsIcons.FEED;case "DIRECT":return SettingsIcons.CHATS;
-            case "CLIPS":return SettingsIcons.REELS;case "SEARCH":return SettingsIcons.SEARCH;
-            case "NEWS":return SettingsIcons.NOTIFICATIONS;case "PROFILE":return SettingsIcons.PERSON;
+            case "FEED":return "line/house";case "DIRECT":return "line/send";
+            case "CLIPS":return "line/play";case "SEARCH":return "line/search";
+            case "NEWS":return SettingsIcons.NOTIFICATIONS;case "PROFILE":return "line/person";
             default:return SettingsIcons.GRID;
         }
     }
@@ -198,7 +208,7 @@ final class Studio {
         strip.removeAllViews();
         for(String id:tabs){
             ImageView icon=glyph(a,symbol(id),WHITE);icon.setContentDescription(TabPicker.TABS.label(id));
-            pad(icon,6,10);strip.addView(icon,size(0,FULL,1));
+            pad(icon,5,9);strip.addView(icon,size(0,FULL,1));
             icon.setOnLongClickListener(v->editable(a)&&v.startDragAndDrop(ClipData.newPlainText("tab",id),new View.DragShadowBuilder(v),v,0));
             tap(icon,()->find("Tab order"));
             icon.setOnDragListener((v,e)->{
@@ -247,19 +257,25 @@ final class Studio {
         }
     }
     void slider(LinearLayout p,String name,int lo,int hi,int initial,IntConsumer move,IntConsumer save){
-        TextView t=label(a,name,13,WHITE,true);pad(t,4,8);p.addView(t,FULL,WRAP);
+        LinearLayout card=stack(a,true);card.setBackground(shape(a,0xff2a2a2d,14,0));pad(card,12,7);
+        p.addView(card,FULL,WRAP);gap(p,5);
+        LinearLayout title=stack(a,false);pad(title,1,7);card.addView(title,FULL,WRAP);
+        title.addView(label(a,name,13,WHITE,true),size(0,WRAP,1));
+        TextView t=label(a,"",13,MUTED,true);title.addView(t);
         SeekBar b=new SeekBar(a);b.setMax(hi-lo);b.setProgress(initial-lo);
-        b.setContentDescription(L10n.t(a,name));p.addView(b,FULL,dp(a,40));
+        b.setProgressTintList(android.content.res.ColorStateList.valueOf(0xff6974db));
+        b.setThumbTintList(android.content.res.ColorStateList.valueOf(0xffe8e9ff));
+        b.setContentDescription(L10n.t(a,name));card.addView(b,FULL,dp(a,40));
         b.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener(){
             boolean touch;
             public void onProgressChanged(SeekBar view,int i,boolean user){
-                int v=i+lo;String value=L10n.t(a,name)+"     "+v+(hi==48?" dp":"%");
+                int v=i+lo;String value=v+(hi==48?" dp":"%");
                 t.setText(value);move.accept(v);landscape.invalidate();if(user&&!touch)save.accept(v);
             }
             public void onStartTrackingTouch(SeekBar view){touch=true;}
             public void onStopTrackingTouch(SeekBar view){touch=false;save.accept(view.getProgress()+lo);}
         });
-        String value=L10n.t(a,name)+"     "+initial+(hi==48?" dp":"%");t.setText(value);
+        String value=initial+(hi==48?" dp":"%");t.setText(value);
     }
     void choose(String title,String[] names,IntConsumer pick){
         new AlertDialog.Builder(a).setTitle(L10n.t(a,title)).setItems(names,(d,i)->{if(editable(a))pick.accept(i);}).show();
@@ -323,7 +339,7 @@ final class Studio {
         int first=local.getInt("sky1",0xffffb763),last=local.getInt("sky2",0xffa03490),scene=local.getInt("scene",0);
         int widthPercent=GlassMetrics.percent(a,GLASS_TAB_BAR_SIDE_MARGIN.get()), opacity=GLASS_TAB_BAR_OPACITY.get(),blur=GLASS_TAB_BAR_BLUR_RADIUS.get(),strength=GLASS_TAB_BAR_REFRACT_STRENGTH.get();
         float focus=.84f;
-        Shader sky;
+        Shader sky,sun,shine;
         Landscape(Context c){
             super(c);setClickable(true);
             setContentDescription(L10n.t(a,"Liquid glass"));
@@ -345,10 +361,18 @@ final class Studio {
         @Override protected void onSizeChanged(int w,int h,int oldW,int oldH){sky=null;}
         @Override protected void onDraw(Canvas c){
             float w=getWidth(),h=getHeight();if(w==0 || h==0)return;
-            if(sky==null)sky=new LinearGradient(0,0,w*.13f,h*.77f,first,last,Shader.TileMode.CLAMP);
+            pen.setAlpha(255);
+            if(sky==null){
+                sky=new LinearGradient(0,0,w*.05f,h*.65f,new int[]{first,scene==0?0xffee728e:last,last},null,Shader.TileMode.CLAMP);
+                sun=new RadialGradient(.73f*w,.34f*h,w*.32f,0xeeffdeac,0x00ffe8bc,Shader.TileMode.CLAMP);
+                float y=h*.77f;
+                shine=new LinearGradient(0,y-dp(a,24),0,y+dp(a,24),
+                    new int[]{0xbddfdcd1,0x2aa8a7b2,0x080e0812,0x7e08080a,0x21a8a4de,0x8cdbd2ff},
+                    new float[]{0f,.09f,.36f,.7f,.91f,1f},Shader.TileMode.CLAMP);
+            }
             float r=dp(a,14);pen.setStyle(Paint.Style.FILL);pen.setShader(sky);c.drawRoundRect(0,0,w,h,r,r,pen);pen.setShader(null);
             c.save();hill.reset();box.set(0,0,w,h);hill.addRoundRect(box,r,r,Path.Direction.CW);c.clipPath(hill);
-            pen.setColor(0x4ffff2a4);c.drawCircle(.73f*w,.36f*h,.18f*h,pen);
+            pen.setShader(sun);c.drawRect(0,0,w,h,pen);pen.setShader(null);
             hill.reset();hill.moveTo(0,h*.54f);hill.cubicTo(.17f*w,.68f*h,.24f*w,.22f*h,.43f*w,.48f*h);
             hill.cubicTo(.70f*w,.8f*h,.8f*w,.15f*h,w,h*.54f);hill.lineTo(w,h);hill.lineTo(0,h);hill.close();
             pen.setColor(0xff292447);c.drawPath(hill,pen);pen.setColor(0xff111119);c.drawRect(0,h*.73f,w,h,pen);c.restore();
@@ -362,7 +386,9 @@ final class Studio {
             {
                 pen.setColor(Color.argb(Math.min(246,55+opacity),23+blur,22+blur,34+blur));
                 c.drawRoundRect(left,mid-half,w-left,mid+half,radius,radius,pen);
-                pen.setStyle(Paint.Style.STROKE);pen.setStrokeWidth(dp(a,1));pen.setColor(0x9affffff);
+                pen.setShader(shine);pen.setAlpha(255);
+                c.drawRoundRect(left,mid-half,w-left,mid+half,radius,radius,pen);pen.setShader(null);
+                pen.setStyle(Paint.Style.STROKE);pen.setStrokeWidth(dp(a,.8f));pen.setColor(0x6cffffff);
                 c.drawRoundRect(left,mid-half,w-left,mid+half,radius,radius,pen);pen.setStyle(Paint.Style.FILL);
                 float lens=half*(.75f+.001f*strength),x=Math.max(left+lens,Math.min(w-left-lens,focus*w));
                 pen.setColor(GLASS_TAB_BAR_REFRACT.get()?0x55c5bcf0:0x38ffffff);c.drawCircle(x,mid,lens,pen);

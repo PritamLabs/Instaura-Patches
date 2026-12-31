@@ -148,15 +148,20 @@ public final class SettingsEntry {
     private static boolean themeRetryPending;
     /** The request whose wait for a theme was logged, so a wait is logged once, not every look. */
     private static volatile long themeWaitLoggedFor;
-    private static volatile boolean callbacksRegistered;
+    private static volatile WeakReference<Application> registeredApp = new WeakReference<>(null);
 
     /** The sheet needs the settings, history and theme routes installed in this process. */
-    static boolean installed() { return callbacksRegistered; }
+    static boolean installed() {
+        Application app = registeredApp.get();
+        if (app == null || !Utils.settingsReady()) return false;
+        Context context = Utils.getContext();
+        return context != null && (app == context || app == context.getApplicationContext());
+    }
 
     static synchronized void registerEntry(Application app) {
-        if (callbacksRegistered) return;
+        if (app == null || registeredApp.get() == app) return;
         app.registerActivityLifecycleCallbacks(new OpenWhenResumed());
-        callbacksRegistered = true;
+        registeredApp = new WeakReference<>(app);
     }
     /** The activity the screen was last shown over, while the person hasn't closed it. */
     private static WeakReference<Activity> host;

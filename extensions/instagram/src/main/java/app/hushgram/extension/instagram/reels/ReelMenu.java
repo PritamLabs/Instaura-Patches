@@ -88,7 +88,7 @@ public final class ReelMenu {
         }
     }
     static final class Pair{
-        View latest,views;int matches;boolean third;
+        View latest,views;int matches;boolean third;int selected=-1;
         boolean valid(Activity a){
             if(latest==null||views==null||latest==views||third||matches!=2)return false;
             int[] x=new int[2],y=new int[2];latest.getLocationOnScreen(x);views.getLocationOnScreen(y);
@@ -121,10 +121,26 @@ public final class ReelMenu {
             for(int i=0;i<4 && !row.isClickable() && row.getParent() instanceof View;i++)row=(View)row.getParent();
             if(!row.isClickable() || !row.isEnabled())return;
             if(type==1)pair.latest=row;else pair.views=row;
+            if(row.isSelected()||row.isActivated()||v.isSelected()||v.isActivated()
+                    ||label.toString().contains("✓")||label.toString().contains("✔")
+                    ||(v instanceof Checkable && ((Checkable)v).isChecked()))pair.selected=type==1?0:2;
             pair.matches++;
         }else if(v instanceof ViewGroup){
             ViewGroup g=(ViewGroup)v;for(int i=0;i<g.getChildCount() && work[0]>0;i++)collect(g.getChildAt(i),pair,depth+1,work);
         }
+    }
+    static LinearLayout menu(Activity a,int selected,int rowHeight,java.util.function.IntConsumer choice){
+        LinearLayout box=stack(a,true);box.setBackground(shape(a,0xff060607,16,0x24ffffff));pad(box,3,4);
+        String[] names={"Latest","Oldest","Most viewed"};
+        for(int i=0;i<names.length;i++){
+            final int index=i;
+            LinearLayout row=stack(a,false);pad(row,17,0);
+            TextView title=label(a,names[i],14,WHITE,false);
+            row.addView(title,size(0,WRAP,1));
+            if(i==selected){row.setSelected(true);row.addView(label(a,"✓",16,WHITE,false));}
+            tap(row,()->choice.accept(index));box.addView(row,FULL,rowHeight);
+        }
+        return box;
     }
     static boolean inject(Activity a,Object candidate,Pair pair,View root){
         View container=common(pair.latest,pair.views);
@@ -133,8 +149,8 @@ public final class ReelMenu {
         int rowHeight=Math.max(dp(a,43),loc2[1]-loc[1]);
         int width=Math.max(dp(a,150),Math.max(pair.latest.getWidth(),container.getWidth()));
         if(width>dp(a,345))return false;
-        LinearLayout box=stack(a,true);box.setBackground(shape(a,0xff060607,16,0x24ffffff));pad(box,3,4);
-        PopupWindow popup=new PopupWindow(box,width,3*rowHeight+dp(a,8),false);
+        PopupWindow popup=new PopupWindow(a);
+        popup.setWidth(width);popup.setHeight(3*rowHeight+dp(a,8));popup.setFocusable(false);
         popup.setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));popup.setElevation(dp(a,9));
         popup.setOutsideTouchable(true);popup.setTouchable(true);
         View.OnAttachStateChangeListener gone=new View.OnAttachStateChangeListener(){
@@ -149,12 +165,7 @@ public final class ReelMenu {
             }
         };
         String account=ChatAccounts.active();
-        for(int i=0;i<3;i++){
-            int index=i;
-            TextView row=label(a,new String[]{"Latest","Oldest","Most viewed"}[i],15,WHITE,false);pad(row,19,0);
-            if((i==0&&(pair.latest.isSelected() || pair.latest.isActivated())) ||
-                    (i==2&&(pair.views.isSelected() || pair.views.isActivated())))row.append("    ✓");
-            tap(row,()->{
+        popup.setContentView(menu(a,pair.selected,rowHeight,index->{
                 popup.dismiss();
                 if(!current(candidate)||!alive(a)||!Objects.equals(account,ChatAccounts.active())||!ReelsJump.showing(candidate))return;
                 if(index!=1){
@@ -164,8 +175,7 @@ public final class ReelMenu {
                     closeOriginal.run();
                     a.getWindow().getDecorView().postDelayed(()->start(candidate,a,account),120);
                 }
-            });box.addView(row,FULL,rowHeight);
-        }
+            }));
         popup.showAtLocation(a.getWindow().getDecorView(),Gravity.TOP|Gravity.LEFT,Math.max(0,loc[0]),Math.max(0,loc[1]-dp(a,4)));
         open=new WeakReference<>(popup);pair.latest.addOnAttachStateChangeListener(gone);
         return true;

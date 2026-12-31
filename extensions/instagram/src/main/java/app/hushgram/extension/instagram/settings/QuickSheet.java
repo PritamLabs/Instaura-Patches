@@ -47,7 +47,7 @@ final class QuickSheet {
         dialog=panel(a,scroll,Gravity.BOTTOM|Gravity.CENTER_HORIZONTAL,width,0,true);
         int inset=dp(a,10);
         GradientDrawable surface=new GradientDrawable(GradientDrawable.Orientation.TL_BR,
-                new int[]{0xee262626,0xf2101011,0xf30b0b0d});
+                new int[]{0xc51b1918,0xdb101011,0xeb0b0b0d});
         float r=dp(a,27);surface.setCornerRadii(new float[]{r,r,r,r,0,0,0,0});
         scroll.setBackground(surface);scroll.setClipToOutline(true);
         body.setPadding(inset,dp(a,8),inset,dp(a,30));
@@ -71,12 +71,12 @@ final class QuickSheet {
         });
         section("SETTINGS");
         LinearLayout top=group();
-        row(top,SettingsIcons.SETTINGS,"Instaura Settings",()->SettingsEntry.requestOpen(a));
-        row(top,SettingsIcons.TOOLS,"Developer Options",()->{
+        row(top,"line/gear","Instaura Settings",()->SettingsEntry.requestOpen(a));
+        row(top,"line/code","Developer Options",()->{
             if(original!=null && anchor.isAttachedToWindow() && anchor.isShown() && original.onLongClick(anchor))return;
             route("tools");
         });
-        row(top,SettingsIcons.UPDATES,"Restart App",()->new AlertDialog.Builder(a)
+        row(top,"line/restart","Restart App",()->new AlertDialog.Builder(a)
                 .setTitle(L10n.t(a,"Restart Instagram to apply these choices.")).setNegativeButton(android.R.string.cancel,null)
                 .setPositiveButton(android.R.string.ok,(d,i)->{
                     if(alive(a) && RestartNow.restart(a)!=RestartNow.Outcome.RESTARTING)
@@ -84,9 +84,9 @@ final class QuickSheet {
                 }).show());
         gap(body,8);section("FEATURES");
         LinearLayout features=group();
-        row(features,SettingsIcons.DOWNLOADS,"Download History",()->route("downloads"));
-        row(features,SettingsIcons.COSMETICS,"Change Themes",()->route("themes"));
-        row(features,SettingsIcons.UPDATES,"Activity History",()->route("history"));
+        row(features,"line/save","Download History",()->route("downloads"));
+        row(features,"line/gallery","Change Themes",()->route("themes"));
+        row(features,"line/history","Activity History",()->route("history"));
     }
     void route(String action){SettingsEntry.openOn(a,"instaura/v2/"+action);}
     void section(String s){
@@ -100,7 +100,7 @@ final class QuickSheet {
     void row(LinearLayout p,String icon,String name,Runnable action){
         if(p.getChildCount()>0)line(p,47);
         LinearLayout row=stack(a,false);pad(row,14,10);row.setMinimumHeight(dp(a,49));
-        row.addView(glyph(a,icon,WHITE),dp(a,19),dp(a,19));
+        row.addView(glyph(a,icon,WHITE),dp(a,20),dp(a,20));
         TextView text=label(a,name,15,WHITE,false);pad(text,14,0);
         row.addView(text,size(0,WRAP,1));row.addView(label(a,"›",21,0x88ffffff,false));
         tap(row,()->{

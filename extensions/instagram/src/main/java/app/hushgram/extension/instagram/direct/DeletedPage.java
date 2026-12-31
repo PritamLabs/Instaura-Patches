@@ -12,6 +12,7 @@ import java.util.*;
 import static app.hushgram.extension.instagram.settings.V2.*;
 import app.hushgram.extension.shared.L10n;
 
+
 /** Deliberately local and off by default. No polling, writing DMs to disk, or inferring deletion from missing rows. */
 final class DeletedPage {
     static final String[] TYPES={"All","Text","Image","Video","Audio"};
@@ -78,7 +79,7 @@ final class DeletedPage {
         dialog.getWindow().addFlags(WindowManager.LayoutParams.FLAG_SECURE);
         body=stack(a,true);body.setBackgroundColor(Color.BLACK);inset(body);
         LinearLayout bar=stack(a,false);pad(bar,7,8);
-        action(bar,"‹","Back",dialog::dismiss);
+        action(bar,"back","Back",dialog::dismiss);
         bar.addView(label(a,"Deleted Messages",16,WHITE,true),size(0,WRAP,1));
         search=new EditText(a);search.setVisibility(View.GONE);search.setSingleLine();search.setHint(L10n.t(a,"Search"));
         search.setTextColor(WHITE);search.setHintTextColor(MUTED);pad(search,16,9);
@@ -87,13 +88,14 @@ final class DeletedPage {
             public void beforeTextChanged(CharSequence s,int i,int b,int c){}
             public void afterTextChanged(Editable e){render();}
         });
-        action(bar,"⌕","Search",()->{search.setVisibility(search.isShown()?View.GONE:View.VISIBLE);search.setText("");if(search.isShown())search.requestFocus();});
-        action(bar,"⚙","Settings",this::settings);
-        action(bar,"⌫","Clear",()->{
+        action(bar,"search","Search",()->{search.setVisibility(search.isShown()?View.GONE:View.VISIBLE);search.setText("");if(search.isShown())search.requestFocus();});
+        action(bar,"gear","Settings",this::settings);
+        action(bar,"trash","Clear",()->{
             String prompt="Clear this chat's local session history?";
             new AlertDialog.Builder(a).setMessage(L10n.t(a,prompt)).setNegativeButton(android.R.string.cancel,null)
                     .setPositiveButton(android.R.string.ok,(d,n)->{if(scope.valid(a)){data.clear();render();}}).show();
         });
+        if(a.getResources().getDisplayMetrics().widthPixels>=dp(a,360))action(bar,"world","Language",()->languages(a));
         body.addView(bar,FULL,WRAP);body.addView(search,FULL,WRAP);
         filters=stack(a,false);pad(filters,10,5);
         results=new FrameLayout(a);
@@ -108,8 +110,8 @@ final class DeletedPage {
         render();
     }
     void action(LinearLayout bar,String symbol,String title,Runnable task){
-        TextView icon=label(a,symbol,25,title.equals("Clear")?0xffdd4989:WHITE,false);
-        icon.setGravity(Gravity.CENTER);icon.setContentDescription(L10n.t(a,title));tap(icon,task);bar.addView(icon,dp(a,41),dp(a,44));
+        ImageView icon=glyph(a,"line/"+symbol,title.equals("Clear")?0xffdd4989:WHITE);
+        pad(icon,7,9);icon.setContentDescription(L10n.t(a,title));tap(icon,task);bar.addView(icon,dp(a,36),dp(a,44));
     }
     void settings(){
         if(!scope.valid(a))return;
@@ -146,9 +148,11 @@ final class DeletedPage {
         }
         if(items.getChildCount()>0){ScrollView list=new ScrollView(a);pad(list,12,4);list.addView(items,FULL,WRAP);results.addView(list,FULL,FULL);return;}
         LinearLayout empty=stack(a,true);empty.setGravity(Gravity.CENTER);pad(empty,20,14);
-        TextView mark=label(a,"◌",46,0xffc33e85,true);mark.setGravity(Gravity.CENTER);mark.setBackground(shape(a,0xff1f1f23,26,0xff414146));
+        ImageView mark=glyph(a,"line/bubble",0xffc33e85);pad(mark,20,20);
+        mark.setBackground(shape(a,0xff1f1f23,26,0xff414146));
         empty.addView(mark,dp(a,74),dp(a,74));gap(empty,20);
-        empty.addView(label(a,q.isEmpty()?"No Deleted Messages":"No results",16,WHITE,true));gap(empty,7);
+        TextView heading=label(a,q.isEmpty()?"No Deleted Messages":"No results",16,WHITE,true);
+        heading.setGravity(Gravity.CENTER);empty.addView(heading,FULL,WRAP);gap(empty,7);
         TextView msg=label(a,enabled?"Only confirmed deletions from this session appear here.":"Session history is off. Tap settings to enable it.",13,MUTED,false);
         msg.setGravity(Gravity.CENTER);empty.addView(msg);
         results.addView(empty,FULL,FULL);

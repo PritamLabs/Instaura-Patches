@@ -39,9 +39,38 @@ public class UltimateGridTest {
             a.setContentView(list);list.measure(View.MeasureSpec.makeMeasureSpec(220,View.MeasureSpec.EXACTLY),
                     View.MeasureSpec.makeMeasureSpec(96,View.MeasureSpec.EXACTLY));list.layout(0,0,220,96);
             ReelMenu.Pair pair=new ReelMenu.Pair();ReelMenu.collect(list,pair,0,new int[]{30});
-            assertTrue(pair.valid(a));assertSame(list.getChildAt(0),pair.latest);assertSame(list.getChildAt(1),pair.views);
+            assertTrue(pair.valid(a));assertEquals(0,pair.selected);assertSame(list.getChildAt(0),pair.latest);assertSame(list.getChildAt(1),pair.views);
             pair.third=true;assertFalse(pair.valid(a));
             assertEquals(0,ReelMenu.kind("Open Latest post"));assertEquals(1,ReelMenu.kind("Latest"));
+        }
+    }
+    @Test @Config(sdk=34,qualifiers="en-rUS-w390dp-h850dp-xhdpi")
+    @org.robolectric.annotation.GraphicsMode(org.robolectric.annotation.GraphicsMode.Mode.NATIVE)
+    public void nativeChoicesStayOnEitherSideOfOldest()throws Exception{
+        try(var owner=Robolectric.buildActivity(Activity.class).setup()){
+            Activity a=owner.get();List<Integer> choices=new ArrayList<>();
+            LinearLayout menu=ReelMenu.menu(a,0,90,choices::add);
+            assertEquals(3,menu.getChildCount());
+            int w=334,h=286;
+            menu.measure(View.MeasureSpec.makeMeasureSpec(w,View.MeasureSpec.EXACTLY),
+                    View.MeasureSpec.makeMeasureSpec(h,View.MeasureSpec.EXACTLY));
+            menu.layout(0,0,w,h);
+            for(int i=0;i<3;i++){
+                LinearLayout row=(LinearLayout)menu.getChildAt(i);
+                assertEquals(new String[]{"Latest","Oldest","Most viewed"}[i],((TextView)row.getChildAt(0)).getText().toString());
+                assertTrue(row.performClick());
+            }
+            assertEquals(Arrays.asList(0,1,2),choices);
+            String dir=System.getenv("INSTAURA_UI_RENDER");
+            if(dir!=null){
+                java.nio.file.Files.createDirectories(new java.io.File(dir).toPath());
+                android.graphics.Bitmap b=android.graphics.Bitmap.createBitmap(w,h,android.graphics.Bitmap.Config.ARGB_8888);
+                android.graphics.Canvas c=new android.graphics.Canvas(b);c.drawColor(0xff191a1c);menu.draw(c);
+                try(var out=new java.io.FileOutputStream(new java.io.File(dir,"Reels-Menu.png"))){
+                    assertTrue(b.compress(android.graphics.Bitmap.CompressFormat.PNG,100,out));
+                }
+                b.recycle();
+            }
         }
     }
     @Test public void strictCreatorRules(){

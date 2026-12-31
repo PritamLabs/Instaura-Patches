@@ -26,11 +26,16 @@ public class UltimatePanelTest {
             QuickSheet q=new QuickSheet(a,new View(a),null);
             assertEquals(7,q.body.getChildCount());
             render(a,q.scroll,"Quick-Access",358);
+            Settings.GLASS_TAB_BAR.save(true);
+            Settings.GLASS_TAB_BAR_BLUR.save(true);
+            Settings.GLASS_TAB_BAR_REFRACT.save(true);
+            Settings.GLASS_TAB_BAR_LIQUID.save(true);
             Studio studio=new Studio(a,null);
             assertTrue(studio.tabs.size()>0);
             studio.landscape.performClick();
             assertEquals(1,studio.landscape.scene);
             studio.landscape.palette(0);
+            renderScreen(a,studio.shell,"Themes-Screen",365,820);
             render(a,studio.body,"Themes",365);
             render(a,studio.body,"Themes-compact",288);
             assertTrue(studio.apply(Settings.GLASS_TAB_BAR,true,Settings.GLASS_TAB_BAR_LIQUID,true));
@@ -48,11 +53,21 @@ public class UltimatePanelTest {
             V2.prefs(a).edit().clear().commit();
         }
     }
+    static void renderScreen(Activity a,View v,String filename,int width,int height)throws IOException{
+        int w=V2.dp(a,width),h=V2.dp(a,height);
+        v.measure(View.MeasureSpec.makeMeasureSpec(w,View.MeasureSpec.EXACTLY),
+                  View.MeasureSpec.makeMeasureSpec(h,View.MeasureSpec.EXACTLY));
+        v.layout(0,0,w,h);
+        output(v,filename,w,h);
+    }
     static void render(Activity a,View v,String filename,int width) throws IOException{
         int w=V2.dp(a,width);v.measure(View.MeasureSpec.makeMeasureSpec(w,View.MeasureSpec.EXACTLY),
                 View.MeasureSpec.makeMeasureSpec(0,View.MeasureSpec.UNSPECIFIED));
         int h=v.getMeasuredHeight();
         assertTrue(h>450);assertTrue(h<12000);v.layout(0,0,w,h);
+        output(v,filename,w,h);
+    }
+    static void output(View v,String filename,int w,int h) throws IOException{
         Bitmap bitmap=Bitmap.createBitmap(w,h,Bitmap.Config.ARGB_8888);
         Canvas c=new Canvas(bitmap);c.drawColor(Color.BLACK);v.draw(c);
         String dir=System.getenv("INSTAURA_UI_RENDER");

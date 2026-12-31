@@ -17,7 +17,7 @@ import android.view.Window;
 import android.view.WindowManager;
 import android.graphics.drawable.ColorDrawable;
 import android.animation.ValueAnimator;
-import android.content.res.ColorStateList;
+
 import app.hushgram.extension.instagram.direct.MessagesLock;
 import app.hushgram.extension.shared.Utils;
 import app.hushgram.extension.shared.L10n;
@@ -84,15 +84,36 @@ public final class V2 {
         });
     }
     public static ImageView glyph(Context c,String data,int color) {
-        ImageView v=new ImageView(c); v.setImageDrawable(SettingsIcons.icon(c,data,color)); return v;
+        ImageView v=new ImageView(c);
+        v.setImageDrawable(data.startsWith("line/") ? new LineArt(data.substring(5),color) : SettingsIcons.icon(c,data,color));
+        return v;
     }
     public static Switch control(Context c, boolean checked) {
-        Switch s=new Switch(c);
-        s.setShowText(false); s.setSwitchMinWidth(dp(c,48)); s.setChecked(checked);
-        s.setThumbTintList(ColorStateList.valueOf(WHITE));
-        s.setTrackTintList(new ColorStateList(new int[][]{new int[]{android.R.attr.state_checked},new int[]{}},
-                new int[]{BLUE,0xff434346}));
+        Switch s=new Switch(c){
+            final Paint pen=new Paint(Paint.ANTI_ALIAS_FLAG);
+            @Override protected void onDraw(Canvas canvas){
+                float mid=getHeight()*.5f, radius=dp(c,14),left=(getWidth()-dp(c,52))*.5f;
+                float right=getWidth()-left;
+                pen.setColor(isChecked()?BLUE:0xff3a3a3f);
+                canvas.drawRoundRect(left,mid-radius,right,mid+radius,radius,radius,pen);
+                float x=isChecked()!=(getLayoutDirection()==View.LAYOUT_DIRECTION_RTL)?right-radius:left+radius;
+                pen.setColor(WHITE);canvas.drawCircle(x,mid,radius-dp(c,1.5f),pen);
+            }
+        };
+        s.setShowText(false);s.setMinimumHeight(dp(c,34));s.setSwitchMinWidth(dp(c,52));s.setChecked(checked);
         return s;
+    }
+    public static void languages(Activity a){
+        if(!alive(a))return;
+        if(Build.VERSION.SDK_INT>=33){
+            try{
+                a.startActivity(new android.content.Intent(android.provider.Settings.ACTION_APP_LOCALE_SETTINGS,
+                        android.net.Uri.fromParts("package",a.getPackageName(),null)));
+                return;
+            }catch(RuntimeException noAppPage){ /* use the language settings available on this device */ }
+        }
+        try{a.startActivity(new android.content.Intent(android.provider.Settings.ACTION_LOCALE_SETTINGS));}
+        catch(RuntimeException unavailable){note("Language settings unavailable");}
     }
     public static void animate(View v,int distance) {
         if (Build.VERSION.SDK_INT>=26 && !ValueAnimator.areAnimatorsEnabled()) return;
