@@ -339,6 +339,27 @@ public final class QualityChoice {
         return kbps>=10000 ? PlaybackQuality.HIGHEST : PlaybackQuality.P720;
     }
 
+    private static volatile long refreshAt;
+    private static volatile PlaybackQuality networkChoice;
+
+    // The host may request every representation in the same list within a frame. Coalesce IPC.
+    private static PlaybackQuality networkQuality() {
+        long now=android.os.SystemClock.elapsedRealtime();
+        if(now<refreshAt)return networkChoice;
+        PlaybackQuality answer=null;
+        try {
+            android.net.ConnectivityManager m=Utils.getContext().getSystemService(android.net.ConnectivityManager.class);
+            if(m!=null){
+                android.net.NetworkCapabilities caps=m.getNetworkCapabilities(m.getActiveNetwork());
+                if(caps!=null) answer=smart(!caps.hasCapability(android.net.NetworkCapabilities.NET_CAPABILITY_NOT_METERED),
+                        caps.getLinkDownstreamBandwidthKbps());
+            }
+        } catch (RuntimeException unavailable) { /* keep configured quality */ }
+        networkChoice=answer;
+        refreshAt=now+3000L;
+        return answer;
+    }
+
     private QualityChoice() {
     }
 
@@ -356,13 +377,8 @@ public final class QualityChoice {
     private static PlaybackQuality chosen() {
         if (!inBuild() || !Utils.settingsReady() || !Settings.DEFAULT_PLAYBACK_QUALITY.get()) return null;
         if (app.hushgram.extension.instagram.settings.V2.option("smart",false)) {
-            try {
-                android.net.ConnectivityManager m=Utils.getContext().getSystemService(android.net.ConnectivityManager.class);
-                if(m!=null){
-                    android.net.NetworkCapabilities caps=m.getNetworkCapabilities(m.getActiveNetwork());
-                    if(caps!=null) return smart(m.isActiveNetworkMetered(),caps.getLinkDownstreamBandwidthKbps());
-                }
-            } catch (RuntimeException unavailable) { /* keep configured quality */ }
+            PlaybackQuality adaptive=networkQuality();
+            if(adaptive!=null)return adaptive;
         }
         PlaybackQuality forced = qualityForTests;
         PlaybackQuality quality = forced != null ? forced : Settings.PLAYBACK_QUALITY.get();

@@ -64,8 +64,8 @@ final class Studio {
         tap(reset,()->{if(apply(TAB_ORDER,"")){loadTabs();drawTabs(strip);note("Restart to apply");}});
         nav.addView(reset,FULL,WRAP);
         LinearLayout glass=card();
-        optionRow(glass,"Liquid Glass","Navigation bar · Lens engine",GLASS_TAB_BAR.get(),enabled->{
-            if(enabled)apply(GLASS_TAB_BAR,true,GLASS_TAB_BAR_FLOAT,true,GLASS_TAB_BAR_KEEP_SIZE,true);
+        optionRow(glass,"Liquid Glass","Navigation bar · Live preview",GLASS_TAB_BAR.get(),enabled->{
+            if(enabled)apply(GLASS_TAB_BAR,true,GLASS_TAB_BAR_FLOAT,true,GLASS_TAB_BAR_KEEP_SIZE,true,GLASS_TAB_BAR_BLUR,true);
             else apply(GLASS_TAB_BAR,false);
             landscape.invalidate();
         });
@@ -73,7 +73,7 @@ final class Studio {
         caption(glass,"ENGINE");
         choices(glass,new String[]{"Lens\nAndroid 13+","Classic\nAndroid 8+"},GLASS_TAB_BAR_REFRACT.get()?0:1,i->{
             if(i==0 && Build.VERSION.SDK_INT<33){note("Lens requires Android 13 or newer");return false;}
-            return apply(GLASS_TAB_BAR_LIQUID,i==0,GLASS_TAB_BAR_REFRACT,i==0,GLASS_TAB_BAR_SLIDE,true);
+            return apply(GLASS_TAB_BAR_LIQUID,i==0,GLASS_TAB_BAR_REFRACT,i==0,GLASS_TAB_BAR_SLIDE,true,GLASS_TAB_BAR_BLUR,true);
         });
         caption(glass,"PRESETS");
         choices(glass,new String[]{"Original","Soft","Crystal","Frosted"},local.getInt("glass",0),this::preset);
@@ -98,10 +98,14 @@ final class Studio {
         action(art,SettingsIcons.APPEARANCE,"Gradient colours","Set two colours for the settings header and live scene",this::colors);
         LinearLayout reels=card();caption(reels,"REELS & PLAYBACK");
         optionRow(reels,"Profile sort menu","Latest · Oldest · Most viewed",local.getBoolean("sort",true),
-                b->{saveFlag("sort",b);if(b)apply(PROFILE_REEL_SORT,true,PROFILE_GRID_JUMP,true);});
+                b->saveFlag("sort",b));
+        optionRow(reels,"Show the sort arrow","Offer sorting on other profiles",PROFILE_REEL_SORT.get(),
+                b->apply(PROFILE_REEL_SORT,b));
+        optionRow(reels,"Calendar shortcut","Hold the profile calendar on Reels for Oldest",PROFILE_GRID_JUMP.get(),
+                b->apply(PROFILE_GRID_JUMP,b));
         optionRow(reels,"Continue Watching","Remember a Reel per profile on this device",local.getBoolean("continue",false),b->{
-            saveFlag("continue",b);if(b)apply(RESUME_LONG_VIDEOS,true);
-            else app.hushgram.extension.instagram.reels.ProfileLibrary.clear(a);
+            saveFlag("continue",b);
+            if(!b)app.hushgram.extension.instagram.reels.ProfileLibrary.clear(a);
         });
         action(reels,SettingsIcons.REELS,"Profile preferences","Continue watching and personal filters",
                 ()->app.hushgram.extension.instagram.reels.ProfileLibrary.manage(a));
@@ -228,7 +232,7 @@ final class Studio {
                     int w=a.getResources().getDisplayMetrics().widthPixels;
                     float den=a.getResources().getDisplayMetrics().density;
                     int margin=GlassMetrics.margin(w,den,v);
-                    if(apply(GLASS_TAB_BAR_SIDE_MARGIN,margin))local.edit().putInt("preview_width",v).apply();
+                    if(apply(GLASS_TAB_BAR_SIDE_MARGIN,margin))GlassMetrics.select(a,margin,v);
                 });break;
             case 1:
                 slider(p,"Opacity",0,150,GLASS_TAB_BAR_OPACITY.get(),v->landscape.opacity=v,v->apply(GLASS_TAB_BAR_OPACITY,v));
@@ -317,7 +321,7 @@ final class Studio {
         final String[] scenes={"Sunset","Nebula","Lagoon","Custom"};
         final Map<String,Drawable> glyphs=new HashMap<>();
         int first=local.getInt("sky1",0xffffb763),last=local.getInt("sky2",0xffa03490),scene=local.getInt("scene",0);
-        int widthPercent=local.getInt("preview_width",84), opacity=GLASS_TAB_BAR_OPACITY.get(),blur=GLASS_TAB_BAR_BLUR_RADIUS.get(),strength=GLASS_TAB_BAR_REFRACT_STRENGTH.get();
+        int widthPercent=GlassMetrics.percent(a,GLASS_TAB_BAR_SIDE_MARGIN.get()), opacity=GLASS_TAB_BAR_OPACITY.get(),blur=GLASS_TAB_BAR_BLUR_RADIUS.get(),strength=GLASS_TAB_BAR_REFRACT_STRENGTH.get();
         float focus=.84f;
         Shader sky;
         Landscape(Context c){
@@ -355,13 +359,16 @@ final class Studio {
             pen.setColor(WHITE);c.drawText(scenes[Math.min(3,Math.max(0,scene))],w*.83f,h*.17f,pen);
             float extent=w*widthPercent/100f,left=(w-extent)/2,mid=h*.77f,half=dp(a,24);
             float radius=GLASS_TAB_BAR_LIQUID.get()?half:Math.min(half,GLASS_TAB_BAR_CORNERS.get().dp*getResources().getDisplayMetrics().density);
-            if(GLASS_TAB_BAR.get()){
+            {
                 pen.setColor(Color.argb(Math.min(246,55+opacity),23+blur,22+blur,34+blur));
                 c.drawRoundRect(left,mid-half,w-left,mid+half,radius,radius,pen);
                 pen.setStyle(Paint.Style.STROKE);pen.setStrokeWidth(dp(a,1));pen.setColor(0x9affffff);
                 c.drawRoundRect(left,mid-half,w-left,mid+half,radius,radius,pen);pen.setStyle(Paint.Style.FILL);
                 float lens=half*(.75f+.001f*strength),x=Math.max(left+lens,Math.min(w-left-lens,focus*w));
-                pen.setColor(GLASS_TAB_BAR_REFRACT.get()?0x64dbcfff:0x30ffffff);c.drawCircle(x,mid,lens,pen);
+                pen.setColor(GLASS_TAB_BAR_REFRACT.get()?0x55c5bcf0:0x38ffffff);c.drawCircle(x,mid,lens,pen);
+                pen.setStyle(Paint.Style.STROKE);pen.setStrokeWidth(Math.max(1,dp(a,.7f)));pen.setColor(0x88ffffff);
+                c.drawArc(x-lens,mid-lens,x+lens,mid+lens,182,98,false,pen);
+                pen.setColor(0x667d6eba);c.drawArc(x-lens,mid-lens,x+lens,mid+lens,20,117,false,pen);pen.setStyle(Paint.Style.FILL);
             }
             int s=dp(a,7);
             for(int i=0;i<tabs.size();i++){

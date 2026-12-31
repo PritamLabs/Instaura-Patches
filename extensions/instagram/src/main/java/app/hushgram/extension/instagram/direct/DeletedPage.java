@@ -56,8 +56,10 @@ final class DeletedPage {
     private static String owner,chat;
     private static boolean enabled;
     static void close(){
-        Dialog d=visible.get();visible.clear();if(d!=null && d.isShowing())d.dismiss();
+        Dialog d=visible.get();visible.clear();
         enabled=false;owner=null;chat=null;data.clear();
+        try{ if(d!=null && d.isShowing())d.dismiss(); }
+        catch(RuntimeException detached){ /* host closed */ }
     }
     static void open(Activity a,ChatToolkit.Scope s){
         if(!s.valid(a))return;

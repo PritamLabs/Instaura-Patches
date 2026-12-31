@@ -149,6 +149,15 @@ public final class SettingsEntry {
     /** The request whose wait for a theme was logged, so a wait is logged once, not every look. */
     private static volatile long themeWaitLoggedFor;
     private static volatile boolean callbacksRegistered;
+
+    /** The sheet needs the settings, history and theme routes installed in this process. */
+    static boolean installed() { return callbacksRegistered; }
+
+    static synchronized void registerEntry(Application app) {
+        if (callbacksRegistered) return;
+        app.registerActivityLifecycleCallbacks(new OpenWhenResumed());
+        callbacksRegistered = true;
+    }
     /** The activity the screen was last shown over, while the person hasn't closed it. */
     private static WeakReference<Activity> host;
     private static volatile boolean closedByUser;
@@ -173,10 +182,7 @@ public final class SettingsEntry {
     public static void onApplicationCreate(Context context) {
         try {
             if (!Utils.isMainProcess()) return;
-            if (context instanceof Application && !callbacksRegistered) {
-                ((Application) context).registerActivityLifecycleCallbacks(new OpenWhenResumed());
-                callbacksRegistered = true;
-            }
+            if (context instanceof Application) registerEntry((Application) context);
             // Restart now was tapped a moment ago: the screen opens again on its page.
             ReopenSettingsAfterRestart.reopenIfPending(SettingsEntry::reopenOn);
         } catch (Exception ex) {

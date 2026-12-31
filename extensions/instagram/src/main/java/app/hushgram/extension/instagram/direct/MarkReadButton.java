@@ -104,6 +104,7 @@ public final class MarkReadButton {
         try {
             Object shown = screen.get();
             if (shown != null && shown != fragment) return;
+            ChatToolkit.close();
             screen = new WeakReference<>(null);
             stopWatching();
             View ours = button.get();

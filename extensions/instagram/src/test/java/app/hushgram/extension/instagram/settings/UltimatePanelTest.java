@@ -38,6 +38,13 @@ public class UltimatePanelTest {
             assertEquals(38,(int)Settings.GLASS_TAB_BAR_BLUR_RADIUS.savedValue());
             assertFalse(studio.apply(Settings.GLASS_TAB_BAR,"invalid"));
             assertTrue(Settings.GLASS_TAB_BAR.savedValue());
+            studio.collection(0);
+            assertEquals(1,V2.prefs(a).getInt("companion",0));
+            assertNotNull(app.hushgram.extension.instagram.cosmetics.Companion.choice(8));
+            assertNull(app.hushgram.extension.instagram.cosmetics.Companion.choice(12));
+            studio.collection(1);assertNotNull(app.hushgram.extension.instagram.cosmetics.Companion.choice(44));
+            studio.collection(2);assertNotNull(app.hushgram.extension.instagram.cosmetics.Companion.choice(12));
+            studio.collection(3);assertNull(app.hushgram.extension.instagram.cosmetics.Companion.choice(12));
             V2.prefs(a).edit().clear().commit();
         }
     }

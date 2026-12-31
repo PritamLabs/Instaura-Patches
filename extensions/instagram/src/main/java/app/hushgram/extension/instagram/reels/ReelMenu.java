@@ -20,12 +20,31 @@ public final class ReelMenu {
     private static volatile WeakReference<Object> tab=new WeakReference<>(null);
     private static WeakReference<PopupWindow> open=new WeakReference<>(null);
     private static int generation;
+    private static WeakReference<View> watching=new WeakReference<>(null);
+    private static final ViewTreeObserver.OnWindowFocusChangeListener focus=focused->{
+        if(!focused && tab.get()!=null && ReelsJump.showing(tab.get()))probe();
+    };
     private ReelMenu(){}
     static boolean current(Object candidate){return candidate!=null && candidate==tab.get() && option("sort",true);}
     public static void resumed(Object value){
         if(value==null || !option("sort",true))return;
         tab=new WeakReference<>(value);
-        probe();
+        // No polling on page entry. The patched sort eligibility read arms the inspection.
+        // A focusable popup in another window can also be announced long after the initial bind.
+        if(Build.VERSION.SDK_INT<29)return;
+        try{
+            Activity host=(Activity)value.getClass().getMethod("getActivity").invoke(value);
+            if(!alive(host))return;
+            View decor=host.getWindow().getDecorView();
+            ViewTreeObserver observer=decor.getViewTreeObserver();
+            if(!observer.isAlive())return;
+            View prior=watching.get();
+            if(prior==decor)return;
+            if(prior!=null && prior.getViewTreeObserver().isAlive())
+                prior.getViewTreeObserver().removeOnWindowFocusChangeListener(focus);
+            observer.addOnWindowFocusChangeListener(focus);
+            watching=new WeakReference<>(decor);
+        }catch(ReflectiveOperationException | RuntimeException ignored){ /* sort eligibility hook remains */ }
     }
     public static void probe(){
         try{
@@ -94,7 +113,9 @@ public final class ReelMenu {
     static void collect(View v,Pair pair,int depth,int[] work){
         if(depth>42 || --work[0]<0 || v.getVisibility()!=View.VISIBLE)return;
         if(v instanceof TextView){
-            int type=kind(((TextView)v).getText());if(type==0)return;
+            CharSequence label=((TextView)v).getText();
+            if(label==null || label.length()>48)return;
+            int type=kind(label);if(type==0)return;
             if(type==3){pair.third=true;return;}
             View row=v;
             for(int i=0;i<4 && !row.isClickable() && row.getParent() instanceof View;i++)row=(View)row.getParent();
@@ -152,7 +173,8 @@ public final class ReelMenu {
     public static boolean start(Object expected,Activity screen,String owner){
         if(!current(expected)||!alive(screen)||!Objects.equals(owner,ChatAccounts.active())||!ReelsJump.showing(expected))return false;
         WeakReference<Object> weak=new WeakReference<>(expected);
-        ReelsJump.sorted(expected,screen,()->current(weak.get()) && Objects.equals(owner,ChatAccounts.active()) && alive(screen));
+        WeakReference<Activity> host=new WeakReference<>(screen);
+        ReelsJump.sorted(expected,screen,()->current(weak.get()) && Objects.equals(owner,ChatAccounts.active()) && alive(host.get()));
         return true;
     }
 }

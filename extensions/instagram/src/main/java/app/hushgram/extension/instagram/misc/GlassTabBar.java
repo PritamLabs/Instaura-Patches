@@ -3527,7 +3527,7 @@ public final class GlassTabBar {
             emptyAbove = Math.max(0, originalTop) + roomAboveTabs(originalBarHeight - originalTop - emptyUnder - 2 * gap());
             keptLeft = keptSidePadding(originalLeft, true);
             keptRight = keptSidePadding(originalRight, false);
-            outerAsked = outerPx(width, density, Settings.GLASS_TAB_BAR_SIDE_MARGIN.get());
+            outerAsked = GlassMetrics.outer(bar.getContext(), width, density, Settings.GLASS_TAB_BAR_SIDE_MARGIN.get());
             outer = roomyOuter(width, outerAsked);
 
             // Height: the bar's own, which is what Instagram keeps every screen's own controls above, and

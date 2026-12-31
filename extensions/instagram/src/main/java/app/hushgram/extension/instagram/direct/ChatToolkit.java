@@ -61,8 +61,9 @@ final class ChatToolkit {
 
     static void close(){
         Dialog d=panel.get();panel.clear();
-        if(d!=null&&d.isShowing())d.dismiss();
-        DeletedPage.close();
+        try{ if(d!=null&&d.isShowing())d.dismiss(); }
+        catch(RuntimeException detached){ /* host already removed the view */ }
+        finally{ DeletedPage.close(); }
     }
     static final class Scope {
         final String account,thread;
@@ -110,7 +111,7 @@ final class ChatToolkit {
                 control.setScaleX(.8f);control.setScaleY(.8f);row.addView(control);
             }
             tap(row,()->{
-                if(!s.valid(a)){d.dismiss();return;}
+                if(s==null || !s.valid(a)){d.dismiss();return;}
                 d.dismiss();
                 if(id==0){
                     if(MarkReadButton.heldHere())MarkReadButton.markOnce();

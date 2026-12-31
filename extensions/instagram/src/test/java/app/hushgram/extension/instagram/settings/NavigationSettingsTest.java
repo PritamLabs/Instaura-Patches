@@ -50,7 +50,7 @@ public class NavigationSettingsTest {
     @Before public void setUp() {
         PauseForTests.resume();
         SettingsEntry.onClosedByUser();
-        ((Application) RuntimeEnvironment.getApplication()).registerActivityLifecycleCallbacks(new SettingsEntry.OpenWhenResumed());
+        SettingsEntry.registerEntry((Application) RuntimeEnvironment.getApplication());
         controller = Robolectric.buildActivity(Activity.class).setup();
         controller.windowFocusChanged(true);
         activity = controller.get();
@@ -86,7 +86,12 @@ public class NavigationSettingsTest {
         assertNotNull(panel);
         assertTrue(panel.isShowing());
         assertEquals(0,stock.get());
+        assertTrue(button.performLongClick());
+        assertSame(panel,org.robolectric.shadows.ShadowDialog.getLatestDialog());
         panel.dismiss();
+        Settings.GHOST_TAB_TARGET.save(NavigationTarget.FEED);
+        try{assertFalse(QuickSheet.home(NativeTab.FEED));}
+        finally{Settings.GHOST_TAB_TARGET.resetToDefault();}
     }
 
     private void nativeBind(Object tab, View.OnLongClickListener listener) {

@@ -15,7 +15,12 @@ import app.hushgram.extension.shared.L10n;
 final class QuickSheet {
     private static WeakReference<Dialog> current=new WeakReference<>(null);
     static boolean home(Object tab) {
-        return NavigationTarget.FEED.matches(tab) && option("home_sheet",true);
+        if (!NavigationTarget.FEED.matches(tab) || !SettingsEntry.installed() || !option("home_sheet",true)) return false;
+        // An explicit Home shortcut owns its fallback and its haptic behavior even if unavailable.
+        if (Settings.NAVIGATION_SETTINGS_TARGET.get().matches(tab)) return true;
+        return !(Settings.GHOST_TAB_TARGET.get().matches(tab) || Settings.QUALITY_TAB_TARGET.get().matches(tab)
+                || Settings.SAVED_PROFILES_TAB_TARGET.get().matches(tab) || Settings.FAVORITES_TAB_TARGET.get().matches(tab)
+                || Settings.SAVED_TAB_TARGET.get().matches(tab) || Settings.SHORTCUT_CHAT_TAB_TARGET.get().matches(tab));
     }
     static boolean show(Activity a, View anchor, View.OnLongClickListener host) {
         if(!alive(a))return false;

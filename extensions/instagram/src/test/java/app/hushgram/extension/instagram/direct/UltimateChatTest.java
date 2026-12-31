@@ -33,6 +33,20 @@ public class UltimateChatTest {
         for(int i=0;i<130;i++)ledger.observe(Collections.singletonList(entry("key"+i,"AUDIO")));
         assertEquals(120,ledger.loaded.size());assertFalse(ledger.loaded.containsKey("key0"));
     }
+    @Test public void composerButtonRespectsFixedRowsAndCannotDuplicate(){
+        try(var controller=Robolectric.buildActivity(Activity.class).setup()){
+            Activity a=controller.get();
+            android.widget.LinearLayout bar=new android.widget.LinearLayout(a);
+            View input=new View(a),send=new View(a);
+            bar.addView(input,520,86);bar.addView(send,80,86);a.setContentView(bar);
+            bar.layout(0,0,680,86);input.layout(0,0,520,86);
+            assertFalse(ChatToolkit.insert(bar,send));
+            input.setLayoutParams(new android.widget.LinearLayout.LayoutParams(0,86,1));
+            assertTrue(ChatToolkit.insert(bar,send));assertEquals(3,bar.getChildCount());
+            assertSame(send,bar.getChildAt(2));
+            assertFalse(ChatToolkit.insert(bar,send));assertEquals(3,bar.getChildCount());
+        }
+    }
     @Test public void emptyAndToolkitRenderWithoutRealChats()throws Exception{
         PauseForTests.resume();
         try(var controller=Robolectric.buildActivity(Activity.class).setup()){
