@@ -26,6 +26,7 @@ import app.hushgram.extension.shared.settings.HushgramPause;
 /** UI and device-local choices. Account state and media never enter preference exports. */
 public final class V2 {
     private V2() {}
+    public static void inset(View page) { SettingsDialog.keepOffTheBars(page); }
     public static final int WHITE = 0xfffafafa, MUTED = 0xffacacb0, BLUE = 0xff0989ff;
     public static final int FULL = -1, WRAP = -2;
     public static SharedPreferences prefs(Context c) {

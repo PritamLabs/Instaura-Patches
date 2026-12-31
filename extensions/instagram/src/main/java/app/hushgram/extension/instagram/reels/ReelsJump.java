@@ -103,10 +103,19 @@ public final class ReelsJump {
      * reel search going on. [screen] is the profile's activity, where the button goes. Never throws.
      */
     public static void start(Object tab, Activity screen, long until, BooleanSupplier on) {
+        begin(tab,screen,until,on,null);
+    }
+
+    static void sorted(Object tab, Activity screen, BooleanSupplier on) {
+        begin(tab,screen,FIND_OLDEST,on,new OldestGrid());
+    }
+
+    private static void begin(Object tab,Activity screen,long until,BooleanSupplier on,OldestGrid order) {
         try {
             Field grid = gridField(tab);
             if (grid == null) return;
             Jump jump = new Jump(tab, grid, screen, until, on);
+            jump.order=order;
             synchronized (LOCK) {
                 if (running != null) running.end();
                 running = jump;
@@ -323,6 +332,7 @@ public final class ReelsJump {
         TextView button;
         private boolean ended;
         private final OldestScan oldestScan = new OldestScan();
+        private OldestGrid order;
         private boolean returning;
         private boolean scanningFromTop;
         private int topAttempts;
@@ -415,6 +425,13 @@ public final class ReelsJump {
                 unnamedSince = 0;
                 if (until == FIND_OLDEST) {
                     oldestScan.observe(bound);
+                    if(order!=null)for(Tile tile:bound){
+                        if(!order.include(tile.name,tile.made,tile.view)){
+                            finish(RAN_OUT);
+                            app.hushgram.extension.instagram.settings.V2.note("Profile too large for the local grid");
+                            return;
+                        }
+                    }
                 } else {
                     for (Tile tile : bound) {
                         if (seen.add(tile.name)) {
@@ -458,6 +475,11 @@ public final class ReelsJump {
                     } else if (now - endSince >= (ReelOrigin.loading(list) ? ReelOrigin.LOAD_WAIT_MS : ReelOrigin.END_WAIT_MS)) {
                         if (until == FIND_OLDEST) {
                             if (ReelOrigin.loading(list) || oldestScan.name == null || list.canScrollVertically(1)) incomplete(list);
+                            else if(order!=null){
+                                Activity host=screen.get();
+                                finish(LANDED);
+                                if(host!=null && on.getAsBoolean())order.display(host,tab,list);
+                            }
                             else {
                                 returning = true;
                                 revealOldest(list);

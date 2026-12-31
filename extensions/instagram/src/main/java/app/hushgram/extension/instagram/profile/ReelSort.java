@@ -40,6 +40,7 @@ public final class ReelSort {
      * Instagram's yes. Answers true while the switch is on, or [stock] as it was. Never throws.
      */
     public static boolean sortable(int stock) {
+        app.hushgram.extension.instagram.reels.ReelMenu.probe();
         return sortable(stock, ReelSort::switchedOn);
     }
 

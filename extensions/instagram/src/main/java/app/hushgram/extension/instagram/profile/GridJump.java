@@ -187,6 +187,7 @@ public final class GridJump {
     /** Injected in the Reels tab's onResume, right after its super call. Never throws. */
     public static void reelsResumed(Object tab) {
         try {
+            app.hushgram.extension.instagram.reels.ReelMenu.resumed(tab);
             HookStatus.invoked(FamilyNames.PROFILE_GRID_JUMP);
             if (tab == null || !on()) return;
             reelsTab = new WeakReference<>(tab);
@@ -325,6 +326,8 @@ public final class GridJump {
                     || !ReelsJump.showing(tab) || !(context instanceof Activity)) return false;
             Activity host = (Activity) context;
             if (host.isFinishing() || host.isDestroyed()) return false;
+            if (app.hushgram.extension.instagram.reels.ReelMenu.start(tab,host,
+                    app.hushgram.extension.instagram.direct.ChatAccounts.active())) return true;
             WeakReference<Object> expected = new WeakReference<>(tab);
             WeakReference<Activity> activity = new WeakReference<>(host);
             ReelsJump.startOldest(tab, host, () -> {

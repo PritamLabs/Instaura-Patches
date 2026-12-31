@@ -72,7 +72,7 @@ final class QuickSheet {
             route("tools");
         });
         row(top,SettingsIcons.UPDATES,"Restart App",()->new AlertDialog.Builder(a)
-                .setTitle(L10n.t(a,"Restart now")).setNegativeButton(android.R.string.cancel,null)
+                .setTitle(L10n.t(a,"Restart Instagram to apply these choices.")).setNegativeButton(android.R.string.cancel,null)
                 .setPositiveButton(android.R.string.ok,(d,i)->{
                     if(alive(a) && RestartNow.restart(a)!=RestartNow.Outcome.RESTARTING)
                         note("Couldn't start that. Try again.");
