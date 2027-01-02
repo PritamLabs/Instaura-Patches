@@ -30,7 +30,7 @@ final class Studio {
     final Landscape landscape;
     final List<String> tabs=new ArrayList<>();
     int selectedPage;
-    LinearLayout details,engines,presets;
+    LinearLayout details,engines,presets,sections;
     TextView presetStatus;
     Switch glassSwitch;
     boolean glassOnly;
@@ -82,7 +82,7 @@ final class Studio {
         presets=choices(glass,new String[]{"Original","Soft","Crystal","Frosted"},selectedPreset(),this::preset);
         presetStatus=label(a,"",12,MUTED,false);pad(presetStatus,2,9);glass.addView(presetStatus,FULL,WRAP);
         LinearLayout options=stack(a,true);details=options;
-        choices(glass,new String[]{"Shape","Material","Lens","Pill"},0,i->{controls(options,i);return true;});
+        sections=choices(glass,new String[]{"Shape","Material","Lens","Pill"},0,i->{controls(options,i);return true;});
         glass.addView(options,FULL,WRAP);controls(options,0);
         TextView restart=label(a,"Restart Instagram after changing the engine, layout or effects.",12,MUTED,false);
         pad(restart,1,10);glass.addView(restart,FULL,WRAP);
@@ -152,15 +152,18 @@ final class Studio {
         LinearLayout row=stack(a,false);pad(row,0,9);
         LinearLayout titles=stack(a,true);titles.addView(label(a,name,large?17:14,WHITE,large),FULL,WRAP);
         gap(titles,4);titles.addView(label(a,subtitle,12,MUTED,false),FULL,WRAP);row.addView(titles,size(0,WRAP,1));
+        titles.getChildAt(0).setId(android.R.id.title);
+        titles.getChildAt(2).setId(android.R.id.summary);
         p.addView(row,FULL,WRAP);return row;
     }
-    void action(LinearLayout p,String icon,String title,String subtitle,Runnable task){
+    LinearLayout action(LinearLayout p,String icon,String title,String subtitle,Runnable task){
         LinearLayout row=info(p,title,subtitle,false);
         if(title.startsWith("REORDER"))((TextView)((LinearLayout)row.getChildAt(0)).getChildAt(0)).setTypeface(Typeface.DEFAULT_BOLD);
         ImageView image=glyph(a,icon,WHITE);LinearLayout.LayoutParams l=size(dp(a,21),dp(a,21),0);
         l.setMarginEnd(dp(a,9));row.addView(image,0,l);tap(row,()->{if(editable(a))task.run();});
+        return row;
     }
-    void optionRow(LinearLayout p,String title,String subtitle,boolean value,Consumer<Boolean> onChange){
+    LinearLayout optionRow(LinearLayout p,String title,String subtitle,boolean value,Consumer<Boolean> onChange){
         boolean glass=title.equals("Liquid Glass");LinearLayout row=info(p,title,subtitle,glass);
         if(glass){
             ImageView badge=glyph(a,SettingsIcons.LIQUID_GLASS,0xddffffff);
@@ -172,6 +175,7 @@ final class Studio {
         if(glass)glassSwitch=sw;
         sw.setOnClickListener(v->{ if(!editable(a))sw.setChecked(!sw.isChecked());else onChange.accept(sw.isChecked()); });
         row.addView(sw);tap(row,sw::performClick);
+        return row;
     }
     LinearLayout choices(LinearLayout p,String[] names,int selected,IntPredicate change){
         boolean presets="Original".equals(names[0]);
@@ -286,16 +290,40 @@ final class Studio {
     void change(Setting<?> key,Object value){
         apply(key,value);landscape.sync();status();
     }
+    /** Keep illustrated help on the actual controls, even when the current engine owns the shape. */
+    void help(LinearLayout row,Setting<?> key,boolean toggle){
+        if(!SettingPictures.has(key.key))return;
+        row.setTag(key.key);
+        TextView title=row.findViewById(android.R.id.title);
+        TextView summary=row.findViewById(android.R.id.summary);
+        boolean fixed=(key==GLASS_TAB_BAR_CORNERS || key==GLASS_TAB_BAR_MATERIAL)
+                && GLASS_TAB_BAR_LIQUID.savedValue();
+        if(fixed){
+            row.setEnabled(false);
+            row.setClickable(false);
+            row.setFocusable(false);
+            row.setAlpha(.66f);
+            title.setEnabled(false);
+            summary.setText(L10n.t(a,"Liquid glass look")+" → "+L10n.t(a,"Off"));
+            for(int i=0;i<row.getChildCount();i++){
+                View child=row.getChildAt(i);
+                if(child instanceof Switch)child.setEnabled(false);
+            }
+        }
+        CharSequence explanation=toggle||fixed?summary.getText():null;
+        DescriptionInfo.bind(row,fixed?null:explanation,explanation,key.key);
+    }
     void toggle(LinearLayout p,String title,String hint,Setting<Boolean> key){
-        optionRow(p,title,hint,key.savedValue(),on->change(key,on));
+        help(optionRow(p,title,hint,key.savedValue(),on->change(key,on)),key,true);
     }
     void control(LinearLayout p,String name,Setting<Integer> value,int min,int max,IntConsumer preview){
         slider(p,name,min,max,value.savedValue(),preview,v->change(value,v));
     }
     <E extends Enum<E>> void select(LinearLayout p,String title,Setting<E> key,E[] values,String[] labels){
-        action(p,SettingsIcons.LIQUID_GLASS,title,labels[key.savedValue().ordinal()],()->choose(title,labels,i->{
+        LinearLayout row=action(p,SettingsIcons.LIQUID_GLASS,title,labels[key.savedValue().ordinal()],()->choose(title,labels,i->{
             if(apply(key,values[i]))refreshGlass();
         }));
+        help(row,key,false);
     }
     void tint(){
         EditText field=new EditText(a);
@@ -315,13 +343,13 @@ final class Studio {
         selectedPage=index;p.removeAllViews();gap(p,8);status();
         switch(index){
             case 0:
-                slider(p,"Bar Width",55,100,landscape.widthPercent,v->landscape.widthPercent=v,v->{
+                help(slider(p,"Bar Width",55,100,landscape.widthPercent,v->landscape.widthPercent=v,v->{
                     int w=a.getResources().getDisplayMetrics().widthPixels;
                     float den=a.getResources().getDisplayMetrics().density;
                     int margin=GlassMetrics.margin(w,den,v);
                     if(apply(GLASS_TAB_BAR_SIDE_MARGIN,margin))GlassMetrics.select(a,margin,v);
                     landscape.sync();
-                });
+                }),GLASS_TAB_BAR_SIDE_MARGIN,false);
                 select(p,"Bar height",GLASS_TAB_BAR_HEIGHT,GlassHeight.values(),new String[]{"Slim","Compact","Standard","Tall","Extra tall"});
                 select(p,"Corner radius",GLASS_TAB_BAR_CORNERS,GlassCorners.values(),new String[]{"Standard","Rounder","Round"});
                 select(p,"Lift",GLASS_TAB_BAR_LIFT,GlassLift.values(),new String[]{"Standard","8 dp","16 dp"});
@@ -336,11 +364,11 @@ final class Studio {
                 select(p,"Tint color",GLASS_TAB_BAR_TINT,GlassTint.values(),new String[]{"Instagram","Light","Dark","AMOLED","Wallpaper","Custom"});
                 String tint=GLASS_TAB_BAR_TINT_CUSTOM.get();
                 action(p,SettingsIcons.LIQUID_GLASS,"Custom tint color",tint.isEmpty()?"#RRGGBB":tint,this::tint);
-                optionRow(p,"Material look","Solid bar with Classic",GLASS_TAB_BAR_MATERIAL.get(),on->{
+                help(optionRow(p,"Material look","Solid bar with Classic",GLASS_TAB_BAR_MATERIAL.get(),on->{
                     if(on)apply(GLASS_TAB_BAR_MATERIAL,true,GLASS_TAB_BAR_LIQUID,false,GLASS_TAB_BAR_REFRACT,false);
                     else apply(GLASS_TAB_BAR_MATERIAL,false);
                     refreshGlass();
-                });
+                }),GLASS_TAB_BAR_MATERIAL,true);
                 break;
             case 2:
                 toggle(p,"Liquid glass look","Round corners and liquid highlight",GLASS_TAB_BAR_LIQUID);
@@ -389,7 +417,7 @@ final class Studio {
         toggle(chats,"Rim around the message bar","Outline the composer",GLASS_CHAT_BOX_RIM);
         toggle(chats,"Glass reply box on stories","Story composer",GLASS_STORY_REPLY_BOX);
     }
-    void slider(LinearLayout p,String name,int lo,int hi,int initial,IntConsumer move,IntConsumer save){
+    LinearLayout slider(LinearLayout p,String name,int lo,int hi,int initial,IntConsumer move,IntConsumer save){
         LinearLayout card=stack(a,true);card.setBackground(shape(a,0xff2a2a2d,14,0));pad(card,12,7);
         p.addView(card,FULL,WRAP);gap(p,5);
         LinearLayout title=stack(a,false);pad(title,1,7);card.addView(title,FULL,WRAP);
@@ -409,6 +437,8 @@ final class Studio {
             public void onStopTrackingTouch(SeekBar view){touch=false;save.accept(view.getProgress()+lo);}
         });
         String value=initial+(hi==48?" dp":"%");t.setText(value);
+        title.getChildAt(0).setId(android.R.id.title);t.setId(android.R.id.summary);
+        return title;
     }
     void choose(String title,String[] names,IntConsumer pick){
         new AlertDialog.Builder(a).setTitle(L10n.t(a,title)).setItems(names,(d,i)->{if(editable(a))pick.accept(i);}).show();

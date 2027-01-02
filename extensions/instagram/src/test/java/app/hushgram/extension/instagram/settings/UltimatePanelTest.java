@@ -39,7 +39,9 @@ public class UltimatePanelTest {
             render(a,studio.body,"Themes",365);
             render(a,studio.body,"Themes-compact",288);
             Studio inline=new Studio(a,null,true);
-            inline.controls(inline.details,1);
+            assertTrue(inline.sections.getChildAt(1).performClick());
+            assertTrue(inline.sections.getChildAt(1).isSelected());
+            assertFalse(inline.sections.getChildAt(0).isSelected());
             assertTrue(inline.presets.getChildAt(1).performClick());
             assertEquals(1,inline.selectedPreset());
             assertEquals(30,(int)Settings.GLASS_TAB_BAR_BLUR_RADIUS.savedValue());
@@ -57,7 +59,8 @@ public class UltimatePanelTest {
             assertTrue(inline.engine(1));assertEquals(1,inline.engineIndex());
             assertTrue(inline.engine(0));assertEquals(0,inline.engineIndex());
             for(int i=0;i<4;i++){
-                inline.controls(inline.details,i);
+                assertTrue(inline.sections.getChildAt(i).performClick());
+                assertTrue(inline.sections.getChildAt(i).isSelected());
                 assertTrue(inline.details.getChildCount()>3);
             }
             assertTrue(studio.apply(Settings.GLASS_TAB_BAR,true,Settings.GLASS_TAB_BAR_LIQUID,true));

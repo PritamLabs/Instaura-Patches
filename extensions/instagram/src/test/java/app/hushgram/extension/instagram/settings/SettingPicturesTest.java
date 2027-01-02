@@ -189,6 +189,44 @@ public class SettingPicturesTest {
         return taken;
     }
 
+    /** Open the same four sections as a user. Check help on real controls inside the single editor. */
+    private void editorPictures(Preference editor,Set<String> found,Set<String> opened,boolean restingOnly){
+        View body=render(editor);
+        for(String tab:new String[]{"Shape","Material","Lens","Pill"}){
+            TextView section=UltimateAccessTest.find(body,tab);
+            assertNotNull(tab,section);
+            assertTrue(tab,section.performClick());
+            assertTrue(tab,section.isSelected());
+            body.measure(View.MeasureSpec.makeMeasureSpec(320,View.MeasureSpec.EXACTLY),
+                    View.MeasureSpec.makeMeasureSpec(0,View.MeasureSpec.UNSPECIFIED));
+            body.layout(0,0,320,body.getMeasuredHeight());
+            for(String key:Sketches.keys()){
+                View control=body.findViewWithTag(key);
+                if(control==null||opened.contains(key))continue;
+                boolean fixed=Settings.GLASS_TAB_BAR_MATERIAL.key.equals(key)||Settings.GLASS_TAB_BAR_CORNERS.key.equals(key);
+                if(restingOnly&&!fixed)continue;
+                assertNotNull(key,Setting.getSettingFromPath(key));
+                if(fixed)assertEquals(key,!Settings.GLASS_TAB_BAR_LIQUID.savedValue(),control.isEnabled());
+                TextView title=control.findViewById(android.R.id.title);
+                TextView summary=control.findViewById(android.R.id.summary);
+                assertNotNull(key,title);assertNotNull(key,summary);
+                assertTrue(key,badged(title));
+                assertEquals(key,View.VISIBLE,summary.getVisibility());
+                if(restingOnly)assertEquals(key,"Liquid glass look → Off",summary.getText().toString());
+                assertFalse(key,DescriptionInfo.onMark(title,1));
+                assertTrue(key,press(title,title.getWidth()-2));
+                ShadowLooper.idleMainLooper();
+                AlertDialog sheet=ShadowAlertDialog.getLatestAlertDialog();
+                assertNotNull(key,sheet);
+                boolean toggle=control instanceof ViewGroup && ((ViewGroup)control).getChildAt(
+                        ((ViewGroup)control).getChildCount()-1) instanceof android.widget.Switch;
+                assertSheet(sheet,title.getText().toString(),toggle||!control.isEnabled()?summary.getText().toString():null);
+                sheet.dismiss();ShadowAlertDialog.reset();
+                opened.add(key);found.add(key);
+            }
+        }
+    }
+
     private static boolean badged(TextView title) {
         Drawable end = title.getCompoundDrawablesRelative()[2];
         return end instanceof DescriptionInfo.Mark || end instanceof DescriptionInfo.Beside;
@@ -213,6 +251,13 @@ public class SettingPicturesTest {
             for (String title : PAGES) {
                 openPage(title);
                 for (Preference row : drawnRows()) {
+                    if(row instanceof GlassEditorRow){
+                        Set<String> inEditor=new TreeSet<>();
+                        editorPictures(row,found,inEditor,false);
+                        assertTrue("Illustrated settings in all four editor sections",inEditor.size()>=21);
+                        opened.addAll(inEditor);
+                        continue;
+                    }
                     String key = row.getKey();
                     if (key == null || row.getTitle() == null) continue;
                     if (!SettingPictures.has(key)) {
@@ -267,6 +312,10 @@ public class SettingPicturesTest {
             openPage("Liquid glass");
             Set<String> greyed = new TreeSet<>();
             for (Preference row : drawnRows()) {
+                if(row instanceof GlassEditorRow){
+                    editorPictures(row,greyed,new TreeSet<>(),true);
+                    continue;
+                }
                 String key = row.getKey();
                 if (!Settings.GLASS_TAB_BAR_MATERIAL.key.equals(key) && !Settings.GLASS_TAB_BAR_CORNERS.key.equals(key)) {
                     continue;
