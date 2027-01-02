@@ -3066,6 +3066,10 @@ public final class HushgramPreferenceFragment extends AbstractPreferenceFragment
         });
     }
 
+    // Retain the original preference objects for search, restore, reset and backups. The
+    // category page itself has one live editor, shared with Quick Access → Change Themes.
+    private GlassEditorRow glassEditor;
+
     void filterSettings() {
         PreferenceScreen screen = getPreferenceScreen();
         if (screen == null || search == null || screen.findPreference(search.getKey()) != search) return;
@@ -3160,6 +3164,19 @@ public final class HushgramPreferenceFragment extends AbstractPreferenceFragment
             // for the switch to go off again.
             boolean expanded = page != null ? group == page
                     : !listing || held || !own && expandedCategories.contains(group.getKey());
+            boolean glassSection = SettingsIcons.LIQUID_GLASS.equals(iconOf(group));
+            boolean studio = glassSection && expanded && terms.length == 0 && pages && !metaPage
+                    && section.getValue().stream().anyMatch(r -> Settings.GLASS_TAB_BAR.key.equals(r.getKey()));
+            if (glassSection) {
+                if (studio) {
+                    if (glassEditor == null || glassEditor.getContext() != group.getContext())
+                        glassEditor = new GlassEditorRow(this, group.getContext());
+                    if (glassEditor.getParent() == null) group.addPreference(glassEditor);
+                } else if (glassEditor != null && glassEditor.getParent() == group) {
+                    group.removePreference(glassEditor);
+                    glassEditor = null;
+                }
+            }
             boolean filled = false;
             for (Preference row : section.getValue()) {
                 // Export and Import sit on the home page, one row each: moved there, never copied.
@@ -3176,7 +3193,7 @@ public final class HushgramPreferenceFragment extends AbstractPreferenceFragment
                 boolean match = filter.matches(row, text, needs);
                 if (match) matches++;
                 filled |= match || group == recovery;
-                if (expanded && (match || group == recovery)) {
+                if (expanded && !studio && (match || group == recovery)) {
                     if (row.getParent() != group) group.addPreference(row);
                 } else if (row.getParent() == group) group.removePreference(row);
             }

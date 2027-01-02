@@ -30,11 +30,15 @@ final class Studio {
     final Landscape landscape;
     final List<String> tabs=new ArrayList<>();
     int selectedPage;
-    LinearLayout details;
+    LinearLayout details,engines,presets;
+    TextView presetStatus;
+    boolean glassOnly;
     static void open(Activity a,HushgramPreferenceFragment page){
         if(editable(a))new Studio(a,page).display();
     }
-    Studio(Activity host,HushgramPreferenceFragment page){
+    Studio(Activity host,HushgramPreferenceFragment page){this(host,page,false);}
+    Studio(Activity host,HushgramPreferenceFragment page,boolean glassOnly){
+        this.glassOnly=glassOnly;
         this.a=host;this.page=page;local=prefs(a);
         dialog=new Dialog(a,android.R.style.Theme_Material_NoActionBar);
         dialog.setOwnerActivity(a);
@@ -49,9 +53,10 @@ final class Studio {
         dialog.setContentView(shell);
         dialog.getWindow().setLayout(FULL,FULL);
         SettingsDialog.keepOffTheBars(shell);
+        landscape=new Landscape(a);
+        if(!glassOnly){
         LinearLayout fonts=card();
         action(fonts,"line/smile","Change App Emoji","Choose your emoji style",()->find("Emoji"));
-        landscape=new Landscape(a);
         LinearLayout nav=card();
         action(nav,"line/move","REORDER NAVIGATION BAR","Drag icons to reorder",()->find("Tab order"));
         line(nav,0);gap(nav,8);
@@ -63,24 +68,25 @@ final class Studio {
         reset.setBackground(shape(a,0xff292929,12,0));pad(reset,12,12);
         tap(reset,()->{if(apply(TAB_ORDER,"")){loadTabs();drawTabs(strip);note("Restart to apply");}});
         nav.addView(reset,FULL,WRAP);
+        }else loadTabs();
         LinearLayout glass=card();
         optionRow(glass,"Liquid Glass","Navigation bar · Live preview",GLASS_TAB_BAR.get(),enabled->{
-            if(enabled)apply(GLASS_TAB_BAR,true,GLASS_TAB_BAR_FLOAT,true,GLASS_TAB_BAR_KEEP_SIZE,true,GLASS_TAB_BAR_BLUR,true);
-            else apply(GLASS_TAB_BAR,false);
+            apply(GLASS_TAB_BAR,enabled);
             landscape.invalidate();
         });
         glass.addView(landscape,FULL,dp(a,142));
         caption(glass,"ENGINE");
-        choices(glass,new String[]{"Lens\nAndroid 13+","Classic\nAndroid 8+"},GLASS_TAB_BAR_REFRACT.get()?0:1,i->{
-            if(i==0 && Build.VERSION.SDK_INT<33){note("Lens requires Android 13 or newer");return false;}
-            return apply(GLASS_TAB_BAR_LIQUID,i==0,GLASS_TAB_BAR_REFRACT,i==0,GLASS_TAB_BAR_SLIDE,true,GLASS_TAB_BAR_BLUR,true);
-        });
+        engines=choices(glass,new String[]{"Lens\nAndroid 13+","Classic\nAndroid 8+"},engineIndex(),this::engine);
         caption(glass,"PRESETS");
-        choices(glass,new String[]{"Original","Soft","Crystal","Frosted"},local.getInt("glass",0),this::preset);
-        gap(glass,12);
+        presets=choices(glass,new String[]{"Original","Soft","Crystal","Frosted"},selectedPreset(),this::preset);
+        presetStatus=label(a,"",12,MUTED,false);pad(presetStatus,2,9);glass.addView(presetStatus,FULL,WRAP);
         LinearLayout options=stack(a,true);details=options;
         choices(glass,new String[]{"Shape","Material","Lens","Pill"},0,i->{controls(options,i);return true;});
         glass.addView(options,FULL,WRAP);controls(options,0);
+        TextView restart=label(a,"Restart Instagram after changing the engine, layout or effects.",12,MUTED,false);
+        pad(restart,1,10);glass.addView(restart,FULL,WRAP);
+        effects();
+        if(glassOnly)return;
         LinearLayout art=card();caption(art,"COSMETICS");
         action(art,SettingsIcons.WRITING,"Custom fonts","Instagram, system or a font file",()->find("Font"));
         action(art,SettingsIcons.COSMETICS,"Animated backgrounds",COSMETIC_WALLPAPER.get().label,this::wallpapers);
@@ -159,24 +165,27 @@ final class Studio {
             b.setCornerRadius(dp(a,10));badge.setBackground(b);pad(badge,6,6);
             LinearLayout.LayoutParams l=size(dp(a,34),dp(a,34),0);l.setMarginEnd(dp(a,10));row.addView(badge,0,l);
         }
-        Switch sw=control(a,value);sw.setContentDescription(L10n.t(a,title));
+        Switch sw=V2.control(a,value);sw.setContentDescription(L10n.t(a,title));
         sw.setOnClickListener(v->{ if(!editable(a))sw.setChecked(!sw.isChecked());else onChange.accept(sw.isChecked()); });
         row.addView(sw);tap(row,sw::performClick);
     }
-    void choices(LinearLayout p,String[] names,int selected,IntPredicate change){
+    LinearLayout choices(LinearLayout p,String[] names,int selected,IntPredicate change){
         boolean presets="Original".equals(names[0]);
         LinearLayout bar=stack(a,false);bar.setTag(presets);
         if(!presets){bar.setBackground(shape(a,0xff29292b,14,0));pad(bar,3,3);}
         p.addView(bar,FULL,WRAP);
         for(int i=0;i<names.length;i++){
             final int n=i;TextView t=label(a,names[i],12,WHITE,true);t.setGravity(Gravity.CENTER);
-            t.setMinimumHeight(dp(a,presets?32:36));pad(t,1,6);
-            LinearLayout.LayoutParams item=size(0,WRAP,1);
+            t.setMinimumHeight(dp(a,presets?40:42));pad(t,2,6);
+            t.setMaxLines(names[i].contains("\n")?2:1);
+            if(Build.VERSION.SDK_INT>=26)t.setAutoSizeTextTypeUniformWithConfiguration(9,12,1,android.util.TypedValue.COMPLEX_UNIT_SP);
+            float weight=presets?new float[]{1.1f,.83f,1.02f,1.09f}[n]:1;
+            LinearLayout.LayoutParams item=size(0,WRAP,weight);
             if(presets && i>0)item.setMarginStart(dp(a,5));
             bar.addView(t,item);
             tap(t,()->{if(editable(a)&&change.test(n)){highlight(bar,n);landscape.invalidate();}});
         }
-        highlight(bar,selected);
+        highlight(bar,selected);return bar;
     }
     void highlight(LinearLayout bar,int n){
         for(int i=0;i<bar.getChildCount();i++){
@@ -227,15 +236,77 @@ final class Studio {
         }
         landscape.invalidate();
     }
+    static final int[][] LOOKS={
+        // Tint, blur in dp, strength, saturation.
+        {100,18,100,100},{64,30,46,82},{40,8,155,145},{120,38,40,62}
+    };
+    int engineIndex(){return Build.VERSION.SDK_INT>=33 && GLASS_TAB_BAR_LIQUID.get()
+            && GLASS_TAB_BAR_REFRACT.get() && GLASS_TAB_BAR_BLUR.get()?0:1;}
+    boolean engine(int i){
+        if(i==0 && Build.VERSION.SDK_INT<33){note("Lens requires Android 13 or newer");return false;}
+        boolean applied=apply(GLASS_TAB_BAR,true,GLASS_TAB_BAR_MATERIAL,false,GLASS_TAB_BAR_LIQUID,i==0,
+                GLASS_TAB_BAR_REFRACT,i==0,GLASS_TAB_BAR_SLIDE,true,GLASS_TAB_BAR_BLUR,true);
+        if(applied)refreshGlass();
+        return applied;
+    }
+    int selectedPreset(){
+        if(!GLASS_TAB_BAR_BLUR.get() || GLASS_TAB_BAR_MATERIAL.get()&&!GLASS_TAB_BAR_LIQUID.get())return -1;
+        for(int i=0;i<LOOKS.length;i++){
+            int[] look=LOOKS[i];
+            if(GLASS_TAB_BAR_OPACITY.get()==look[0]&&GLASS_TAB_BAR_BLUR_RADIUS.get()==look[1]
+                    &&GLASS_TAB_BAR_REFRACT_STRENGTH.get()==look[2]&&GLASS_TAB_BAR_SATURATION.get()==look[3])return i;
+        }
+        return -1;
+    }
+    void refreshGlass(){
+        landscape.sync();
+        controls(details,selectedPage);
+    }
+    void status(){
+        int i=selectedPreset();
+        highlight(presets,i);highlight(engines,engineIndex());
+        String name=i<0?"Custom":new String[]{"Original","Soft","Crystal","Frosted"}[i];
+        presetStatus.setText(name+"  ·  "+landscape.blur+" dp  ·  "+landscape.opacity+"% tint  ·  "+landscape.saturation+"% color");
+    }
     boolean preset(int i) {
-        int[] opacity={100,78,47,116},blur={18,24,9,38},power={100,55,150,40};
-        boolean done=apply(GLASS_TAB_BAR_OPACITY,opacity[i],GLASS_TAB_BAR_BLUR,true,GLASS_TAB_BAR_BLUR_RADIUS,blur[i],
-                GLASS_TAB_BAR_REFRACT_STRENGTH,power[i],GLASS_TAB_BAR_SATURATION,new int[]{100,85,145,62}[i]);
-        if(done){local.edit().putInt("glass",i).apply();landscape.opacity=opacity[i];landscape.blur=blur[i];landscape.strength=power[i];controls(details,selectedPage);}
+        if(i<0||i>=LOOKS.length)return false;
+        int[] look=LOOKS[i];
+        boolean done=apply(GLASS_TAB_BAR,true,GLASS_TAB_BAR_MATERIAL,false,GLASS_TAB_BAR_OPACITY,look[0],
+                GLASS_TAB_BAR_BLUR,true,GLASS_TAB_BAR_BLUR_RADIUS,look[1],
+                GLASS_TAB_BAR_REFRACT_STRENGTH,look[2],GLASS_TAB_BAR_SATURATION,look[3]);
+        if(done){local.edit().putInt("glass",i).apply();refreshGlass();}
         return done;
     }
+    void change(Setting<?> key,Object value){
+        apply(key,value);landscape.sync();status();
+    }
+    void toggle(LinearLayout p,String title,String hint,Setting<Boolean> key){
+        optionRow(p,title,hint,key.savedValue(),on->change(key,on));
+    }
+    void control(LinearLayout p,String name,Setting<Integer> value,int min,int max,IntConsumer preview){
+        slider(p,name,min,max,value.savedValue(),preview,v->change(value,v));
+    }
+    <E extends Enum<E>> void select(LinearLayout p,String title,Setting<E> key,E[] values,String[] labels){
+        action(p,SettingsIcons.LIQUID_GLASS,title,labels[key.savedValue().ordinal()],()->choose(title,labels,i->{
+            if(apply(key,values[i]))refreshGlass();
+        }));
+    }
+    void tint(){
+        EditText field=new EditText(a);
+        field.setText(GLASS_TAB_BAR_TINT_CUSTOM.get());field.setHint("#A489CC");field.setSingleLine();
+        String title="Custom tint color";
+        AlertDialog d=new AlertDialog.Builder(a).setTitle(L10n.t(a,title)).setView(field)
+                .setNegativeButton(android.R.string.cancel,null).setPositiveButton(android.R.string.ok,null).show();
+        d.getButton(DialogInterface.BUTTON_POSITIVE).setOnClickListener(v->{
+            String color=field.getText().toString().trim().toUpperCase(Locale.ROOT);
+            if(!color.matches("#[A-F0-9]{6}")){field.setError("#RRGGBB");return;}
+            if(apply(GLASS_TAB_BAR_TINT_CUSTOM,color,GLASS_TAB_BAR_TINT,GlassTint.CUSTOM)){
+                d.dismiss();refreshGlass();
+            }
+        });
+    }
     void controls(LinearLayout p,int index){
-        selectedPage=index;p.removeAllViews();gap(p,8);
+        selectedPage=index;p.removeAllViews();gap(p,8);status();
         switch(index){
             case 0:
                 slider(p,"Bar Width",55,100,landscape.widthPercent,v->landscape.widthPercent=v,v->{
@@ -243,18 +314,74 @@ final class Studio {
                     float den=a.getResources().getDisplayMetrics().density;
                     int margin=GlassMetrics.margin(w,den,v);
                     if(apply(GLASS_TAB_BAR_SIDE_MARGIN,margin))GlassMetrics.select(a,margin,v);
-                });break;
+                    landscape.sync();
+                });
+                select(p,"Bar height",GLASS_TAB_BAR_HEIGHT,GlassHeight.values(),new String[]{"Slim","Compact","Standard","Tall","Extra tall"});
+                select(p,"Corner radius",GLASS_TAB_BAR_CORNERS,GlassCorners.values(),new String[]{"Standard","Rounder","Round"});
+                select(p,"Lift",GLASS_TAB_BAR_LIFT,GlassLift.values(),new String[]{"Standard","8 dp","16 dp"});
+                toggle(p,"Show content behind the tab bar","Float above the feed",GLASS_TAB_BAR_FLOAT);
+                toggle(p,"Run Reels behind the tab bar","Keep the controls above it",GLASS_TAB_BAR_REELS_BEHIND);
+                break;
             case 1:
-                slider(p,"Opacity",0,150,GLASS_TAB_BAR_OPACITY.get(),v->landscape.opacity=v,v->apply(GLASS_TAB_BAR_OPACITY,v));
-                slider(p,"Blur radius",2,48,GLASS_TAB_BAR_BLUR_RADIUS.get(),v->landscape.blur=v,v->apply(GLASS_TAB_BAR_BLUR_RADIUS,v));break;
+                toggle(p,"Blur behind the tab bar","Android 12+",GLASS_TAB_BAR_BLUR);
+                control(p,"Blur strength",GLASS_TAB_BAR_BLUR_RADIUS,2,48,v->landscape.blur=v);
+                control(p,"Color saturation",GLASS_TAB_BAR_SATURATION,0,300,v->landscape.saturation=v);
+                control(p,"Tint intensity",GLASS_TAB_BAR_OPACITY,0,150,v->landscape.opacity=v);
+                select(p,"Tint color",GLASS_TAB_BAR_TINT,GlassTint.values(),new String[]{"Instagram","Light","Dark","AMOLED","Wallpaper","Custom"});
+                String tint=GLASS_TAB_BAR_TINT_CUSTOM.get();
+                action(p,SettingsIcons.LIQUID_GLASS,"Custom tint color",tint.isEmpty()?"#RRGGBB":tint,this::tint);
+                optionRow(p,"Material look","Solid bar with Classic",GLASS_TAB_BAR_MATERIAL.get(),on->{
+                    if(on)apply(GLASS_TAB_BAR_MATERIAL,true,GLASS_TAB_BAR_LIQUID,false,GLASS_TAB_BAR_REFRACT,false);
+                    else apply(GLASS_TAB_BAR_MATERIAL,false);
+                    refreshGlass();
+                });
+                break;
             case 2:
-                slider(p,"Refraction",0,200,GLASS_TAB_BAR_REFRACT_STRENGTH.get(),v->landscape.strength=v,v->apply(GLASS_TAB_BAR_REFRACT_STRENGTH,v));
-                optionRow(p,"Stretch between tabs","While dragging",GLASS_TAB_BAR_STRETCH.get(),b->apply(GLASS_TAB_BAR_STRETCH,b));break;
+                toggle(p,"Liquid glass look","Round corners and liquid highlight",GLASS_TAB_BAR_LIQUID);
+                toggle(p,"Bend light at the edges","Android 13+ with blur",GLASS_TAB_BAR_REFRACT);
+                control(p,"Refraction",GLASS_TAB_BAR_REFRACT_STRENGTH,0,200,v->landscape.strength=v);
+                toggle(p,"Glass lens under your finger","Hold or drag on the liquid bar",GLASS_TAB_BAR_HOLD_LENS);
+                toggle(p,"Stretch between tabs","While dragging",GLASS_TAB_BAR_STRETCH);
+                break;
             default:
-                choices(p,new String[]{"Standard","Rounder","Round"},GLASS_TAB_BAR_CORNERS.get().ordinal(),
-                        i->apply(GLASS_TAB_BAR_CORNERS,GlassCorners.values()[i]));
-                optionRow(p,"Keep full size","Prevent shrinking while scrolling",GLASS_TAB_BAR_KEEP_SIZE.get(),b->apply(GLASS_TAB_BAR_KEEP_SIZE,b));
+                toggle(p,"Keep full size","Prevent shrinking while scrolling",GLASS_TAB_BAR_KEEP_SIZE);
+                toggle(p,"Keep Search in the pill","Liquid glass",GLASS_TAB_BAR_SEARCH_IN_PILL);
+                toggle(p,"Hide the pill's outline","Hide both rims",GLASS_TAB_BAR_HIDE_OUTLINE);
+                toggle(p,"Slide between tabs","Drag the highlight",GLASS_TAB_BAR_SLIDE);
+                toggle(p,"Shrink on scroll","Classic only",GLASS_TAB_BAR_SHRINK_ON_SCROLL);
+                toggle(p,"Hide on scroll","Hide the bar while scrolling",GLASS_TAB_BAR_HIDE_ON_SCROLL);
+                select(p,"Hide on Reels",GLASS_TAB_BAR_REELS_HIDE,GlassReelsHide.values(),new String[]{"Never","2 s","3 s","5 s","8 s"});
+                toggle(p,"Haptics","On tab changes",GLASS_TAB_BAR_HAPTICS);
+                select(p,"Haptic style",GLASS_TAB_BAR_HAPTIC_STYLE,HapticStyle.values(),new String[]{"Short","System","Soft","Full"});
+                control(p,"Haptic strength",GLASS_TAB_BAR_HAPTIC_STRENGTH,25,200,v->{});
+                toggle(p,"Tap sound","On tab changes",GLASS_TAB_BAR_TAP_SOUND);
+                control(p,"Sound volume",GLASS_TAB_BAR_TAP_SOUND_VOLUME,10,100,v->{});
         }
+    }
+    void effects(){
+        LinearLayout screens=card();caption(screens,"SCREENS");
+        toggle(screens,"See-through top bar","Home and profile headers",SEE_THROUGH_HOME_TOP_BAR);
+        toggle(screens,"Soft fade under glass top bars","Gradual edge on Home and chat headers",GLASS_SOFT_FADE);
+        toggle(screens,"Glass buttons on Home's header","Round buttons",GLASS_HOME_BUTTONS);
+        toggle(screens,"Frosted edges on Home and Search","Includes Explore",GLASS_SCREEN_EDGES);
+        toggle(screens,"Frosted edges on reels","Top and bottom",GLASS_REEL_EDGES);
+        toggle(screens,"Blur the bars around a reel","When the video leaves space",BLUR_REEL_BARS);
+        toggle(screens,"Frosted edges on stories","Bottom edge and reply controls",GLASS_STORY_EDGES);
+        toggle(screens,"Frosted edges on Activity","Under the header",GLASS_ACTIVITY_EDGES);
+        toggle(screens,"Glass share and comments sheets","Blur the screen behind",GLASS_SHEETS);
+        toggle(screens,"Glass menus","Floating menus",GLASS_MENUS);
+        toggle(screens,"Brighter rim on glass menus","Highlights around the edges",GLASS_MENU_RIM);
+        toggle(screens,"Glass dialogs","Settings and actions",GLASS_DIALOGS);
+        LinearLayout chats=card();caption(chats,"CHATS & STORIES");
+        toggle(chats,"Glass in chats","Message box and header",GLASS_CHAT);
+        toggle(chats,"Glass top bar in chats","Chat header",GLASS_CHAT_TOP_BAR);
+        control(chats,"Top bar tint",GLASS_CHAT_TOP_BAR_OPACITY,0,150,v->{});
+        control(chats,"Message box tint",GLASS_CHAT_BOX_OPACITY,0,150,v->{});
+        toggle(chats,"Glass buttons in chats","Chat controls",GLASS_CHAT_BUTTONS);
+        toggle(chats,"Blur the chat behind a held message","Long press a message",HELD_MESSAGE_BLUR);
+        toggle(chats,"Shadow behind a chat's name","Improve contrast",GLASS_CHAT_NAME_SHADOW);
+        toggle(chats,"Rim around the message bar","Outline the composer",GLASS_CHAT_BOX_RIM);
+        toggle(chats,"Glass reply box on stories","Story composer",GLASS_STORY_REPLY_BOX);
     }
     void slider(LinearLayout p,String name,int lo,int hi,int initial,IntConsumer move,IntConsumer save){
         LinearLayout card=stack(a,true);card.setBackground(shape(a,0xff2a2a2d,14,0));pad(card,12,7);
@@ -338,6 +465,13 @@ final class Studio {
         final Map<String,Drawable> glyphs=new HashMap<>();
         int first=local.getInt("sky1",0xffffb763),last=local.getInt("sky2",0xffa03490),scene=local.getInt("scene",0);
         int widthPercent=GlassMetrics.percent(a,GLASS_TAB_BAR_SIDE_MARGIN.get()), opacity=GLASS_TAB_BAR_OPACITY.get(),blur=GLASS_TAB_BAR_BLUR_RADIUS.get(),strength=GLASS_TAB_BAR_REFRACT_STRENGTH.get();
+        int saturation=GLASS_TAB_BAR_SATURATION.get();
+        void sync(){
+            opacity=GLASS_TAB_BAR_OPACITY.get();blur=GLASS_TAB_BAR_BLUR_RADIUS.get();
+            widthPercent=GlassMetrics.percent(a,GLASS_TAB_BAR_SIDE_MARGIN.get());
+            strength=GLASS_TAB_BAR_REFRACT_STRENGTH.get();saturation=GLASS_TAB_BAR_SATURATION.get();
+            invalidate();
+        }
         float focus=.84f;
         Shader sky,sun,shine;
         Landscape(Context c){
@@ -381,20 +515,36 @@ final class Studio {
             c.drawText("Drag the bar",w*.18f,h*.16f,pen);
             pen.setColor(0x38ffffff);c.drawRoundRect(w*.69f,h*.055f,w*.967f,h*.236f,r,r,pen);
             pen.setColor(WHITE);c.drawText(scenes[Math.min(3,Math.max(0,scene))],w*.83f,h*.17f,pen);
-            float extent=w*widthPercent/100f,left=(w-extent)/2,mid=h*.77f,half=dp(a,24);
+            float extent=w*widthPercent/100f,left=(w-extent)/2,mid=h*.77f-dp(a,GLASS_TAB_BAR_LIFT.get().dp*.5f),half=dp(a,18+GLASS_TAB_BAR_HEIGHT.get().ordinal()*3);
+            boolean material=GLASS_TAB_BAR_MATERIAL.get()&&!GLASS_TAB_BAR_LIQUID.get();
+            boolean outline=!GLASS_TAB_BAR_HIDE_OUTLINE.get();
             float radius=GLASS_TAB_BAR_LIQUID.get()?half:Math.min(half,GLASS_TAB_BAR_CORNERS.get().dp*getResources().getDisplayMetrics().density);
             {
-                pen.setColor(Color.argb(Math.min(246,55+opacity),23+blur,22+blur,34+blur));
+                int b=GLASS_TAB_BAR_BLUR.get()?blur:0,base=0xff211e33;
+                switch(GLASS_TAB_BAR_TINT.get()){
+                    case LIGHT:base=0xffe9e6fb;break;
+                    case DARK:base=0xff10101a;break;
+                    case AMOLED:base=Color.BLACK;break;
+                    case WALLPAPER:base=Build.VERSION.SDK_INT>=31?a.getColor(android.R.color.system_accent1_700):0xff5b4784;break;
+                    case CUSTOM:
+                        try{base=Color.parseColor(GLASS_TAB_BAR_TINT_CUSTOM.get());}catch(RuntimeException ignored){}
+                        break;
+                    default:break;
+                }
+                int fog=Color.rgb(Math.min(255,42+b*2+saturation/3),50+b*2,Math.min(255,60+b*2+saturation/2));
+                pen.setColor(fog);pen.setAlpha(Math.min(228,b*5));
                 c.drawRoundRect(left,mid-half,w-left,mid+half,radius,radius,pen);
-                pen.setShader(shine);pen.setAlpha(255);
+                pen.setColor(base);pen.setAlpha(material?255:Math.min(255,opacity*2));
+                c.drawRoundRect(left,mid-half,w-left,mid+half,radius,radius,pen);
+                pen.setShader(shine);pen.setAlpha(material?0:Math.max(36,255-b*4));
                 c.drawRoundRect(left,mid-half,w-left,mid+half,radius,radius,pen);pen.setShader(null);
-                pen.setStyle(Paint.Style.STROKE);pen.setStrokeWidth(dp(a,.8f));pen.setColor(0x6cffffff);
+                pen.setStyle(Paint.Style.STROKE);pen.setStrokeWidth(dp(a,.8f));pen.setColor(outline?0x6cffffff:Color.TRANSPARENT);
                 c.drawRoundRect(left,mid-half,w-left,mid+half,radius,radius,pen);pen.setStyle(Paint.Style.FILL);
                 float lens=half*(.75f+.001f*strength),x=Math.max(left+lens,Math.min(w-left-lens,focus*w));
-                pen.setColor(GLASS_TAB_BAR_REFRACT.get()?0x55c5bcf0:0x38ffffff);c.drawCircle(x,mid,lens,pen);
-                pen.setStyle(Paint.Style.STROKE);pen.setStrokeWidth(Math.max(1,dp(a,.7f)));pen.setColor(0x88ffffff);
+                pen.setColor(engineIndex()==0?0x55c5bcf0:0x38ffffff);c.drawCircle(x,mid,lens,pen);
+                pen.setStyle(Paint.Style.STROKE);pen.setStrokeWidth(Math.max(1,dp(a,.7f)));pen.setColor(outline?0x88ffffff:Color.TRANSPARENT);
                 c.drawArc(x-lens,mid-lens,x+lens,mid+lens,182,98,false,pen);
-                pen.setColor(0x667d6eba);c.drawArc(x-lens,mid-lens,x+lens,mid+lens,20,117,false,pen);pen.setStyle(Paint.Style.FILL);
+                pen.setColor(outline?0x667d6eba:Color.TRANSPARENT);c.drawArc(x-lens,mid-lens,x+lens,mid+lens,20,117,false,pen);pen.setStyle(Paint.Style.FILL);
             }
             int s=dp(a,7);
             for(int i=0;i<tabs.size();i++){

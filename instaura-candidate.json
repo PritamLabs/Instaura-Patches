@@ -1,7 +1,7 @@
 {
   "name": "Instaura",
-  "version": "2.0.0",
-  "artifact": "Instaura-Patches-V2.0.0.mpp",
+  "version": "2.0.1",
+  "artifact": "Instaura-Patches-V2.0.1.mpp",
   "sha256": null,
   "source": "https://github.com/PritamLabs/Instaura-Patches",
   "channel": "https://t.me/insta_aura",

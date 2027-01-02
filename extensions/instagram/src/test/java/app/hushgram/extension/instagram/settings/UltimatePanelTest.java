@@ -38,6 +38,28 @@ public class UltimatePanelTest {
             renderScreen(a,studio.shell,"Themes-Screen",365,820);
             render(a,studio.body,"Themes",365);
             render(a,studio.body,"Themes-compact",288);
+            Studio inline=new Studio(a,null,true);
+            inline.controls(inline.details,1);
+            assertTrue(inline.presets.getChildAt(1).performClick());
+            assertEquals(1,inline.selectedPreset());
+            assertEquals(30,(int)Settings.GLASS_TAB_BAR_BLUR_RADIUS.savedValue());
+            assertEquals(64,(int)Settings.GLASS_TAB_BAR_OPACITY.savedValue());
+            assertEquals(82,(int)Settings.GLASS_TAB_BAR_SATURATION.savedValue());
+            assertTrue(inline.presets.getChildAt(1).isSelected());
+            assertTrue(inline.presetStatus.getText().toString().startsWith("Soft"));
+            renderScreen(a,inline.shell,"Glass-Soft",365,812);
+            render(a,inline.body,"Glass-All",365);
+            renderScreen(a,inline.shell,"Glass-Compact",288,720);
+            assertEquals(1,new Studio(a,null,true).selectedPreset());
+            inline.change(Settings.GLASS_TAB_BAR_BLUR_RADIUS,24);
+            assertEquals(-1,inline.selectedPreset());
+            assertFalse(inline.presets.getChildAt(1).isSelected());
+            assertTrue(inline.engine(1));assertEquals(1,inline.engineIndex());
+            assertTrue(inline.engine(0));assertEquals(0,inline.engineIndex());
+            for(int i=0;i<4;i++){
+                inline.controls(inline.details,i);
+                assertTrue(inline.details.getChildCount()>3);
+            }
             assertTrue(studio.apply(Settings.GLASS_TAB_BAR,true,Settings.GLASS_TAB_BAR_LIQUID,true));
             for(int i=0;i<4;i++)assertTrue(studio.preset(i));
             assertEquals(38,(int)Settings.GLASS_TAB_BAR_BLUR_RADIUS.savedValue());

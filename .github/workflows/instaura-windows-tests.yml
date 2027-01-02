@@ -2,7 +2,7 @@ name: Instaura Windows recovery and media tests
 on:
   workflow_dispatch:
   push:
-    branches: [dev/instaura-2.0.0]
+    branches: [dev/instaura-2.0.1]
     paths:
       - '.github/workflows/instaura-windows-tests.yml'
       - 'extensions/**'
