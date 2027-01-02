@@ -140,7 +140,7 @@ final class DeletedPage {
         this.a=a;this.scope=scope;
         dialog=new Dialog(a,android.R.style.Theme_Material_NoActionBar);dialog.setOwnerActivity(a);
         dialog.getWindow().addFlags(WindowManager.LayoutParams.FLAG_SECURE);
-        body=stack(a,true);body.setBackgroundColor(Color.BLACK);inset(body);
+        body=stack(a,true);body.setTag("instaura.deleted.session");body.setBackgroundColor(Color.BLACK);inset(body);
         LinearLayout bar=stack(a,false);pad(bar,7,8);
         action(bar,"back","Back",dialog::dismiss);
         bar.addView(label(a,"Deleted Messages",16,WHITE,true),size(0,WRAP,1));

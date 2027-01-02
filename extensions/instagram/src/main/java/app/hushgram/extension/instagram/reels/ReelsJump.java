@@ -113,7 +113,7 @@ public final class ReelsJump {
             if(!(grid instanceof ViewGroup) || !on.getAsBoolean())return;
             stop();
             ReelOrigin.giveWay();
-            new ProfileRows(screen,(ViewGroup)grid,on).start();
+            new ProfileRows(screen,(ViewGroup)grid,on,ProfilePage460.attach(screen,tab,(ViewGroup)grid)).start();
         }catch(ReflectiveOperationException|RuntimeException failure){
             app.hushgram.extension.instagram.settings.V2.note("Couldn't show the Reel grid");
         }

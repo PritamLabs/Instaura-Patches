@@ -79,6 +79,8 @@ final class OldestGrid {
         back.setContentDescription(L10n.t(a,"Back"));tap(back,dialog::dismiss);
         header.addView(back,dp(a,44),dp(a,44));
         header.addView(label(a,"Oldest",15,WHITE,true),size(0,WRAP,1));
+        run.progress=new ProgressBar(a,null,android.R.attr.progressBarStyleSmall);
+        run.progress.setVisibility(View.GONE);header.addView(run.progress,dp(a,18),dp(a,18));
         TextView scope=label(a,"Loaded",12,MUTED,false);pad(scope,6,0);header.addView(scope);
         run.counter=label(a,"…",12,MUTED,false);header.addView(run.counter);
         page.addView(header,FULL,WRAP);

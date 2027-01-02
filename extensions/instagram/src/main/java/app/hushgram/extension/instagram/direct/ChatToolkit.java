@@ -27,6 +27,10 @@ final class ChatToolkit {
     static void fallback(View root){
         if(root==null||!enabled()||ChatLocks.currentAccount()==null||ChatLocks.current()==null)return;
         View target=ChatPager.pressTarget(root);
+        // In 460 the composer can use a fixed-size row. Give the chat a visible history
+        // button even without Jump or Export, using the existing fit/overflow handling.
+        if(root.isShown() && root.findViewWithTag(STAR)==null && !ThreadSeen.choosesPerChat()
+                && !MessagesLock.chatLocked() && !MessagesLock.messagesLocked())ChatPager.placeButton(root);
         if(target!=null&&(target.isClickable()||target==ChatPager.nearest(root,ChatPager.NAME_AREA))&&!ChatPager.hasLongPress(target))target.setOnLongClickListener(ChatToolkit::hold);
     }
     static final String STAR="instaura.chat.toolkit";

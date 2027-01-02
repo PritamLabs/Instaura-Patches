@@ -116,7 +116,7 @@ public final class SeenChoiceButton {
 
     /** Takes the eye out of the header, once its chat has left the front. */
     static void remove() {
-        ChatToolkit.close();
+        // Hiding Seen does not leave the chat. The chat lifecycle clears the toolkit.
         ImageView ours = button.get();
         button = new WeakReference<>(null);
         ViewParent parent = ours == null ? null : ours.getParent();

@@ -489,7 +489,9 @@ public final class ChatPager {
         }
         Drawable glyph = icon(row.getContext(), BUTTON_ICONS);
         if (glyph == null) return null;
-        String description = jumpWanted() ? L10n.t("Jump to the first message or a date") : L10n.t("Export chat");
+        String tools = "Chat Toolkit";
+        String description = jumpWanted() ? L10n.t("Jump to the first message or a date")
+                : exportWanted() ? L10n.t("Export chat") : L10n.t(tools);
         ImageView made = addHeaderButton(row, glyph, description, BUTTON_TAG, TAP, KEEP);
         made.setOnLongClickListener(ChatToolkit::hold);
         button = new WeakReference<>(made);
@@ -584,6 +586,9 @@ public final class ChatPager {
 
     private static boolean menu(View pressed) {
         Object fragment = screen.get();
+        if (fragment != null && !wanted() && BUTTON_TAG.equals(pressed.getTag())) {
+            return ChatToolkit.hold(pressed);
+        }
         if (fragment == null || !wanted()) {
             log("no menu: chat " + (fragment != null) + ", switches " + wanted());
             return false;
@@ -659,7 +664,7 @@ public final class ChatPager {
      */
     static void addLines(View pressed, Menu menu, int group, final List<Runnable> actions) {
         Object fragment = screen.get();
-        if (fragment == null || !wanted()) return;
+        if (fragment == null || (!wanted() && !ChatToolkit.enabled())) return;
         final Activity activity = TextGrab.ownerOf(pressed, null);
         final View root = viewOf(fragment);
         if (activity == null || root == null) {

@@ -288,7 +288,8 @@ public class ChatHeaderFitTest {
         Menu menu = tapMore();
         assertEquals("More lists Mark as read first too, apart from the Always choices", "Mark as read",
                 titles(menu).get(0));
-        assertEquals(6, menu.size());
+        assertEquals(7, menu.size());
+        assertEquals("Deleted Messages", titles(menu).get(6));
         ShadowPopupMenu.getLatestPopupMenu().dismiss();
 
         assertTrue(ours(MarkReadButton.TAG).performClick());
@@ -396,6 +397,26 @@ public class ChatHeaderFitTest {
     }
 
     @Test
+    public void deletedMessagesOpensFromTheFittedHistoryMenuWithoutSendingSeen() {
+        Settings.CHAT_HEADER_MENU.save("HISTORY");
+        header(600);
+        open();
+        Menu menu = tapMore();
+        int index = titles(menu).indexOf("Deleted Messages");
+        assertTrue(index >= 0);
+        assertTrue(menu.performIdentifierAction(menu.getItem(index).getItemId(), 0));
+        ShadowLooper.idleMainLooper();
+        android.app.Dialog page = org.robolectric.shadows.ShadowDialog.getLatestDialog();
+        assertNotNull(page);
+        assertTrue(page.isShowing());
+        assertNotNull(page.getWindow().getDecorView().findViewWithTag("instaura.deleted.session"));
+        assertTrue(chats.sent.isEmpty());
+        ChatLocks.closed(fragment);
+        ShadowLooper.idleMainLooper();
+        assertFalse(page.isShowing());
+    }
+
+    @Test
     public void moreHoldsEverythingTheFoldedButtonsDo() {
         header(360);
         open();
@@ -403,7 +424,8 @@ public class ChatHeaderFitTest {
 
         Menu menu = tapMore();
         List<String> titles = titles(menu);
-        assertEquals(6, titles.size());
+        assertEquals(7, titles.size());
+        assertEquals("Deleted Messages", titles.get(6));
         assertEquals("Mark as read", titles.get(0));
         assertEquals("Use the Instaura setting", titles.get(1));
         assertEquals("Always hold Seen in this chat", titles.get(2));
@@ -422,7 +444,7 @@ public class ChatHeaderFitTest {
         assertTrue("choosing sends nothing by itself", chats.sent.isEmpty());
 
         menu = tapMore();
-        assertTrue("the new choice is checked", menu.getItem(menu.size() - 3).isChecked());
+        assertTrue("the new choice is checked", menu.getItem(titles(menu).indexOf("Always send Seen in this chat")).isChecked());
         assertEquals("the receipt held before the choice can still go once", "Mark as read", titles(menu).get(0));
     }
 
@@ -563,8 +585,8 @@ public class ChatHeaderFitTest {
         Menu menu = tapMore();
         assertEquals("all five, in the order picked", java.util.Arrays.asList("Instagram BLEND",
                 "Use the Instaura setting", "Always hold Seen in this chat", "Always send Seen in this chat",
-                "Instagram VIDEO_CALL", "Jump to the first message", "Jump to a date", "Instagram AUDIO_CALL"), titles(menu));
-        assertTrue(menu.performIdentifierAction(menu.getItem(7).getItemId(), 0));
+                "Instagram VIDEO_CALL", "Jump to the first message", "Jump to a date", "Deleted Messages", "Instagram AUDIO_CALL"), titles(menu));
+        assertTrue(menu.performIdentifierAction(menu.getItem(titles(menu).indexOf("Instagram AUDIO_CALL")).getItemId(), 0));
         ShadowLooper.idleMainLooper();
         assertEquals("the line taps Instagram's own audio call", 1, taps[1]);
     }
@@ -591,7 +613,7 @@ public class ChatHeaderFitTest {
 
         assertEquals(java.util.Arrays.asList("Instagram VIDEO_CALL", "Mark as read", "Use the Instaura setting",
                 "Always hold Seen in this chat", "Always send Seen in this chat", "Jump to the first message",
-                "Jump to a date"), titles(tapMore()));
+                "Jump to a date", "Deleted Messages"), titles(tapMore()));
     }
 
     /** The chat history button and the eye go under More when picked, the check mark doesn't, and the eye's lines work. */
@@ -609,9 +631,9 @@ public class ChatHeaderFitTest {
         assertCallButtonsFit();
 
         Menu menu = tapMore();
-        assertEquals(java.util.Arrays.asList("Jump to the first message", "Jump to a date", "Mark as read",
+        assertEquals(java.util.Arrays.asList("Jump to the first message", "Jump to a date", "Deleted Messages", "Mark as read",
                 "Use the Instaura setting", "Always hold Seen in this chat", "Always send Seen in this chat"), titles(menu));
-        assertTrue(menu.performIdentifierAction(menu.getItem(5).getItemId(), 0));
+        assertTrue(menu.performIdentifierAction(menu.getItem(titles(menu).indexOf("Always send Seen in this chat")).getItemId(), 0));
         ShadowLooper.idleMainLooper();
         assertEquals(Choice.SEND, ThreadSeen.choiceOf("a1", "t1"));
     }

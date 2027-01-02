@@ -75,7 +75,7 @@ jobs:
         run: |
           export INSTAURA_UI_RENDER="$GITHUB_WORKSPACE/instaura-ui"
           bash ./gradlew --dependency-verification strict :extensions:instagram:testDebugUnitTest --no-daemon --stacktrace \
-            --tests '*UnfollowersTest.aWriteFailureLeavesTheSameListRetryable*' --tests '*L10nCatalogTest.noEnglishReachesTheScreenOutsideTheCatalog*' --tests '*DownloadHistoryTest' --tests '*Ultimate*Test' --tests '*NavigationSettingsTest' --tests '*SettingsHeaderLookTest' --tests '*CategoryGridTest' --tests '*GridJumpTest' --tests '*ReelsJumpTest' --tests '*ConfigurationBackupTest' --tests '*ConfigurationDocumentsTest' --tests '*ConfigurationGuardTest' --tests '*RiskNoticeTest.settingsBackupsOwnPageKeepsItsOrder*' \
+            --tests '*UnfollowersTest.aWriteFailureLeavesTheSameListRetryable*' --tests '*L10nCatalogTest.noEnglishReachesTheScreenOutsideTheCatalog*' --tests '*DownloadHistoryTest' --tests '*Ultimate*Test' --tests '*ChatHeaderFitTest' --tests '*ChatPagerTest' --tests '*NavigationSettingsTest' --tests '*SettingsHeaderLookTest' --tests '*CategoryGridTest' --tests '*GridJumpTest' --tests '*ReelsJumpTest' --tests '*ConfigurationBackupTest' --tests '*ConfigurationDocumentsTest' --tests '*ConfigurationGuardTest' --tests '*RiskNoticeTest.settingsBackupsOwnPageKeepsItsOrder*' \
             --tests '*PlainScrollHideTest' --tests '*TimerLifecycleTest' --tests '*ReelGapTest' --tests '*ReelFillTest' \
             --tests '*ReelDownloadTest.downloadAudioSavesTheSoundTrack*' --tests '*GlassMenuTest' --tests '*LightSettingsPageTest' --tests '*BlackSettingsPageTest' --tests '*SettingsRedesignTest' --tests '*MaterialSwitchesTest'
       - name: Save Android settings component previews

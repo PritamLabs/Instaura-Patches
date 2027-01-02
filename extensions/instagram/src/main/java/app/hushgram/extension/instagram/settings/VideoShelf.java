@@ -94,8 +94,10 @@ final class VideoShelf {
             Utils.runOnMainThread(()->{
                 if(version!=generation||!valid())return;
                 items.clear();items.addAll(fetched);cards.notifyDataSetChanged();
-                String message=recent?"Watch a Reel with session history on. Older entries are in All activity."
-                        :"Turn on Online only and tap Download on a Reel or a video post.";
+                boolean on=OnlineVideos.enabled(a,recent,account);
+                String message=recent
+                        ? (on?"Watch a Reel or a feed video to see it here.":"Turn on session history before watching. Older entries are in All activity.")
+                        : (on?"Tap Download on a Reel or video post to add it here.":"Turn on Online only and tap Download on a Reel or a video post.");
                 empty.setText(L10n.t(a,message));
             });
         }))empty.setText(L10n.t(a,"Couldn't start that. Try again."));

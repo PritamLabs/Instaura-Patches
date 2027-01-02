@@ -23,8 +23,8 @@ import static app.hushgram.extension.instagram.settings.V2.*;
 
 /**
  * Sort the loaded model, leaving Instagram's positions, layout manager and cursor alone.
- * Only the profile's own explicit Load more control can supply another page. A host
- * without this affordance still shows the available rows immediately.
+ * Use the foreground profile's own pagination control when available, and show
+ * the known rows immediately while more data arrives.
  */
 final class ProfileRows {
     private static WeakReference<Dialog> active=new WeakReference<>(null);
@@ -32,6 +32,10 @@ final class ProfileRows {
     final ViewGroup source;
     final BooleanSupplier current;
     final String account;
+    final ProfilePage460 host;
+    int waitingForReady;
+    long started;
+    android.widget.ProgressBar progress;
     final Handler ui=new Handler(Looper.getMainLooper());
     final OldestGrid snapshot=new OldestGrid();
     Dialog sheet;
@@ -46,16 +50,18 @@ final class ProfileRows {
         public void onViewAttachedToWindow(View v){}
         public void onViewDetachedFromWindow(View v){sheet.dismiss();}
     };
-    ProfileRows(Activity a,ViewGroup source,BooleanSupplier current){
+    ProfileRows(Activity a,ViewGroup source,BooleanSupplier current,ProfilePage460 host){
+        this.host=host;
         this.activity=a;this.source=source;this.current=current;account=ChatAccounts.active();
     }
     boolean valid(){
-        return !closed && current.getAsBoolean() && source.isShown() && source.isAttachedToWindow()
+        return !closed && (host==null || host.bound()) && current.getAsBoolean() && source.isShown() && source.isAttachedToWindow()
                 && Objects.equals(account,ChatAccounts.active()) && sheet!=null && sheet.isShowing();
     }
     void start(){
         Dialog old=active.get();if(old!=null&&old.isShowing())old.dismiss();
         if(!current.getAsBoolean())return;
+        started=android.os.SystemClock.elapsedRealtime();
         sheet=OldestGrid.present(activity,this,source);
         active=new WeakReference<>(sheet);
         source.addOnLayoutChangeListener(layout);
@@ -134,13 +140,19 @@ final class ProfileRows {
                 if(!snapshot.include(tile.name,tile.made,tile.view))break;
                 anchors.add(OldestGrid.number(tile.name));
             }
-            List<List<?>> groups=rows(source);
+            List<?> direct=host==null?Collections.emptyList():host.rows();
+            List<List<?>> groups=direct.isEmpty()?rows(source):Collections.emptyList();
             if(grid.getAdapter()==null && snapshot.count()>0)showRows();
-            if(groups.isEmpty()||anchors.isEmpty()){finish(Collections.emptyList());return;}
+            if(direct.isEmpty()&&(groups.isEmpty()||anchors.isEmpty())){finish(Collections.emptyList());return;}
             reading=true;
             if(!Utils.runOnBackgroundThread(()->{
                 List<Item> extra;
-                try{extra=extract(groups,anchors);}catch(RuntimeException ignored){extra=Collections.emptyList();}
+                try{
+                    extra=direct.isEmpty()?extract(groups,anchors):host.extract(direct);
+                    if(!direct.isEmpty() && !anchors.isEmpty()
+                            && extra.stream().noneMatch(item->anchors.contains(OldestGrid.number(item.id))))
+                        extra=Collections.emptyList();
+                }catch(RuntimeException ignored){extra=Collections.emptyList();}
                 List<Item> ready=extra;
                 ui.post(()->finish(ready));
             }))finish(Collections.emptyList());
@@ -158,15 +170,32 @@ final class ProfileRows {
         showRows();
         int count=snapshot.count();
         if(count==0)counter.setText(L10n.t(activity,"No reels on this profile"));
+        progress.setVisibility(View.GONE);
+        if(requests>=20||count>=OldestGrid.MAX_ROWS||android.os.SystemClock.elapsedRealtime()-started>90000)return;
         if(count<=requestedAt || count==0){
-            if(awaiting++<6)later(350+awaiting*200);
+            if(awaiting++<8){progress.setVisibility(View.VISIBLE);later(350+awaiting*200);}
             return;
         }
-        if(requests>=20||count>=OldestGrid.MAX_ROWS)return;
+        if(host!=null){
+            if(!sheet.getWindow().getDecorView().hasWindowFocus()){
+                if(waitingForReady++<5)later(350);
+                return;
+            }
+            ProfilePage460.Next next=host.next();
+            if(next==ProfilePage460.Next.REQUESTED){
+                requestedAt=count;requests++;awaiting=0;waitingForReady=0;
+                progress.setVisibility(View.VISIBLE);later(650);return;
+            }
+            if(next==ProfilePage460.Next.WAITING){
+                if(waitingForReady++<8){progress.setVisibility(View.VISIBLE);later(550);}
+                return;
+            }
+            if(next==ProfilePage460.Next.END)return;
+        }
         View more=more(source,7);
         if(more!=null){
             requestedAt=count;requests++;awaiting=0;
-            try{if(more.performClick())later(600);}catch(RuntimeException ignored){/* keep this page */}
+            try{if(more.performClick()){progress.setVisibility(View.VISIBLE);later(600);}}catch(RuntimeException ignored){/* keep this page */}
         }
     }
     static View more(View view,int depth){
