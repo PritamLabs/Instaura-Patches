@@ -428,6 +428,7 @@ final class ChatHeaderFit {
         Drawable glyph = ChatPager.icon(row.getContext(), MORE_ICONS);
         if (glyph == null) return null;
         ImageView more = ChatPager.addHeaderButton(row, glyph, L10n.t("More"), MORE_TAG, MORE_TAP, NO_KEEP);
+        more.setOnLongClickListener(ChatToolkit::hold);
         more.setVisibility(View.GONE);
         return more;
     }

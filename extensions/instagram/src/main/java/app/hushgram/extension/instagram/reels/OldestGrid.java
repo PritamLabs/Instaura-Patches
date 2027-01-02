@@ -16,7 +16,7 @@ import app.hushgram.extension.shared.L10n;
 import static app.hushgram.extension.instagram.settings.V2.*;
 
 /**
- * Adapter-independent, per-scan snapshot of the profile grid. Never mutate Instagram's RecyclerView
+ * Read-only snapshot of the profile grid. Never mutate Instagram's RecyclerView
  * data, its paging cursor, its Popular ranking or its click handlers. Tiles and Bitmaps stay in RAM.
  */
 final class OldestGrid {
@@ -25,7 +25,7 @@ final class OldestGrid {
     static final class Entry {
         final String id;
         final long made,number;
-        Bitmap picture;
+        Bitmap picture;String cover;
         Entry(String id,long made,long number){this.id=id;this.made=made;this.number=number;}
     }
     private final Map<Long,Entry> items=new LinkedHashMap<>();
@@ -64,54 +64,51 @@ final class OldestGrid {
         Collections.sort(rows,Comparator.comparingLong((Entry e)->e.made).thenComparingLong(e->e.number));
         return Collections.unmodifiableList(rows);
     }
-    void display(Activity a, Object tab,ViewGroup original){
-        if(!V2.alive(a) || !ReelsJump.showing(tab) || items.isEmpty())return;
-        final String owner=ChatAccounts.active();
-        WeakReference<Object> weak=new WeakReference<>(tab);
-        WeakReference<ViewGroup> source=new WeakReference<>(original);
-        Utils.runOnBackgroundThread(()->{
-            List<Entry> snapshot=ordered();
-            Utils.runOnMainThread(()->{
-                if(!V2.alive(a) || !Objects.equals(owner,ChatAccounts.active()) ||
-                        !ReelMenu.current(weak.get()) || !ReelsJump.showing(weak.get()))return;
-                try{present(a,snapshot,source,owner);}catch(RuntimeException failed){note("Couldn't show the Reel grid");}
-            });
-        });
+    int count(){return items.size();}
+    void includeId(String id,String cover){
+        if(!include(id,ReelsJump.madeAt(id),null))return;
+        Entry e=items.get(number(id));
+        if(e!=null && cover!=null && cover.length()<4096)e.cover=cover;
     }
-    static void present(Activity a,List<Entry> rows,WeakReference<ViewGroup> source,String owner){
+    static Dialog present(Activity a,ProfileRows run,ViewGroup source){
         Dialog dialog=new Dialog(a,android.R.style.Theme_Material_NoActionBar);
         dialog.setOwnerActivity(a);
         LinearLayout page=stack(a,true);page.setBackgroundColor(Color.BLACK);
-        app.hushgram.extension.instagram.settings.V2.inset(page);
-        LinearLayout header=stack(a,false);pad(header,10,6);
-        TextView back=label(a,"‹",34,WHITE,false);back.setGravity(Gravity.CENTER);
+        LinearLayout header=stack(a,false);pad(header,9,0);
+        TextView back=label(a,"‹",30,WHITE,false);back.setGravity(Gravity.CENTER);
         back.setContentDescription(L10n.t(a,"Back"));tap(back,dialog::dismiss);
-        header.addView(back,dp(a,46),dp(a,46));
-        header.addView(label(a,"Oldest",19,WHITE,true),size(0,WRAP,1));
-        header.addView(label(a,rows.size()+" loaded",13,MUTED,false));
+        header.addView(back,dp(a,44),dp(a,44));
+        header.addView(label(a,"Oldest",15,WHITE,true),size(0,WRAP,1));
+        run.counter=label(a,"Loading…",12,MUTED,false);header.addView(run.counter);
         page.addView(header,FULL,WRAP);
-        GridView grid=new GridView(a);grid.setNumColumns(3);grid.setHorizontalSpacing(dp(a,2));grid.setVerticalSpacing(dp(a,2));
-        grid.setAdapter(new Rows(a,rows));page.addView(grid,size(FULL,0,1));
+        GridView grid=new GridView(a);run.grid=grid;
+        grid.setNumColumns(3);grid.setHorizontalSpacing(dp(a,2));grid.setVerticalSpacing(dp(a,2));
+        page.addView(grid,size(FULL,0,1));
         grid.setOnItemClickListener((p,v,i,id)->{
-            if(!alive(a)||!Objects.equals(owner,ChatAccounts.active())||source.get()==null){dialog.dismiss();return;}
-            ProfileLibrary.open(a,rows.get(i).id);
+            if(!run.valid()){dialog.dismiss();return;}
+            Object entry=p.getItemAtPosition(i);
+            if(entry instanceof Entry)ProfileLibrary.open(a,((Entry)entry).id);
         });
         dialog.setContentView(page);
         Window w=dialog.getWindow();
         if((a.getWindow().getAttributes().flags&WindowManager.LayoutParams.FLAG_SECURE)!=0)
             w.addFlags(WindowManager.LayoutParams.FLAG_SECURE);
-        w.setLayout(FULL,FULL);
+        w.clearFlags(WindowManager.LayoutParams.FLAG_DIM_BEHIND);
+        w.setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(Color.BLACK));
+        Rect area=new Rect();
+        if(source.getGlobalVisibleRect(area) && area.height()>=dp(a,180)){
+            // Leave the profile header visible. Back or a tap outside returns to the same offset.
+            w.setGravity(Gravity.TOP|Gravity.LEFT);
+            WindowManager.LayoutParams lp=w.getAttributes();
+            Rect display=new Rect();source.getWindowVisibleDisplayFrame(display);
+            lp.x=Math.max(0,area.left-display.left);lp.y=Math.max(0,area.top-display.top);
+            w.setAttributes(lp);w.setLayout(area.width(),area.height());dialog.setCanceledOnTouchOutside(true);
+        }else {inset(page);w.setLayout(FULL,FULL);}
         page.getViewTreeObserver().addOnWindowFocusChangeListener(focused->{
-            if(focused && (!alive(a) || !Objects.equals(owner,ChatAccounts.active()) || source.get()==null
-                    || !source.get().isAttachedToWindow()))dialog.dismiss();
+            if(focused&&run.sheet!=null&&!run.valid())dialog.dismiss();
         });
-        dialog.setOnDismissListener(d->{grid.setAdapter(null);grid.setOnItemClickListener(null);});
-        originalTop(source.get());dialog.show();
-    }
-    static void originalTop(ViewGroup v){
-        if(v==null)return;
-        try{v.getClass().getMethod("scrollToPosition",int.class).invoke(v,0);}
-        catch(ReflectiveOperationException | RuntimeException ignored){/* safe to leave at the prior scroll position */}
+        dialog.setOnDismissListener(d->run.stop());dialog.show();
+        return dialog;
     }
     static final class Rows extends BaseAdapter{
         final Context context; final List<Entry> rows;
@@ -131,7 +128,21 @@ final class OldestGrid {
                 TextView fallback=label(context,"▶",24,0xffe5b5ff,false);fallback.setGravity(Gravity.CENTER);tile.addView(fallback,FULL,FULL);
             }
             tile.setLayoutParams(new AbsListView.LayoutParams(FULL,Math.max(dp(context,110),container.getWidth()*4/9)));
-            ((ImageView)tile.getChildAt(0)).setImageBitmap(e.picture);
+            ImageView picture=(ImageView)tile.getChildAt(0);
+            picture.setImageBitmap(e.picture);picture.setTag(e);
+            if(e.picture==null && e.cover!=null && e.cover.startsWith("https://")){
+                View fallback=tile.getChildAt(2);
+                String owner=ChatAccounts.active();
+                Utils.runOnBackgroundThread(()->{
+                    Bitmap thumb=app.hushgram.extension.instagram.download.PictureFetch.fetch(context,e.cover,240);
+                    Utils.runOnMainThread(()->{
+                        if(thumb!=null && picture.getTag()==e && picture.isAttachedToWindow()
+                                && Objects.equals(owner,ChatAccounts.active())){
+                            picture.setImageBitmap(thumb);fallback.setVisibility(View.GONE);
+                        }
+                    });
+                });
+            }
             String day=ReelsJump.day(context,e.made);
             ((TextView)tile.getChildAt(1)).setText(day);tile.setContentDescription(day);
             tile.getChildAt(2).setVisibility(e.picture==null?View.VISIBLE:View.GONE);

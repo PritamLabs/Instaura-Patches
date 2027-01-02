@@ -11,6 +11,7 @@ import java.lang.ref.WeakReference;
 import java.util.*;
 import static app.hushgram.extension.instagram.settings.V2.*;
 import app.hushgram.extension.shared.L10n;
+import app.hushgram.extension.shared.Utils;
 
 
 /** Deliberately local and off by default. No polling, writing DMs to disk, or inferring deletion from missing rows. */
@@ -27,8 +28,9 @@ final class DeletedPage {
             if(items==null)return;
             for(ChatHistory.Entry item:items){
                 if(item==null||item.kind==null||item.id==null||item.id.isEmpty()||item.id.length()>160)continue;
-                String type=item.kind.toUpperCase(Locale.ROOT);
-                if(type.equals("UNSENT")||type.equals("DELETED")||type.equals("MESSAGE_UNSENT")||type.equals("RECALLED")){
+                String type=item.kind.trim().toUpperCase(Locale.ROOT);
+                if(type.equals("UNSENT")||type.equals("DELETED")||type.equals("MESSAGE_UNSENT")||type.equals("RECALLED")
+                        ||type.equals("UNSEND")||type.equals("MESSAGE_DELETED")||type.equals("MESSAGE_RECALLED")){
                     Message saved=loaded.remove(item.id);
                     if(saved!=null)keep(deleted,item.id,saved);
                     continue;
@@ -56,9 +58,70 @@ final class DeletedPage {
     private static WeakReference<Dialog> visible=new WeakReference<>(null);
     private static String owner,chat;
     private static boolean enabled;
+    private static Watch watcher;
+    private static WeakReference<DeletedPage> shown=new WeakReference<>(null);
+    private static void stopWatch(){
+        Watch old=watcher;watcher=null;
+        if(old!=null)old.stop();
+    }
+    /** Opt-in and scoped to the current chat. Observe row layouts, never scroll to fetch messages. */
+    static final class Watch implements View.OnLayoutChangeListener,Runnable {
+        final ChatToolkit.Scope scope;
+        final WeakReference<Activity> host;
+        final WeakReference<View> source;
+        boolean busy,again,scheduled;
+        int revision;
+        Watch(Activity a,ChatToolkit.Scope s,View list){
+            scope=s;host=new WeakReference<>(a);source=new WeakReference<>(list);
+            list.addOnLayoutChangeListener(this);
+        }
+        void stop(){
+            ++revision;View v=source.get();
+            if(v!=null){v.removeCallbacks(this);v.removeOnLayoutChangeListener(this);}
+        }
+        boolean valid(){
+            return enabled&&watcher==this&&scope.valid(host.get())&&scope.account.equals(owner)&&scope.thread.equals(chat);
+        }
+        @Override public void onLayoutChange(View v,int l,int t,int r,int b,int pl,int pt,int pr,int pb){
+            schedule();
+        }
+        void schedule(){
+            View v=source.get();
+            if(v==null||scheduled||watcher!=this)return;
+            scheduled=v.postDelayed(this,250);
+        }
+        @Override public void run(){
+            scheduled=false;
+            if(!valid()){if(watcher==this)close();return;}
+            if(busy){again=true;return;}
+            View list=source.get();if(list==null||!list.isAttachedToWindow()){close();return;}
+            try{
+                Object adapter=list.getClass().getMethod("getAdapter").invoke(list);
+                if(adapter==null)return;
+                int count=(Integer)adapter.getClass().getMethod("getItemCount").invoke(adapter);
+                if(count<=0)return;
+                int token=revision;
+                busy=true;
+                if(!Utils.runOnBackgroundThread(()->{
+                    List<ChatHistory.Entry> entries=ChatHistory.read(adapter,count,ChatHistory.LIVE);
+                    Utils.runOnMainThread(()->{
+                        busy=false;
+                        if(!valid()){if(watcher==this)close();return;}
+                        if(token==revision){
+                            int before=data.deleted.size();
+                            data.observe(entries);
+                            DeletedPage page=shown.get();
+                            if(page!=null && page.dialog.isShowing() && (before!=data.deleted.size() || data.deleted.isEmpty()))page.render();
+                        }
+                        if(again){again=false;schedule();}
+                    });
+                }))busy=false;
+            }catch(ReflectiveOperationException|RuntimeException incompatible){busy=false;}
+        }
+    }
     static void close(){
         Dialog d=visible.get();visible.clear();
-        enabled=false;owner=null;chat=null;data.clear();
+        stopWatch();shown.clear();enabled=false;owner=null;chat=null;data.clear();
         try{ if(d!=null && d.isShowing())d.dismiss(); }
         catch(RuntimeException detached){ /* host closed */ }
     }
@@ -66,7 +129,7 @@ final class DeletedPage {
         if(!s.valid(a))return;
         if(!s.thread.equals(chat)||!s.account.equals(owner)){close();owner=s.account;chat=s.thread;}
         DeletedPage page=new DeletedPage(a,s);
-        visible=new WeakReference<>(page.dialog);page.dialog.show();page.update();
+        shown=new WeakReference<>(page);visible=new WeakReference<>(page.dialog);page.dialog.show();page.update();
     }
     final Dialog dialog;final Activity a;final ChatToolkit.Scope scope;
     final LinearLayout filters,body;
@@ -93,7 +156,7 @@ final class DeletedPage {
         action(bar,"trash","Clear",()->{
             String prompt="Clear this chat's local session history?";
             new AlertDialog.Builder(a).setMessage(L10n.t(a,prompt)).setNegativeButton(android.R.string.cancel,null)
-                    .setPositiveButton(android.R.string.ok,(d,n)->{if(scope.valid(a)){data.clear();render();}}).show();
+                    .setPositiveButton(android.R.string.ok,(d,n)->{if(scope.valid(a)){if(watcher!=null)watcher.revision++;data.clear();render();}}).show();
         });
         if(a.getResources().getDisplayMetrics().widthPixels>=dp(a,360))action(bar,"world","Language",()->languages(a));
         body.addView(bar,FULL,WRAP);body.addView(search,FULL,WRAP);
@@ -115,20 +178,24 @@ final class DeletedPage {
     }
     void settings(){
         if(!scope.valid(a))return;
-        String title="Deleted Messages",info="When enabled, opening this page compares loaded messages in this chat with earlier snapshots. Only explicit deletion markers count. Text and media types stay in memory until you leave the chat. No media files are copied.";
+        String title="Deleted Messages",info="While enabled, this chat checks loaded messages when its list changes. Only explicit deletion markers count. Text and media types stay in memory until you leave the chat. No media files are copied.";
         String action=enabled?"Turn off and clear":"Enable for this chat session";
         new AlertDialog.Builder(a).setTitle(L10n.t(a,title)).setMessage(L10n.t(a,info)).setNegativeButton(android.R.string.cancel,null)
                 .setPositiveButton(L10n.t(a,action),(d,i)->{
                     if(!scope.valid(a))return;
-                    enabled=!enabled;data.clear();update();
+                    stopWatch();enabled=!enabled;data.clear();update();
                 }).show();
     }
     void update(){
         if(!scope.valid(a)){dialog.dismiss();return;}
         if(enabled){
-            View root=MarkReadButton.activeRoot();View list=root==null?null:ChatPager.ListSource.find(root);
-            if(list!=null)data.observe(new ChatPager.ListSource(list).entries());
-            else note("No loaded message list available");
+            View root=MarkReadButton.activeRoot();
+            if(root==null)root=ChatPager.currentRoot();
+            View list=root==null?null:ChatPager.ListSource.find(root);
+            if(list==null){stopWatch();enabled=false;data.clear();note("Open a chat with loaded messages and try again");}
+            else if(watcher==null || watcher.source.get()!=list){
+                stopWatch();watcher=new Watch(a,scope,list);watcher.run();
+            }else watcher.schedule();
         }
         render();
     }
@@ -155,6 +222,12 @@ final class DeletedPage {
         heading.setGravity(Gravity.CENTER);empty.addView(heading,FULL,WRAP);gap(empty,7);
         TextView msg=label(a,enabled?"Only confirmed deletions from this session appear here.":"Session history is off. Tap settings to enable it.",13,MUTED,false);
         msg.setGravity(Gravity.CENTER);empty.addView(msg);
+        if(scope!=null&&!enabled){
+            gap(empty,18);
+            TextView start=label(a,"Enable for this chat",14,WHITE,true);
+            start.setGravity(Gravity.CENTER);pad(start,18,12);
+            start.setBackground(shape(a,0xff973c91,21,0));tap(start,this::settings);empty.addView(start);
+        }
         results.addView(empty,FULL,FULL);
     }
 }

@@ -22,7 +22,7 @@ import org.robolectric.*;
 import org.robolectric.annotation.Config;
 import org.robolectric.shadows.ShadowDialog;
 
-/** Walk a changing, paged grid through the actual jump, worker, dialog and grid adapter. */
+/** The list is paged through its explicit footer. No input or layout position is synthesized. */
 @RunWith(RobolectricTestRunner.class)
 @Config(sdk=34,qualifiers="en-rUS-w540dp-h960dp-xhdpi")
 public class UltimateFlowTest {
@@ -33,6 +33,20 @@ public class UltimateFlowTest {
         public Profile(Activity a,RecyclerView list){activity=a;grid=list;}
         public boolean isResumed(){return true;}
         public Activity getActivity(){return activity;}
+    }
+    public static final class Paged extends RecyclerView {
+        int taps;
+        public Paged(Activity a){super(a);}
+        public Paged getAdapter(){return this;}
+        public int getItemCount(){return reels.size();}
+        public List<String> getCurrentList(){return reels;}
+        @Override public void bind(){
+            super.bind();
+            if(atEnd==null||reels.size()>=36)return;
+            var more=new com.instagram.ui.widget.loadmore.LoadMoreButton(getContext());
+            more.setDisplayedChild(2);more.loadMore.setOnClickListener(v->{taps++;atEnd.run();});
+            addView(more,1080,70);
+        }
     }
     static GridView find(View v){
         if(v instanceof GridView)return (GridView)v;
@@ -45,11 +59,16 @@ public class UltimateFlowTest {
         }
         return null;
     }
+    @Test public void adapterDataMustMatchTheVisibleProfile(){
+        List<List<?>> sets=Arrays.asList(Arrays.asList("121_1","122_1"),Arrays.asList("42_2","43_2"));
+        assertTrue(ProfileRows.extract(sets,Collections.singleton(84L)).isEmpty());
+        assertEquals("42_2",ProfileRows.extract(sets,Collections.singleton(43L)).get(0).id);
+    }
     @Test public void pinnedAndPopularReelsAcrossDelayedPagesOpenInTimeOrder()throws Exception{
         PauseForTests.resume();
         try(var controller=Robolectric.buildActivity(Activity.class).setup()){
             Activity a=controller.get();
-            RecyclerView grid=new RecyclerView(a);
+            Paged grid=new Paged(a);
             Profile profile=new Profile(a,grid);
             List<String> ids=new ArrayList<>();
             long first=1540000000000000000L,step=86400000L<<23;
@@ -73,8 +92,12 @@ public class UltimateFlowTest {
             decor.layout(0,0,1080,1920);
             ReelMenu.resumed(profile);
             assertTrue(ReelMenu.start(profile,a,ChatAccounts.active()));
-            clock.idleFor(Duration.ofSeconds(45));
+            for(int i=0;i<6;i++){
+                Utils.awaitBackgroundTasksForTests();clock.idleFor(Duration.ofSeconds(1));
+            }
             Utils.awaitBackgroundTasksForTests();clock.idle();
+            assertTrue(grid.scrolls.isEmpty());assertTrue(grid.drags.isEmpty());
+            assertEquals(0,grid.firstRow());assertEquals(2,grid.taps);
             assertEquals(36,grid.reels.size());
             Dialog d=ShadowDialog.getLatestDialog();assertNotNull(d);assertTrue(d.isShowing());
             GridView result=find(d.getWindow().getDecorView());assertNotNull(result);

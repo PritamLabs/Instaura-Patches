@@ -326,8 +326,8 @@ public final class GridJump {
                     || !ReelsJump.showing(tab) || !(context instanceof Activity)) return false;
             Activity host = (Activity) context;
             if (host.isFinishing() || host.isDestroyed()) return false;
-            if (grid && app.hushgram.extension.instagram.reels.ReelMenu.start(tab,host,
-                    app.hushgram.extension.instagram.direct.ChatAccounts.active())) return true;
+            if (grid) return app.hushgram.extension.instagram.reels.ReelMenu.start(tab,host,
+                    app.hushgram.extension.instagram.direct.ChatAccounts.active());
             WeakReference<Object> expected = new WeakReference<>(tab);
             WeakReference<Activity> activity = new WeakReference<>(host);
             ReelsJump.startOldest(tab, host, () -> {

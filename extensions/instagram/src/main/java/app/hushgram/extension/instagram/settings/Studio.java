@@ -122,7 +122,9 @@ final class Studio {
         LinearLayout more=card();caption(more,"QUICK ACCESS");
         optionRow(more,"Notification island","Instaura alerts at the top of the screen",local.getBoolean("island",false),
                 b->saveFlag("island",b));
-        optionRow(more,"Chat Toolkit","Tap the composer star or hold the header eye",SEEN_PER_CHAT.get(),
+        optionRow(more,"Chat Toolkit","Reopen chat. Tap the star or hold the chat history icon, eye or More.",
+                local.getBoolean("chat_tools",true),b->saveFlag("chat_tools",b));
+        optionRow(more,"Choose Seen in each chat","Add the eye to the chat header",SEEN_PER_CHAT.get(),
                 b->apply(SEEN_PER_CHAT,b));
         optionRow(more,"Home long press","Show the Quick Access sheet",local.getBoolean("home_sheet",true),
                 b->{saveFlag("home_sheet",b);NavigationSettings.applyChoice();});

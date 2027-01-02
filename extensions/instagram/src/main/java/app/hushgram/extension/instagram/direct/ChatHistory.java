@@ -232,7 +232,7 @@ public final class ChatHistory {
      * The lists that could be the adapter's items, nearest first: those it keeps with as many items
      * as it counts. Instagram's chat keeps its rows in a plain array with room to spare (#246).
      */
-    private static List<List<?>> rowLists(Object adapter, int count) {
+    public static List<List<?>> rowLists(Object adapter, int count) {
         List<List<?>> lists = new ArrayList<>();
         if (adapter == null || count <= 0) return lists;
         try {
@@ -272,6 +272,26 @@ public final class ChatHistory {
             }
         }
         return lists;
+    }
+
+    /** Share the bounded row reader with profile sorting. This reader never asks for chat data. */
+    private static final Reader CLIPS = new Reader() {
+        @Override public boolean isMessage(Object model) {
+            return app.hushgram.extension.instagram.download.InstagramMedia.mediaId(model) != null;
+        }
+        public String id(Object o){return null;}
+        public String sender(Object o){return null;}
+        public String text(Object o){return null;}
+        public String time(Object o){return null;}
+        public String kind(Object o){return null;}
+        public boolean sentByViewer(Object o){return false;}
+    };
+    public static List<Object> mediaInRow(Object row,int[] remaining){
+        int allowance=Math.min(120,remaining[0]);
+        int[] budget={allowance};
+        List<Object> models=walk(row,4,CLIPS,budget,new int[1]);
+        remaining[0]-=allowance-budget[0];
+        return models;
     }
 
     /** Whether [array] holds items in exactly its first [count] slots. */

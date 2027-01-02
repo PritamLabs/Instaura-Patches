@@ -33,6 +33,16 @@ public class UltimateChatTest {
         for(int i=0;i<130;i++)ledger.observe(Collections.singletonList(entry("key"+i,"AUDIO")));
         assertEquals(120,ledger.loaded.size());assertFalse(ledger.loaded.containsKey("key0"));
     }
+    @Test public void deletingRequiresAnExplicitMatchingMarkerAndStaysInOneSession(){
+        DeletedPage.Ledger ledger=new DeletedPage.Ledger();
+        ledger.observe(Arrays.asList(entry("one","TEXT"),entry("two","TEXT"),entry("three","VIDEO")));
+        ledger.observe(Arrays.asList(entry("one","message_deleted"),entry("unrelated","unsend")));
+        assertEquals(1,ledger.deleted.size());
+        assertTrue(ledger.loaded.containsKey("two"));
+        ledger.clear();
+        ledger.observe(Arrays.asList(entry("two","message_recalled"),entry("three","UNSENT")));
+        assertTrue(ledger.deleted.isEmpty());
+    }
     @Test public void composerButtonRespectsFixedRowsAndCannotDuplicate(){
         try(var controller=Robolectric.buildActivity(Activity.class).setup()){
             Activity a=controller.get();

@@ -210,7 +210,7 @@ public final class ViewingHistory {
      * The address of [media]'s picture at about {@link #THUMB_PX} across: a reel's or a story's
      * cover, a post's photo, or a carousel's first page. Empty when Instagram listed none. Never throws.
      */
-    static String picture(@Nullable Object media) {
+    public static String picture(@Nullable Object media) {
         try {
             if (media == null) return "";
             Object versions = sizes.versions(media);

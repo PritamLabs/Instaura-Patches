@@ -18,21 +18,32 @@ import static app.hushgram.extension.instagram.settings.V2.*;
 final class ChatToolkit {
     private static WeakReference<Dialog> panel=new WeakReference<>(null);
     private ChatToolkit(){}
+    static boolean enabled(){return V2.option("chat_tools",true);}
+    static boolean hold(View v){
+        if(!enabled())return false;
+        if(!open(v))note("Open a supported chat again to use its tools");
+        return true;
+    }
+    static void fallback(View root){
+        if(root==null||!enabled())return;
+        View target=ChatPager.nearest(root,ChatPager.NAME_AREA);
+        if(target!=null&&!ChatPager.hasLongPress(target))target.setOnLongClickListener(ChatToolkit::hold);
+    }
     static final String STAR="instaura.chat.toolkit";
     /** Share a flexible, horizontal composer only. Never cover the text field, camera or Send. */
     static void offer(View gallery,View sticker,View voice){
-        if(!ThreadSeen.choosesPerChat() || !V2.active())return;
+        if(!enabled())return;
         View anchor=sticker!=null?sticker:gallery!=null?gallery:voice;
         if(anchor==null)return;
         anchor.post(()->{
             try{
-                if(!anchor.isAttachedToWindow()||!ThreadSeen.choosesPerChat())return;
+                if(!anchor.isAttachedToWindow()||!enabled())return;
                 View child=anchor;
                 for(int depth=0;depth<3 && child.getParent() instanceof ViewGroup;depth++){
                     ViewGroup parent=(ViewGroup)child.getParent();
                     if(parent instanceof LinearLayout && ((LinearLayout)parent).getOrientation()==LinearLayout.HORIZONTAL
                             && parent.getWidth()>=dp(parent.getContext(),250)){
-                        insert((LinearLayout)parent,child);return;
+                        if(insert((LinearLayout)parent,child)||parent.findViewWithTag(STAR)!=null)return;
                     }
                     child=parent;
                 }
@@ -53,7 +64,12 @@ final class ChatToolkit {
         Symbol star=new Symbol(a,6);star.setTag(STAR);
         String title="Chat Toolkit";star.setContentDescription(L10n.t(a,title));
         star.setTooltipText(L10n.t(a,title));star.setFocusable(true);star.setClickable(true);
-        star.setOnClickListener(v->{if(!open(v))note("Reopen this chat to use its tools");});
+        star.setOnClickListener(ChatToolkit::hold);
+        star.setOnLongClickListener(v->{
+            Scope s=new Scope(v);
+            if(!s.valid(a))return false;
+            DeletedPage.open(a,s);return true;
+        });
         LinearLayout.LayoutParams space=size(side,side,0);space.gravity=Gravity.CENTER_VERTICAL;
         row.addView(star,row.indexOfChild(before),space);
         return true;
@@ -69,14 +85,18 @@ final class ChatToolkit {
         final String account,thread;
         final WeakReference<View> anchor;
         Scope(View button){
-            account=ChatLocks.currentAccount();thread=ChatLocks.current();anchor=new WeakReference<>(button);
+            account=ChatLocks.currentAccount();thread=ChatLocks.current();
+            View root=MarkReadButton.activeRoot();
+            if(root==null)root=ChatPager.currentRoot();
+            anchor=new WeakReference<>(root!=null && root.isShown() && root.getRootView()==button.getRootView()?root:button);
         }
         boolean valid(Activity a){
             View button=anchor.get();
             return V2.alive(a) && button!=null && button.isShown() && button.isAttachedToWindow()
                     && account!=null && !account.isEmpty() && thread!=null && !thread.isEmpty()
                     && account.equals(ChatLocks.currentAccount()) && thread.equals(ChatLocks.current())
-                    && !MessagesLock.chatLocked() && !MessagesLock.messagesLocked() && ThreadSeen.choosesPerChat();
+                    && (ChatAccounts.active()==null || account.equals(ChatAccounts.active()))
+                    && !MessagesLock.chatLocked() && !MessagesLock.messagesLocked() && enabled();
         }
     }
     static boolean open(View v){
@@ -127,6 +147,9 @@ final class ChatToolkit {
                                 }).show();
                     }else hide(a,s);
                 }else if(id==5 && editable(a)){
+                    if(!ThreadSeen.choosesPerChat()){
+                        note("Turn on Choose Seen in each chat first");return;
+                    }
                     SeenChoiceButton.pick(s.account,s.thread,sends?SeenChoices.Choice.SWITCH:SeenChoices.Choice.SEND);
                 }
             });list.addView(row,FULL,WRAP);

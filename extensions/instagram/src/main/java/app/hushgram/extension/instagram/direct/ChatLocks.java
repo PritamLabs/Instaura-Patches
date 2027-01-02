@@ -127,6 +127,7 @@ public final class ChatLocks {
             String id = reader.threadId(fragment);
             screen = new WeakReference<>(fragment);
             Open open = empty(id) ? null : new Open(id, ChatAccounts.accountOf(fragment));
+            if(current!=null && (open==null || !current.id.equals(open.id) || !java.util.Objects.equals(current.account,open.account))) ChatToolkit.close();
             current = open;
             currentName = null;
             nameAttempts = 0;
@@ -146,6 +147,7 @@ public final class ChatLocks {
         try {
             Object shown = screen.get();
             if (shown != null && shown != fragment) return;
+            ChatToolkit.close();
             screen = new WeakReference<>(null);
             current = null;
             currentName = null;
@@ -201,6 +203,7 @@ public final class ChatLocks {
      * under it says which account is in front.
      */
     static void accountChanged(String account) {
+        ChatToolkit.close();
         Open opened = last;
         if (opened != null && !account.equals(opened.account)) {
             last = null;

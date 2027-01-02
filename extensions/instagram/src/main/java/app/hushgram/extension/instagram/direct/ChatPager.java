@@ -300,12 +300,23 @@ public final class ChatPager {
     }
 
     /** Asked first when a chat comes to the front. */
+    static View currentRoot(){return viewOf(screen.get());}
     public static void opened(Object fragment) {
         try {
             HookStatus.invoked(FamilyNames.CHAT_HISTORY);
             screen = new WeakReference<>(fragment);
             stopWatching();
             if (!wanted()) {
+                if(ChatToolkit.enabled()) {
+                    for(int delay:new int[]{100,600,1650}){
+                        MAIN.postDelayed(()->{
+                            if(screen.get()==fragment && !wanted()){
+                                try{ChatToolkit.fallback(viewOf(fragment));}
+                                catch(RuntimeException ignored){/* header changed */}
+                            }
+                        },delay);
+                    }
+                }
                 log("chat opened with both switches off or settings not ready");
                 return;
             }
@@ -322,6 +333,7 @@ public final class ChatPager {
         try {
             Object shown = screen.get();
             if (shown != null && shown != fragment) return;
+            ChatToolkit.close();
             screen = new WeakReference<>(null);
             stopWatching();
             removeButton();
@@ -478,6 +490,7 @@ public final class ChatPager {
         if (glyph == null) return null;
         String description = jumpWanted() ? L10n.t("Jump to the first message or a date") : L10n.t("Export chat");
         ImageView made = addHeaderButton(row, glyph, description, BUTTON_TAG, TAP, KEEP);
+        made.setOnLongClickListener(ChatToolkit::hold);
         button = new WeakReference<>(made);
         ChatHeaderFit.show(made, true);
         return made;
