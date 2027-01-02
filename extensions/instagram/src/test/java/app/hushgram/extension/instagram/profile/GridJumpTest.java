@@ -495,7 +495,16 @@ public class GridJumpTest {
         assertEquals("Oldest reel", dialog.getButton(DialogInterface.BUTTON_NEUTRAL).getText().toString());
         dialog.getButton(DialogInterface.BUTTON_NEUTRAL).performClick();
         Shadows.shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(20));
-        assertEquals(1, HookStatus.count(FamilyNames.PROFILE_GRID_JUMP, "reels jump reached the oldest reel"));
+        Dialog result = ShadowDialog.getLatestDialog();
+        assertNotSame(dialog, result);
+        assertTrue(result.isShowing());
+        android.widget.GridView tiles = (android.widget.GridView) result.getWindow().getDecorView().findViewWithTag("instaura.oldest.grid");
+        assertNotNull(tiles);
+        assertEquals(1, tiles.getCount());
+        assertTrue(grid.drags.isEmpty());
+        assertTrue(grid.scrolls.isEmpty());
+        assertEquals(0, HookStatus.count(FamilyNames.PROFILE_GRID_JUMP, "reels jump started"));
+        result.dismiss();
         assertTrue(asked.isEmpty());
     }
 

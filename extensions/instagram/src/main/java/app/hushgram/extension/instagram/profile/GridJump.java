@@ -276,7 +276,7 @@ public final class GridJump {
         button.setOnClickListener(GridJump::press);
         button.setOnLongClickListener(view -> {
             try {
-                return oldest(ProfileExtras.activityOf(view), reelsTab.get(), true);
+                return oldest(ProfileExtras.activityOf(view), reelsTab.get());
             } catch (Throwable failure) {
                 HookStatus.threw(FamilyNames.PROFILE_GRID_JUMP, "oldest shortcut", failure);
                 return false;
@@ -320,22 +320,14 @@ public final class GridJump {
         }
     }
 
-    private static boolean oldest(Context context, Object tab, boolean grid) {
+    private static boolean oldest(Context context, Object tab) {
         try {
             if (tab == null || reelsTab.get() != tab || !on() || HushgramPause.isPaused()
                     || !ReelsJump.showing(tab) || !(context instanceof Activity)) return false;
             Activity host = (Activity) context;
             if (host.isFinishing() || host.isDestroyed()) return false;
-            if (grid) return app.hushgram.extension.instagram.reels.ReelMenu.start(tab,host,
+            return app.hushgram.extension.instagram.reels.ReelMenu.start(tab,host,
                     app.hushgram.extension.instagram.direct.ChatAccounts.active());
-            WeakReference<Object> expected = new WeakReference<>(tab);
-            WeakReference<Activity> activity = new WeakReference<>(host);
-            ReelsJump.startOldest(tab, host, () -> {
-                Activity current = activity.get();
-                return current != null && !current.isFinishing() && !current.isDestroyed()
-                        && reelsTab.get() == expected.get() && on() && !HushgramPause.isPaused();
-            });
-            return true;
         } catch (Throwable failure) {
             HookStatus.threw(FamilyNames.PROFILE_GRID_JUMP, "oldest reel", failure);
             return false;
@@ -351,7 +343,7 @@ public final class GridJump {
         dialog.getDatePicker().setMaxDate(now.getTimeInMillis());
         if (reels != null) {
             dialog.setButton(DialogInterface.BUTTON_NEUTRAL, L10n.t(context, "Oldest reel"),
-                    (whichDialog, which) -> oldest(context, reels, false));
+                    (whichDialog, which) -> oldest(context, reels));
         }
         dialog.show();
     }

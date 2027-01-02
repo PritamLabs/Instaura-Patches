@@ -82,7 +82,7 @@ final class OldestGrid {
         TextView scope=label(a,"Loaded",12,MUTED,false);pad(scope,6,0);header.addView(scope);
         run.counter=label(a,"…",12,MUTED,false);header.addView(run.counter);
         page.addView(header,FULL,WRAP);
-        GridView grid=new GridView(a);run.grid=grid;
+        GridView grid=new GridView(a);run.grid=grid;grid.setTag("instaura.oldest.grid");
         grid.setNumColumns(3);grid.setHorizontalSpacing(dp(a,2));grid.setVerticalSpacing(dp(a,2));
         page.addView(grid,size(FULL,0,1));
         grid.setOnItemClickListener((p,v,i,id)->{

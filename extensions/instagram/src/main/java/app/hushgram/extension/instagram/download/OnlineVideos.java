@@ -21,6 +21,25 @@ public final class OnlineVideos {
     private static final Map<String,Item> watched=new LinkedHashMap<>();
     private static final Map<String,Source> sources=new LinkedHashMap<>();
     private static String current;
+    private static volatile Boolean anyRecent;
+
+    /** Leave unconfigured feed binders on a cheap fast path. Always recheck the active account. */
+    static boolean recording(){
+        if(Boolean.FALSE.equals(anyRecent) || !V2.active())return false;
+        try{
+            Context c=app.hushgram.extension.shared.Utils.getContext();
+            if(c==null)return false;
+            if(anyRecent==null)synchronized(OnlineVideos.class){
+                if(anyRecent==null){
+                    boolean configured=false;
+                    for(Map.Entry<String,?> entry:store(c).getAll().entrySet())
+                        if(entry.getKey().startsWith("recent:")&&Boolean.TRUE.equals(entry.getValue())){configured=true;break;}
+                    anyRecent=configured;
+                }
+            }
+            return Boolean.TRUE.equals(anyRecent)&&enabled(c,true,account());
+        }catch(RuntimeException unavailable){return false;}
+    }
 
     public static final class Item {
         public final String id;
@@ -67,6 +86,7 @@ public final class OnlineVideos {
     public static synchronized void enable(Context c,boolean recent,String account,boolean on){
         if(!matches(account))return;
         store(c).edit().putBoolean(key(recent,account),on).apply();
+        if(recent)anyRecent=on?Boolean.TRUE:null;
         if(recent&&!on){watched.clear();sources.clear();}
     }
     private static void scope(String account){
@@ -75,7 +95,7 @@ public final class OnlineVideos {
         }
     }
     public static synchronized void switched(){
-        current=null;sources.clear();watched.clear();
+        current=null;anyRecent=null;sources.clear();watched.clear();
     }
     private static <T> void keep(Map<String,T> map,String id,T value){
         map.remove(id);map.put(id,value);
@@ -97,7 +117,7 @@ public final class OnlineVideos {
     }
     // True means this video is handled in RAM. Do not also feed it to the older disk history.
     static boolean recent(Context c,Object media,boolean reel){
-        if(!V2.active() || c==null || media==null)return false;
+        if(c==null || media==null || !recording())return false;
         String account=account();
         if(!enabled(c,true,account))return false;
         try{

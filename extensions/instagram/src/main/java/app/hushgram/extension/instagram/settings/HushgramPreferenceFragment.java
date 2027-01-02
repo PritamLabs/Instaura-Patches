@@ -189,6 +189,7 @@ import app.hushgram.extension.instagram.reels.StartTab;
 import app.hushgram.extension.instagram.reels.TabBarLayoutChoice;
 import app.hushgram.extension.instagram.reels.TabOrder;
 import app.hushgram.extension.instagram.download.DownloadHistory;
+import app.hushgram.extension.instagram.download.ExternalDownload;
 import app.hushgram.extension.instagram.profile.Unfollowers;
 import app.hushgram.extension.instagram.profile.SentRequests;
 import app.hushgram.extension.instagram.download.FileNameTemplate;
@@ -2961,7 +2962,7 @@ public final class HushgramPreferenceFragment extends AbstractPreferenceFragment
                     || !parent.isEnabled()) return;
             DownloadHistory.LibraryItem chosen=entries.get(from+index);
             if(chosen.type==2 && chosen.mediaId()!=null){
-                String link=app.hushgram.extension.instagram.download.ExternalDownload.linkOfId(chosen.mediaId(),false);
+                String link=ExternalDownload.linkOfId(chosen.mediaId(),false);
                 if(link!=null)try{
                     Activity host=getActivity();
                     host.startActivity(new Intent(Intent.ACTION_VIEW,android.net.Uri.parse(link)).setPackage(host.getPackageName()));

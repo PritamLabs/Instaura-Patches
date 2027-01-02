@@ -275,21 +275,12 @@ public final class ChatHistory {
     }
 
     /** Share the bounded row reader with profile sorting. This reader never asks for chat data. */
-    private static final Reader CLIPS = new Reader() {
-        @Override public boolean isMessage(Object model) {
-            return app.hushgram.extension.instagram.download.InstagramMedia.mediaId(model) != null;
-        }
-        public String id(Object o){return null;}
-        public String sender(Object o){return null;}
-        public String text(Object o){return null;}
-        public String time(Object o){return null;}
-        public String kind(Object o){return null;}
-        public boolean sentByViewer(Object o){return false;}
-    };
     public static List<Object> mediaInRow(Object row,int[] remaining){
         int allowance=Math.min(120,remaining[0]);
         int[] budget={allowance};
-        List<Object> models=walk(row,4,CLIPS,budget,new int[1]);
+        List<Object> models=matching(row,4,
+                model -> app.hushgram.extension.instagram.download.InstagramMedia.mediaId(model) != null,
+                budget,new int[1]);
         remaining[0]-=allowance-budget[0];
         return models;
     }
@@ -309,6 +300,11 @@ public final class ChatHistory {
      * whatever else its objects lead to.
      */
     static List<Object> walk(Object root, int depth, Reader reader, int[] budget, int[] nearest) {
+        return matching(root, depth, reader::isMessage, budget, nearest);
+    }
+
+    private static List<Object> matching(Object root, int depth, java.util.function.Predicate<Object> accepts,
+                                         int[] budget, int[] nearest) {
         List<Object> messages = new ArrayList<>();
         Map<Object, Boolean> seen = new IdentityHashMap<>();
         ArrayDeque<Object[]> queue = new ArrayDeque<>();
@@ -322,7 +318,7 @@ public final class ChatHistory {
             budget[0]--;
             boolean message;
             try {
-                message = reader.isMessage(object);
+                message = accepts.test(object);
             } catch (Throwable failure) {
                 message = false;
             }

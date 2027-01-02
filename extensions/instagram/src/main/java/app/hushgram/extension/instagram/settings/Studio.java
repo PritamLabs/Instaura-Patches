@@ -522,6 +522,12 @@ final class Studio {
             pen.setColor(0x38ffffff);c.drawRoundRect(w*.69f,h*.055f,w*.967f,h*.236f,r,r,pen);
             pen.setColor(WHITE);c.drawText(scenes[Math.min(3,Math.max(0,scene))],w*.83f,h*.17f,pen);
             float extent=w*widthPercent/100f,left=(w-extent)/2,mid=h*.77f-dp(a,GLASS_TAB_BAR_LIFT.get().dp*.5f),half=dp(a,18+GLASS_TAB_BAR_HEIGHT.get().ordinal()*3);
+            if(!GLASS_TAB_BAR.savedValue()){
+                pen.setColor(0xff131317);
+                c.drawRect(0,mid-half,w,mid+half,pen);
+                drawIcons(c,0,w,mid);
+                return;
+            }
             boolean material=GLASS_TAB_BAR_MATERIAL.get()&&!GLASS_TAB_BAR_LIQUID.get();
             boolean outline=!GLASS_TAB_BAR_HIDE_OUTLINE.get();
             float radius=GLASS_TAB_BAR_LIQUID.get()?half:Math.min(half,GLASS_TAB_BAR_CORNERS.get().dp*getResources().getDisplayMetrics().density);
@@ -552,6 +558,9 @@ final class Studio {
                 c.drawArc(x-lens,mid-lens,x+lens,mid+lens,182,98,false,pen);
                 pen.setColor(outline?0x667d6eba:Color.TRANSPARENT);c.drawArc(x-lens,mid-lens,x+lens,mid+lens,20,117,false,pen);pen.setStyle(Paint.Style.FILL);
             }
+            drawIcons(c,left,extent,mid);
+        }
+        void drawIcons(Canvas c,float left,float extent,float mid){
             int s=dp(a,7);
             for(int i=0;i<tabs.size();i++){
                 int x=Math.round(left+(i+.5f)*extent/tabs.size());Drawable d=glyphs.get(tabs.get(i));

@@ -31,6 +31,19 @@ public class UltimateVideosTest {
         app.getSharedPreferences("instaura_video_links",0).edit().clear().commit();
         Settings.DOWNLOAD_SKIP_SAVED.resetToDefault();
     }
+    @Test public void recentWatchArmsReelsWhenBothLegacyOptionsAreOff(){
+        try{
+            Settings.VIEWING_HISTORY.save(false);Settings.REEL_DOWNLOAD_BUTTON.save(false);
+            assertFalse(OnlineVideos.recording());
+            OnlineVideos.enable(app,true,account,true);
+            assertTrue(OnlineVideos.recording());assertTrue(ReelDownloadButton.on());
+            assertFalse(ReelDownloadButton.iconOn());
+            DownloadHistory.accounts=()->"456";
+            assertFalse(OnlineVideos.recording());
+        }finally{
+            Settings.VIEWING_HISTORY.resetToDefault();Settings.REEL_DOWNLOAD_BUTTON.resetToDefault();
+        }
+    }
     @Test public void onlineModeKeepsOnlyTheIdTypeAndTimeAfterRestart(){
         assertFalse(OnlineVideos.enabled(app,false,account));
         OnlineVideos.enable(app,false,account,true);

@@ -25,9 +25,9 @@ final class ChatToolkit {
         return true;
     }
     static void fallback(View root){
-        if(root==null||!enabled())return;
-        View target=ChatPager.nearest(root,ChatPager.NAME_AREA);
-        if(target!=null&&!ChatPager.hasLongPress(target))target.setOnLongClickListener(ChatToolkit::hold);
+        if(root==null||!enabled()||ChatLocks.currentAccount()==null||ChatLocks.current()==null)return;
+        View target=ChatPager.pressTarget(root);
+        if(target!=null&&(target.isClickable()||target==ChatPager.nearest(root,ChatPager.NAME_AREA))&&!ChatPager.hasLongPress(target))target.setOnLongClickListener(ChatToolkit::hold);
     }
     static final String STAR="instaura.chat.toolkit";
     /** Share a flexible, horizontal composer only. Never cover the text field, camera or Send. */

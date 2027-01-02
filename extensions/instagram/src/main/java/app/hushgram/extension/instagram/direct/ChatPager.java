@@ -66,6 +66,7 @@ public final class ChatPager {
     private static final int ACTION_DATE = 1;
     private static final int ACTION_EXPORT = 2;
     private static final int ACTION_SELECT = 3;
+    private static final int ACTION_DELETED = 4;
     /** How often the list is scrolled to its old end and looked at again. */
     static final long TICK_MS = 450;
     /** Looks with nothing new in a row before the chat counts as fully loaded. A page can take seconds to come. */
@@ -638,9 +639,15 @@ public final class ChatPager {
             labels.add(L10n.t("Select messages"));
             actions.add(ACTION_SELECT);
         }
+        if (ChatToolkit.enabled() && ChatLocks.currentAccount() != null && ChatLocks.current() != null) {
+            String deleted = "Deleted Messages";
+            labels.add(L10n.t(deleted));
+            actions.add(ACTION_DELETED);
+        }
     }
 
     private static String[] iconsFor(int action) {
+        if (action == ACTION_DELETED) return new String[]{"instagram_delete_outline_24", "instagram_trash_outline_24"};
         return action == ACTION_FIRST ? FIRST_ICONS : action == ACTION_DATE ? DATE_ICONS
                 : action == ACTION_SELECT ? SELECT_ICONS : EXPORT_ICONS;
     }
@@ -703,7 +710,12 @@ public final class ChatPager {
     }
 
     private static void act(Activity activity, View root, String name, int action) {
-        if (action == ACTION_FIRST) start(activity, root, 0, null);
+        if (action == ACTION_DELETED) {
+            if (root == currentRoot() && root.isShown() && root.isAttachedToWindow()) {
+                ChatToolkit.Scope scope = new ChatToolkit.Scope(root);
+                if (scope.valid(activity)) DeletedPage.open(activity, scope);
+            }
+        } else if (action == ACTION_FIRST) start(activity, root, 0, null);
         else if (action == ACTION_DATE) pickDate(activity, root);
         else if (action == ACTION_SELECT) select(activity, root, name);
         else start(activity, root, 0, name);

@@ -89,7 +89,7 @@ public final class SeenChoiceButton {
             if (glyph == null) return null;
             ours = ChatPager.addHeaderButton(row, glyph, L10n.t("Seen goes out in this chat"), TAG, TAP, keep);
         }
-        ours.setOnLongClickListener(ChatToolkit::open);
+        ours.setOnLongClickListener(ChatToolkit::hold);
         button = new WeakReference<>(ours);
         refresh();
         return ours;
