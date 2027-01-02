@@ -29,8 +29,7 @@ final class DeletedPage {
             for(ChatHistory.Entry item:items){
                 if(item==null||item.kind==null||item.id==null||item.id.isEmpty()||item.id.length()>160)continue;
                 String type=item.kind.trim().toUpperCase(Locale.ROOT);
-                if(type.equals("UNSENT")||type.equals("DELETED")||type.equals("MESSAGE_UNSENT")||type.equals("RECALLED")
-                        ||type.equals("UNSEND")||type.equals("MESSAGE_DELETED")||type.equals("MESSAGE_RECALLED")){
+                if(SessionReader460.explicit(type)){
                     Message saved=loaded.remove(item.id);
                     if(saved!=null)keep(deleted,item.id,saved);
                     continue;
@@ -69,9 +68,11 @@ final class DeletedPage {
         final ChatToolkit.Scope scope;
         final WeakReference<Activity> host;
         final WeakReference<View> source;
+        final SessionReader460 reader;
         boolean busy,again,scheduled;
         int revision;
-        Watch(Activity a,ChatToolkit.Scope s,View list){
+        Watch(Activity a,ChatToolkit.Scope s,View list,SessionReader460 reader){
+            this.reader=reader;
             scope=s;host=new WeakReference<>(a);source=new WeakReference<>(list);
             list.addOnLayoutChangeListener(this);
         }
@@ -103,7 +104,7 @@ final class DeletedPage {
                 int token=revision;
                 busy=true;
                 if(!Utils.runOnBackgroundThread(()->{
-                    List<ChatHistory.Entry> entries=ChatHistory.read(adapter,count,ChatHistory.LIVE);
+                    List<ChatHistory.Entry> entries=ChatHistory.sessionRows(adapter,count,reader);
                     Utils.runOnMainThread(()->{
                         busy=false;
                         if(!valid()){if(watcher==this)close();return;}
@@ -194,7 +195,10 @@ final class DeletedPage {
             View list=root==null?null:ChatPager.ListSource.find(root);
             if(list==null){stopWatch();enabled=false;data.clear();note("Open a chat with loaded messages and try again");}
             else if(watcher==null || watcher.source.get()!=list){
-                stopWatch();watcher=new Watch(a,scope,list);watcher.run();
+                stopWatch();
+                SessionReader460 reader=SessionReader460.create(a.getClassLoader());
+                if(reader==null){enabled=false;data.clear();note("This Instagram version does not expose a supported chat layout");}
+                else {watcher=new Watch(a,scope,list,reader);watcher.run();}
             }else watcher.schedule();
         }
         render();

@@ -179,6 +179,21 @@ public final class ChatHistory {
         return entries;
     }
 
+    /** A live chat observer only reads rows from the current list. Avoid a walk of the whole adapter. */
+    static List<Entry> sessionRows(Object adapter,int count,Reader reader) {
+        try {
+            if (count < 1 || reader == null) return Collections.emptyList();
+            for (List<?> rows : rowLists(adapter,count)) {
+                List<Object> sample = new ArrayList<>(Math.min(count,240));
+                sample.addAll(rows.subList(0,Math.min(count,120)));
+                if (count > 120) sample.addAll(rows.subList(Math.max(120,count-120),count));
+                List<Entry> entries = fromRows(sample,reader);
+                if (!entries.isEmpty()) return ordered(entries);
+            }
+        } catch (RuntimeException rebound) { /* The next layout will supply a fresh list. */ }
+        return Collections.emptyList();
+    }
+
     /** Oldest first, one entry per message id, the one with a known row kept. */
     static List<Entry> ordered(List<Entry> entries) {
         Map<String, Entry> byId = new LinkedHashMap<>();

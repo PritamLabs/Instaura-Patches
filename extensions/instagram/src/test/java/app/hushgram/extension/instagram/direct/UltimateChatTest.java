@@ -43,6 +43,28 @@ public class UltimateChatTest {
         ledger.observe(Arrays.asList(entry("two","message_recalled"),entry("three","UNSENT")));
         assertTrue(ledger.deleted.isEmpty());
     }
+    static class SimulatedRow {
+        boolean A1P,A1R;
+        Long A0b,A0c,A0d;
+        String A1A;
+    }
+    @Test public void sessionReaderDistinguishesDeletionReasonsFromExpiredOrModeratedRows() throws Exception{
+        SessionReader460 reader=new SessionReader460(SimulatedRow.class,null);
+        SimulatedRow row=new SimulatedRow();
+        assertEquals("TEXT",reader.classify(row,"TEXT"));
+        assertFalse(SessionReader460.explicit(reader.classify(row,"PLACEHOLDER")));
+        row.A1A="message_unsent";
+        assertEquals("DELETED",reader.classify(row,"PLACEHOLDER"));
+        row.A1A="expired";assertNull(reader.classify(row,"PLACEHOLDER"));
+        row.A1A="unsupported";assertNull(reader.classify(row,"TEXT"));
+        row.A1A=null;row.A1P=true;assertNull(reader.classify(row,"TEXT"));
+        row.A1P=false;row.A1R=true;assertNull(reader.classify(row,"TEXT"));
+        row.A1R=false;row.A0c=1000L;assertNull(reader.classify(row,"TEXT"));
+        row.A0c=null;row.A0b=3L;assertNull(reader.classify(row,"TEXT"));
+        row.A0b=null;row.A0d=2000L;assertNull(reader.classify(row,"TEXT"));
+        row.A1A="unsent";assertNull(reader.classify(row,"PLACEHOLDER"));
+        assertNull(reader.classify(new Object(),"TEXT"));
+    }
     @Test public void composerButtonRespectsFixedRowsAndCannotDuplicate(){
         try(var controller=Robolectric.buildActivity(Activity.class).setup()){
             Activity a=controller.get();

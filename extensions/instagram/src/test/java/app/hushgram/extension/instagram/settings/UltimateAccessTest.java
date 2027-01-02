@@ -91,6 +91,37 @@ public class UltimateAccessTest {
             UltimatePanelTest.render(a,content,"Liquid-Glass-Compact",288);
         }
     }
+    @Test public void expiredSourcesOpenTheCorrectOriginalOnlyInsideInstagram()throws Exception{
+        try(var owner=Robolectric.buildActivity(Activity.class).setup()){
+            Activity a=owner.get();
+            var account=ChatAccounts.class.getDeclaredMethod("signInForTests",String.class);
+            account.setAccessible(true);account.invoke(null,"123");
+            String key=OnlineVideos.account();assertNotNull(key);
+            var remember=OnlineVideos.class.getDeclaredMethod("remember",android.content.Context.class,
+                    String.class,String.class,boolean.class,boolean.class,String.class,String.class);
+            remember.setAccessible(true);
+            for(boolean recent:new boolean[]{false,true}){
+                OnlineVideos.enable(a,recent,key,true);
+                assertEquals(Boolean.TRUE,remember.invoke(null,a,key,"123456789012345678_17",true,recent,null,null));
+                VideoShelf shelf=new VideoShelf(a,recent,key,()->{});
+                shelf.dialog.show();shelf.read();
+                Utils.awaitBackgroundTasksForTests();ShadowLooper.idleMainLooper();
+                assertEquals(1,shelf.items.size());assertEquals(1,shelf.grid.getCount());
+                var item=shelf.items.get(0);
+                assertNull(OnlineVideos.stream(item));
+                View tile=shelf.cards.getView(0,null,shelf.grid);
+                assertTrue(tile.getContentDescription().toString().contains("Play"));
+                assertTrue(shelf.grid.performItemClick(tile,0,shelf.cards.getItemId(0)));
+                android.content.Intent next=Shadows.shadowOf(a).getNextStartedActivity();
+                assertNotNull(next);assertEquals(a.getPackageName(),next.getPackage());
+                assertEquals(android.content.Intent.ACTION_VIEW,next.getAction());
+                assertEquals(item.original(),next.getDataString());
+                assertFalse(shelf.dialog.isShowing());
+                ShadowLooper.idleMainLooper();
+            }
+            a.getSharedPreferences("instaura_video_links",0).edit().clear().commit();
+        }
+    }
     @Test public void videoPagesAcceptSessionAndOnlineChoicesSeparately()throws Exception{
         try(var owner=Robolectric.buildActivity(Activity.class).setup()){
             Activity a=owner.get();
