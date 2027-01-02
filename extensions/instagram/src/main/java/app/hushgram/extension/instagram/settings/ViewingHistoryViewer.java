@@ -54,6 +54,7 @@ final class ViewingHistoryViewer {
     final TextView place;
     final TextView open;
     final TextView profile;
+    final TextView play;
     private final ViewingHistoryPage page;
     private final ScreenColors palette;
     private final List<ViewingHistory.Row> rows;
@@ -97,6 +98,12 @@ final class ViewingHistoryViewer {
         picture.setScaleType(ImageView.ScaleType.FIT_CENTER);
         surface.addView(picture, new FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        play=new TextView(context);
+        play.setText("▶");play.setTextColor(android.graphics.Color.WHITE);play.setTextSize(26);play.setGravity(Gravity.CENTER);
+        String action="Play";play.setContentDescription(L10n.t(context,action));
+        play.setBackground(V2.shape(context,0x9a111117,34,0x6cffffff));
+        play.setOnClickListener(v->go(ViewingHistoryPage.link(shown()),shown()));
+        surface.addView(play,new FrameLayout.LayoutParams(Dim.dp(62),Dim.dp(62),Gravity.CENTER));
         surface.setOnTouchListener((view, event) -> touched(event));
         root.addView(surface, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
 
@@ -203,6 +210,8 @@ final class ViewingHistoryViewer {
         who.setText(row.owner.isEmpty() ? label : "@" + row.owner);
         what.setText(label + ", " + ago);
         place.setText(L10n.f(context, "%1$s of %2$s", String.valueOf(at + 1), String.valueOf(rows.size())));
+        play.setVisibility((row.kind==ViewingHistory.Kind.REEL || row.kind==ViewingHistory.Kind.POST)
+                && ViewingHistoryPage.link(row)!=null?View.VISIBLE:View.GONE);
         open.setVisibility(ViewingHistoryPage.link(row) != null ? View.VISIBLE : View.GONE);
         profile.setVisibility(ViewingHistoryPage.profileLink(row) != null ? View.VISIBLE : View.GONE);
         surface.setContentDescription(who.getText() + ", " + what.getText());

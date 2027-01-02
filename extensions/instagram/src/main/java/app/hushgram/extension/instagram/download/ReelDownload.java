@@ -791,6 +791,8 @@ public final class ReelDownload {
             return true;
         }
         if (!on()) return false;
+        if ((row==null || REEL_OPTION.equals(row) || VIDEO_OPTION.equals(row))
+                && OnlineVideos.intercept(context,media,media,true))return true;
         if ((row == null || REEL_OPTION.equals(row))
                 && ExternalDownload.handOff(context, ExternalDownload.postLink(media, true), FamilyNames.REEL_DOWNLOAD)) {
             return true;

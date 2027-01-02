@@ -102,7 +102,10 @@ public final class ChatAccounts {
         if (account == null) return;
         String was = known;
         known = account;
-        if (was != null && !was.equals(account)) ChatLocks.accountChanged(account);
+        if (was != null && !was.equals(account)) {
+            app.hushgram.extension.instagram.download.OnlineVideos.switched();
+            ChatLocks.accountChanged(account);
+        }
         if (!account.equals(before)) HiddenChats.changedSoon();
     }
 

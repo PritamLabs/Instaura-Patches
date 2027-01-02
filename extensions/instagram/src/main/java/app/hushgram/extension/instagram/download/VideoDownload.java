@@ -647,6 +647,7 @@ public final class VideoDownload {
             Save what = what(shown);
             if (what == Save.NONE) return false;
             Context context = activity != null ? activity : Utils.getContext();
+            if (what==Save.VIDEO && OnlineVideos.intercept(context,media,shown,false))return true;
             if (ExternalDownload.handOff(context, ExternalDownload.postLink(media, false), FamilyNames.VIDEO_DOWNLOAD)) {
                 return true;
             }

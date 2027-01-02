@@ -32,6 +32,7 @@ final class Studio {
     int selectedPage;
     LinearLayout details,engines,presets;
     TextView presetStatus;
+    Switch glassSwitch;
     boolean glassOnly;
     static void open(Activity a,HushgramPreferenceFragment page){
         if(editable(a))new Studio(a,page).display();
@@ -71,7 +72,7 @@ final class Studio {
         }else loadTabs();
         LinearLayout glass=card();
         optionRow(glass,"Liquid Glass","Navigation bar · Live preview",GLASS_TAB_BAR.get(),enabled->{
-            apply(GLASS_TAB_BAR,enabled);
+            if(!apply(GLASS_TAB_BAR,enabled))glassSwitch.setChecked(GLASS_TAB_BAR.savedValue());
             landscape.invalidate();
         });
         glass.addView(landscape,FULL,dp(a,142));
@@ -168,6 +169,7 @@ final class Studio {
             LinearLayout.LayoutParams l=size(dp(a,34),dp(a,34),0);l.setMarginEnd(dp(a,10));row.addView(badge,0,l);
         }
         Switch sw=V2.control(a,value);sw.setContentDescription(L10n.t(a,title));
+        if(glass)glassSwitch=sw;
         sw.setOnClickListener(v->{ if(!editable(a))sw.setChecked(!sw.isChecked());else onChange.accept(sw.isChecked()); });
         row.addView(sw);tap(row,sw::performClick);
     }
@@ -265,10 +267,12 @@ final class Studio {
         controls(details,selectedPage);
     }
     void status(){
+        glassSwitch.setChecked(GLASS_TAB_BAR.savedValue());
         int i=selectedPreset();
         highlight(presets,i);highlight(engines,engineIndex());
         String name=i<0?"Custom":new String[]{"Original","Soft","Crystal","Frosted"}[i];
-        presetStatus.setText(name+"  ·  "+landscape.blur+" dp  ·  "+landscape.opacity+"% tint  ·  "+landscape.saturation+"% color");
+        presetStatus.setText(L10n.t(a,name)+"  ·  "+landscape.blur+" dp  ·  "
+                +L10n.t(a,"Tint intensity")+" "+landscape.opacity+"%  ·  "+L10n.t(a,"Color saturation")+" "+landscape.saturation+"%");
     }
     boolean preset(int i) {
         if(i<0||i>=LOOKS.length)return false;

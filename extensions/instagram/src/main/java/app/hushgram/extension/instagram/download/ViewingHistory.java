@@ -195,7 +195,9 @@ public final class ViewingHistory {
 
     private static void media(Kind kind, @Nullable Object media) {
         try {
-            if (media == null || !on()) return;
+            if (media == null) return;
+            if ((kind==Kind.REEL || kind==Kind.POST) && OnlineVideos.recent(Utils.getContext(),media,kind==Kind.REEL))return;
+            if (!on()) return;
             String id = InstagramMedia.mediaId(media);
             if (id == null || id.trim().isEmpty()) return;
             Object user = InstagramMedia.owner(media);
@@ -369,6 +371,7 @@ public final class ViewingHistory {
     /** Forgets every row and deletes the file. Answers whether it's gone. */
     public static boolean clear(Context context) {
         if (context == null) return false;
+        OnlineVideos.clearRecent();
         Context application = context.getApplicationContext() != null ? context.getApplicationContext() : context;
         synchronized (LOCK) {
             try {

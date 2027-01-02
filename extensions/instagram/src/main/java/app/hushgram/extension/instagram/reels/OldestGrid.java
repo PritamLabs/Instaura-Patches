@@ -79,7 +79,8 @@ final class OldestGrid {
         back.setContentDescription(L10n.t(a,"Back"));tap(back,dialog::dismiss);
         header.addView(back,dp(a,44),dp(a,44));
         header.addView(label(a,"Oldest",15,WHITE,true),size(0,WRAP,1));
-        run.counter=label(a,"Loading…",12,MUTED,false);header.addView(run.counter);
+        TextView scope=label(a,"Loaded",12,MUTED,false);pad(scope,6,0);header.addView(scope);
+        run.counter=label(a,"…",12,MUTED,false);header.addView(run.counter);
         page.addView(header,FULL,WRAP);
         GridView grid=new GridView(a);run.grid=grid;
         grid.setNumColumns(3);grid.setHorizontalSpacing(dp(a,2));grid.setVerticalSpacing(dp(a,2));

@@ -18,6 +18,7 @@ import app.hushgram.extension.instagram.direct.ChatHistory;
 import app.hushgram.extension.instagram.download.InstagramMedia;
 import app.hushgram.extension.instagram.download.ViewingHistory;
 import app.hushgram.extension.shared.Utils;
+import app.hushgram.extension.shared.L10n;
 import static app.hushgram.extension.instagram.settings.V2.*;
 
 /**
@@ -148,7 +149,7 @@ final class ProfileRows {
     void showRows(){
         if(grid.getAdapter()==null||grid.getAdapter().getCount()!=snapshot.count())
             grid.setAdapter(new OldestGrid.Rows(activity,snapshot.ordered()));
-        counter.setText(snapshot.count()+" loaded");
+        counter.setText(L10n.f(activity,"%1$d reels",snapshot.count()));
     }
     void finish(List<Item> items){
         reading=false;
@@ -156,7 +157,7 @@ final class ProfileRows {
         for(Item item:items)snapshot.includeId(item.id,item.cover);
         showRows();
         int count=snapshot.count();
-        if(count==0)counter.setText("No Reels loaded");
+        if(count==0)counter.setText(L10n.t(activity,"No reels on this profile"));
         if(count<=requestedAt || count==0){
             if(awaiting++<6)later(350+awaiting*200);
             return;

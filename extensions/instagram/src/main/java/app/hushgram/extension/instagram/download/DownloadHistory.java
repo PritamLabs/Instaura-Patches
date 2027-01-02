@@ -154,6 +154,11 @@ public final class DownloadHistory {
         public final long savedAt;
         public final int type;
 
+        public String mediaId() {
+            String[] fields=key.split("/",-1);
+            return fields.length==4 ? OnlineVideos.numeric(fields[1]):null;
+        }
+
         private LibraryItem(String key, Entry entry, int type) {
             this.key = key;
             this.entry = entry;
@@ -429,6 +434,7 @@ public final class DownloadHistory {
         if (context == null) return false;
         Context application = context.getApplicationContext() != null ? context.getApplicationContext() : context;
         try {
+            OnlineVideos.clearAllLinks(application);
             synchronized (LOCK) {
                 try {
                     File file = file(application);

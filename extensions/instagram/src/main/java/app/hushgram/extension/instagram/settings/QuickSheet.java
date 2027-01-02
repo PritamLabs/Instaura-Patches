@@ -120,12 +120,8 @@ final class QuickSheet {
         if(!page.isResumed() || !alive(a))return;
         if(!editable(a)){note("These settings are locked. Ask to unlock first.");return;}
         switch(route){
-            case "downloads": page.openLibrary();break;
-            case "history":
-                android.preference.Preference row=page.findPreference(HushgramPreferenceFragment.VIEWING_HISTORY_ROW);
-                if(row==null)page.searchSettings("Viewing history");
-                else ViewingHistoryPage.open(a,row);
-                break;
+            case "downloads":page.openVideos(false);break;
+            case "history":page.openVideos(true);break;
             case "tools":page.searchSettings("diagnostic");break;
             case "themes":Studio.open(a,page);break;
             default:break;

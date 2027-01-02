@@ -2864,10 +2864,31 @@ public final class HushgramPreferenceFragment extends AbstractPreferenceFragment
                 }).setNegativeButton(L10n.t("Cancel"), null));
     }
 
+    private android.app.Dialog onlineVideos;
+    void openVideos(boolean recent){
+        if(!quickReady())return;
+        closeLibrary();
+        String account=app.hushgram.extension.instagram.download.OnlineVideos.account();
+        Runnable existing=()->{
+            if(!recent){openLibrary();return;}
+            Preference origin=findPreference(VIEWING_HISTORY_ROW);
+            if(origin==null)for(List<Preference> section:searchableRows.values()){
+                for(Preference item:section)if(VIEWING_HISTORY_ROW.equals(item.getKey()))origin=item;
+            }
+            if(origin==null)searchSettings("Viewing history");
+            else ViewingHistoryPage.open(getActivity(),origin);
+        };
+        if(account==null){Utils.showToastShort(L10n.t("Couldn't open that one."));existing.run();return;}
+        VideoShelf shelf=new VideoShelf(getActivity(),recent,account,existing);
+        onlineVideos=shelf.dialog;shelf.dialog.show();shelf.read();
+    }
+
     private volatile int libraryGeneration;
     @Nullable private AlertDialog libraryDialog;
 
     private void closeLibrary() {
+        if(onlineVideos!=null)onlineVideos.dismiss();
+        onlineVideos=null;
         libraryGeneration++;
         if (libraryDialog != null) libraryDialog.dismiss();
         libraryDialog = null;
@@ -2938,6 +2959,15 @@ public final class HushgramPreferenceFragment extends AbstractPreferenceFragment
         page.getListView().setOnItemClickListener((parent, view, index, id) -> {
             if (!libraryReady(generation, account) || !page.isShowing() || index < 0 || index >= labels.length
                     || !parent.isEnabled()) return;
+            DownloadHistory.LibraryItem chosen=entries.get(from+index);
+            if(chosen.type==2 && chosen.mediaId()!=null){
+                String link=app.hushgram.extension.instagram.download.ExternalDownload.linkOfId(chosen.mediaId(),false);
+                if(link!=null)try{
+                    Activity host=getActivity();
+                    host.startActivity(new Intent(Intent.ACTION_VIEW,android.net.Uri.parse(link)).setPackage(host.getPackageName()));
+                    page.dismiss();SettingsEntry.closeForLink(host);return;
+                }catch(RuntimeException unavailable){Utils.showToastShort(L10n.t("Couldn't open that one."));return;}
+            }
             parent.setEnabled(false);
             if (!Utils.runOnBackgroundThread(() -> {
                 android.graphics.Bitmap image = generation == libraryGeneration && asyncChangesAllowed()
